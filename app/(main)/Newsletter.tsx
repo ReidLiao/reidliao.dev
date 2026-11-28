@@ -5,7 +5,9 @@ import dynamic from 'next/dynamic'
 import React from 'react'
 
 import { TiltedSendIcon } from '~/assets'
-import { Button } from '~/components/ui/Button'
+import { Alert } from '~/components/shadcn/alert'
+import { Button } from '~/components/shadcn/button'
+import { Input } from '~/components/shadcn/input'
 
 const NewsletterReward = dynamic(() => import('./NewsletterReward'), {
   ssr: false,
@@ -98,17 +100,18 @@ export function Newsletter({
         ) : null}
       </p>
       {isSubscribed ? (
-        <p
-          className="mt-6 h-10 text-center text-lg text-zinc-700 dark:text-zinc-300"
+        <Alert
+          variant="success"
+          className="mt-6 px-3 py-2 text-xs"
           role="status"
           aria-live="polite"
           aria-atomic="true"
         >
           请查收订阅确认邮件 ✉️
-        </p>
+        </Alert>
       ) : (
         <div className="mt-6 flex h-10">
-          <input
+          <Input
             type="email"
             name="email"
             value={email}
@@ -122,10 +125,7 @@ export function Newsletter({
             aria-describedby={emailError ? 'newsletter-email-error' : undefined}
             autoComplete="email"
             required
-            className={clsxm(
-              'min-w-0 appearance-none rounded-lg border border-zinc-900/10 bg-white px-3 py-[calc(theme(spacing.2)-1px)] placeholder:text-zinc-400 focus:border-emerald-700 focus:outline-hidden focus:ring-4 focus:ring-emerald-700/10 dark:border-zinc-700 dark:bg-zinc-700/[0.15] dark:text-zinc-200 dark:placeholder:text-zinc-500 dark:focus:border-emerald-400/50 dark:focus:ring-emerald-400/5 sm:text-sm',
-              'flex-auto'
-            )}
+            className="h-10 min-w-0 flex-auto"
           />
           <Button
             type="submit"
@@ -152,9 +152,9 @@ export function Newsletter({
         </p>
       ) : null}
       {submitError ? (
-        <p role="alert" aria-live="assertive" className="mt-2 text-sm text-red-600 dark:text-red-400">
+        <Alert variant="error" role="alert" aria-live="assertive" className="mt-2 px-3 py-2 text-xs">
           {submitError}
-        </p>
+        </Alert>
       ) : null}
     </form>
   )

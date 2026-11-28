@@ -216,6 +216,30 @@ export default defineType({
         },
       ],
     }),
+    defineField({
+      name: 'resourcesPage',
+      title: '资源页设置',
+      type: 'object',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({
+          name: 'description',
+          title: '页面介绍',
+          type: 'text',
+          rows: 2,
+          validation: (Rule) => Rule.max(240),
+        }),
+        defineField({
+          name: 'badges',
+          title: '页面 Badge',
+          description: '可添加多个，按此处顺序显示；每项填写一个 Badge 文案。',
+          type: 'array',
+          of: [{ type: 'string' }],
+          options: { layout: 'tags' },
+          validation: (Rule) => Rule.unique(),
+        }),
+      ],
+    }),
   ],
 
   preview: {

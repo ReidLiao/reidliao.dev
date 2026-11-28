@@ -166,7 +166,7 @@ export default async function DonatePage() {
             >
               加密货币
             </h2>
-            <p className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-900 dark:text-amber-200">
+            <p className="mt-3 rounded-xl border border-emerald-700/20 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300">
               转账前请仔细核对币种与网络：ETH 仅限 ERC20 以太坊主网，BTC 仅限比特币主网，USDT 使用 TRC20。网络选错可能导致资产无法找回。
             </p>
             <div className="mt-4 space-y-5">

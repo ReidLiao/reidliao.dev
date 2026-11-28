@@ -1,22 +1,23 @@
 import Link from 'next/link'
-import React, { Suspense } from 'react'
+import React from 'react'
 
 import { Container } from '~/components/ui/Container'
 import { navigationItems } from '~/config/nav'
+import { getSubscriberCount } from '~/lib/subscriber-count'
 
 import { FooterLiveStats } from './FooterLiveStats'
 import { Newsletter } from './Newsletter'
 
-export function Footer() {
+export async function Footer() {
+  const subscriberCount = await getSubscriberCount()
+
   return (
     <footer className="mt-32">
       <Container.Outer>
         <div className="border-t border-zinc-100 pb-16 pt-10 dark:border-zinc-700/40">
           <Container.Inner>
             <div data-footer-newsletter className="mx-auto mb-10 max-w-md">
-              <Suspense fallback={<Newsletter subCount="6" variant="footer" />}>
-                <Newsletter subCount="6" variant="footer" />
-              </Suspense>
+              <Newsletter subCount={String(subscriberCount)} variant="footer" />
             </div>
             <div className="flex flex-col gap-4">
               <div className="flex flex-col items-center gap-8 text-center md:flex-row md:justify-between md:text-left">

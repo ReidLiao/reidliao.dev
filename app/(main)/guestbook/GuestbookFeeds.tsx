@@ -12,7 +12,10 @@ import { useSnapshot } from 'valtio'
 
 import { TiltedSendIcon, XIcon } from '~/assets'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
+import { Alert } from '~/components/shadcn/alert'
+import { AlertDialog } from '~/components/shadcn/alert-dialog'
 import { Button } from '~/components/shadcn/button'
+import { Textarea } from '~/components/shadcn/textarea'
 import { Skeleton } from '~/components/shadcn/skeleton'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 import { parseDisplayName } from '~/lib/string'
@@ -149,20 +152,17 @@ function Message({
               >
                 {message.reply ? '修改回复' : '回复'}
               </button>
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => {
-                  if (window.confirm('确定删除这条留言？')) {
-                    onDelete()
-                  }
-                }}
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-zinc-600 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-                aria-label="删除留言"
-              >
-                <XIcon className="h-3.5 w-3.5" />
-                删除
-              </button>
+              <AlertDialog title="确定删除这条留言？" onConfirm={() => onDelete()} disabled={isLoading}>
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-zinc-600 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                  aria-label="删除留言"
+                >
+                  <XIcon className="h-3.5 w-3.5" />
+                  删除
+                </button>
+              </AlertDialog>
             </div>
           ) : null}
         </div>
@@ -172,13 +172,13 @@ function Message({
       </div>
       {canDelete && isReplying ? (
         <div className="ml-[3.25rem] mt-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/50">
-          <textarea
+          <Textarea
             value={reply}
             onChange={(event) => setReply(event.target.value)}
             maxLength={600}
             rows={3}
             placeholder="写一条站长回复..."
-            className="block w-full resize-y rounded-lg border border-zinc-200 bg-white/70 px-3 py-2 text-sm text-zinc-800 outline-hidden transition placeholder:text-zinc-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-200 dark:placeholder:text-zinc-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
+            className="resize-y rounded-lg"
           />
           <div className="mt-2 flex items-center justify-between gap-3">
             <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -186,20 +186,20 @@ function Message({
             </span>
             <div className="flex items-center gap-2">
               {message.reply ? (
-                <button
-                  type="button"
-                  disabled={isReplyLoading}
-                  onClick={() => {
-                    if (window.confirm('确定删除这条回复？')) {
-                      removeReply()
-                    }
-                  }}
-                  className="rounded-md px-2 py-1 text-xs text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/30"
-                >
-                  删除回复
-                </button>
+                <AlertDialog title="确定删除这条回复？" onConfirm={() => removeReply()} disabled={isReplyLoading}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    disabled={isReplyLoading}
+                    className="rounded-md px-2 py-1 text-xs text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                  >
+                    删除回复
+                  </Button>
+                </AlertDialog>
               ) : null}
-              <button
+              <Button
+                size="sm"
                 type="button"
                 disabled={isReplyLoading || reply.trim().length === 0}
                 onClick={() => {
@@ -210,11 +210,13 @@ function Message({
               >
                 <TiltedSendIcon className="h-3.5 w-3.5" />
                 保存回复
-              </button>
+              </Button>
             </div>
           </div>
           {replyError ? (
-            <p className="mt-2 text-xs text-red-500">{replyError}</p>
+            <Alert variant="error" role="alert" className="mt-2 px-3 py-2 text-xs">
+              {replyError}
+            </Alert>
           ) : null}
         </div>
       ) : null}

@@ -17,6 +17,19 @@ export default defineType({
       type: 'url',
       validation: (Rule) => Rule.required(),
     }),
+    defineField({
+      name: 'publishedAt',
+      title: '发布时间',
+      type: 'date',
+      options: { dateFormat: 'YYYY-MM-DD' },
+    }),
+    defineField({
+      name: 'size',
+      title: '大小',
+      type: 'string',
+      description: '例如：1.2 GB',
+      validation: (Rule) => Rule.max(80),
+    }),
   ],
   preview: { select: { title: 'name' } },
 })

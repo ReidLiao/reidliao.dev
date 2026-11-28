@@ -1,7 +1,7 @@
-import { AppWindow } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { BriefcaseIcon } from '~/assets'
 import { cdnImageSrc } from '~/lib/cdn-image'
 import type { HomepageSoftware } from '~/sanity/queries'
 
@@ -9,7 +9,7 @@ export function LatestSoftware({ items }: { items: HomepageSoftware[] }) {
   return (
     <section className="rounded-2xl border border-zinc-100 p-4 dark:border-zinc-700/40 sm:p-6">
       <h2 className="flex min-h-11 items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-        <AppWindow aria-hidden="true" className="h-5 w-5 flex-none" />
+        <BriefcaseIcon aria-hidden="true" className="h-5 w-5 flex-none" />
         最新软件
       </h2>
       {items.length ? (

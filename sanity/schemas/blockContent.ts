@@ -397,7 +397,7 @@ export default defineType({
     defineArrayMember({
       type: 'object',
       name: 'accordionBlock',
-      title: 'Accordion',
+      title: '手风琴',
       fields: [
         defineField({
           name: 'items',
@@ -432,7 +432,7 @@ export default defineType({
         select: { items: 'items' },
         prepare({ items }) {
           return {
-            title: 'Accordion',
+            title: '手风琴',
             subtitle: `${Array.isArray(items) ? items.length : 0} 个折叠条目`,
           }
         },
@@ -440,47 +440,8 @@ export default defineType({
     }),
     defineArrayMember({
       type: 'object',
-      name: 'alertBlock',
-      title: 'Alert',
-      fields: [
-        defineField({
-          name: 'variant',
-          title: '样式',
-          type: 'string',
-          options: {
-            list: [
-              { title: '提示', value: 'info' },
-              { title: '成功', value: 'success' },
-              { title: '警告', value: 'warning' },
-              { title: '错误', value: 'error' },
-            ],
-            layout: 'radio',
-          },
-          initialValue: 'info',
-        }),
-        defineField({
-          name: 'title',
-          title: '标题',
-          type: 'string',
-          validation: (Rule) => Rule.required(),
-        }),
-        defineField({
-          name: 'content',
-          title: '内容',
-          type: 'text',
-          rows: 4,
-          validation: (Rule) => Rule.required(),
-        }),
-      ],
-      preview: {
-        select: { title: 'title' },
-        prepare: ({ title }) => ({ title: title || 'Alert' }),
-      },
-    }),
-    defineArrayMember({
-      type: 'object',
       name: 'tableBlock',
-      title: 'Table',
+      title: '表格',
       fields: [
         defineField({
           name: 'caption',
@@ -522,13 +483,13 @@ export default defineType({
       ],
       preview: {
         select: { caption: 'caption' },
-        prepare: ({ caption }) => ({ title: caption || 'Table' }),
+        prepare: ({ caption }) => ({ title: caption || '表格' }),
       },
     }),
     defineArrayMember({
       type: 'object',
       name: 'tabsBlock',
-      title: 'Tabs',
+      title: '标签页',
       fields: [
         defineField({
           name: 'tabs',
@@ -563,7 +524,7 @@ export default defineType({
         select: { tabs: 'tabs' },
         prepare({ tabs }) {
           return {
-            title: 'Tabs',
+            title: '标签页',
             subtitle: `${Array.isArray(tabs) ? tabs.length : 0} 个标签页`,
           }
         },
@@ -571,32 +532,8 @@ export default defineType({
     }),
     defineArrayMember({
       type: 'object',
-      name: 'cardBlock',
-      title: 'Card',
-      fields: [
-        defineField({ name: 'title', title: '标题', type: 'string' }),
-        defineField({
-          name: 'description',
-          title: '内容',
-          type: 'text',
-          rows: 4,
-          validation: (Rule) => Rule.required(),
-        }),
-        defineField({
-          name: 'badge',
-          title: '徽章文字（可选）',
-          type: 'string',
-        }),
-      ],
-      preview: {
-        select: { title: 'title' },
-        prepare: ({ title }) => ({ title: title || 'Card' }),
-      },
-    }),
-    defineArrayMember({
-      type: 'object',
       name: 'badgeBlock',
-      title: 'Badge',
+      title: '徽章',
       fields: [
         defineField({
           name: 'label',
@@ -620,13 +557,13 @@ export default defineType({
       ],
       preview: {
         select: { title: 'label' },
-        prepare: ({ title }) => ({ title: title || 'Badge' }),
+        prepare: ({ title }) => ({ title: title || '徽章' }),
       },
     }),
     defineArrayMember({
       type: 'object',
       name: 'collapsibleBlock',
-      title: 'Collapsible',
+      title: '折叠',
       fields: [
         defineField({
           name: 'title',
@@ -650,13 +587,13 @@ export default defineType({
       ],
       preview: {
         select: { title: 'title' },
-        prepare: ({ title }) => ({ title: title || 'Collapsible' }),
+        prepare: ({ title }) => ({ title: title || '折叠' }),
       },
     }),
     defineArrayMember({
       type: 'object',
       name: 'separatorBlock',
-      title: 'Separator',
+      title: '分隔线',
       fields: [
         defineField({
           name: 'label',
@@ -666,7 +603,7 @@ export default defineType({
       ],
       preview: {
         select: { title: 'label' },
-        prepare: ({ title }) => ({ title: title || 'Separator' }),
+        prepare: ({ title }) => ({ title: title || '分隔线' }),
       },
     }),
   ],

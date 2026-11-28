@@ -39,7 +39,7 @@ export default function Layout({
                 src={`${emailConfig.baseUrl}/avatar.png`}
                 width="80"
                 height="80"
-                alt="Reidliao.dev"
+                alt="青柠夜栈"
                 className="mx-auto my-0"
                 style={{
                   width: '80px',
@@ -55,7 +55,7 @@ export default function Layout({
                   href="https://reidliao.dev"
                   className="text-zinc-700 underline"
                 >
-                  <strong>Reidliao.dev</strong>
+                  <strong>青柠夜栈</strong>
                 </Link>
                 <br />
                 开发者、架构师、软件迷、自建者

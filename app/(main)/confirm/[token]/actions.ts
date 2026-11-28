@@ -1,6 +1,7 @@
 'use server'
 
 import { and, eq, isNull } from 'drizzle-orm'
+import { revalidateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { db } from '~/db'
@@ -17,5 +18,6 @@ export async function confirmSubscription(formData: FormData) {
     .returning({ id: subscribers.id })
 
   if (!subscriber) redirect('/')
+  revalidateTag('subscriber-count', { expire: 0 })
   redirect('/confirm/complete')
 }

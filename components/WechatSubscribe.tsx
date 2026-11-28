@@ -16,12 +16,12 @@ export function WechatSubscribe({
     <aside
       className={clsxm(
         'rounded-2xl border border-zinc-100 dark:border-zinc-700/40',
-        'p-6',
+        'p-5',
         className
       )}
     >
-      <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-left">
-        <div className="shrink-0 rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-zinc-900/5 dark:bg-white/95 dark:shadow-none dark:ring-1 dark:ring-white/15">
+      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+        <div className="shrink-0 rounded-xl bg-white p-1 shadow-xs ring-1 ring-zinc-900/5 dark:bg-white/95 dark:shadow-none dark:ring-1 dark:ring-white/15">
             <Image
               src="/wechat-qrcode.jpg"
               alt={`${ACCOUNT_NAME} 微信公众号二维码`}

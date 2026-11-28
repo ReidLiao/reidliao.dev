@@ -30,14 +30,16 @@ export async function POST(req: NextRequest) {
     req.nextUrl.searchParams.get('slug') ||
     req.nextUrl.searchParams.get('path') ||
     ''
+  let isResourceUpdate = false
 
   try {
     const body = (await req.json()) as {
-    _type?: string
+      _type?: string
       slug?: string | { current?: string }
       path?: string
     }
     if (body._type === 'resource') {
+      isResourceUpdate = true
       slug = '/resources'
     } else if (body._type === 'category') {
       slug = ''
@@ -70,7 +72,11 @@ export async function POST(req: NextRequest) {
     'tag:donors',
   ]
 
-  if (slug) {
+  if (isResourceUpdate) {
+    revalidateTag('resources', { expire: 0 })
+    revalidatePath('/resources')
+    revalidated.push('tag:resources', '/resources')
+  } else if (slug) {
     if (slug.startsWith('/')) {
       if (slug === '/resources') {
         revalidateTag('resources', { expire: 0 })
