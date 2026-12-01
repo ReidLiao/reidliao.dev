@@ -1,11 +1,18 @@
+import { Mail, MessageCircle } from 'lucide-react'
 import { type Metadata } from 'next'
 import Link from 'next/link'
 
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
-import { Card } from '~/components/shadcn/card'
+import { Alert } from '~/components/shadcn/alert'
+import { Badge } from '~/components/shadcn/badge'
+import { buttonVariants } from '~/components/shadcn/button'
+import { Card, CardDescription } from '~/components/shadcn/card'
+import { Separator } from '~/components/shadcn/separator'
+import { buttonBaseStyles } from '~/components/ui/buttonStyles'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
+import { cn } from '~/lib/utils'
 
 import { SubmitRecommendationForm } from './SubmitRecommendationForm'
 
@@ -31,6 +38,8 @@ export const metadata = {
 } satisfies Metadata
 
 export default function SubmitPage() {
+  const contactLinkClassName = cn(buttonBaseStyles, buttonVariants.ghost, 'min-h-11 min-w-11 px-2')
+
   return (
     <Container className="mt-16 sm:mt-24">
       <BreadcrumbJsonLd
@@ -50,32 +59,43 @@ export default function SubmitPage() {
           <SubmitRecommendationForm />
         </div>
         <aside className="space-y-4" aria-label="投稿说明与联系信息">
-          <Card as="section" className="bg-white/70 p-5 shadow-xs shadow-zinc-900/5 dark:bg-zinc-900/60">
+          <Card as="section" className="p-5 [&>hr]:my-4">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               投稿规则与处理
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              只推荐你实际用过的软件或资源；软件免费优先，资源只收录正版、自制或明确公开授权的；链接请优先给官网。
-            </p>
-            <p className="mt-3 border-t border-zinc-200 pt-3 text-sm leading-relaxed text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-              <span className="font-medium text-zinc-800 dark:text-zinc-200">处理流程：</span>{' '}
-              提交后我会先体验和核实，通常在 7 个工作日内处理；合适的会写成文章或收录进机房页，不合适的就不收录。
-            </p>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-zinc-600 marker:text-zinc-400 dark:text-zinc-400">
+              <li>只推荐你实际用过的软件或资源。</li>
+              <li>软件免费优先，资源只收录正版、自制或明确公开授权的。</li>
+              <li>链接请优先给官网。</li>
+            </ul>
+            <Separator />
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-medium">处理流程</h3>
+              <Badge variant="secondary">通常 7 个工作日内</Badge>
+            </div>
+            <CardDescription className="mt-2 leading-relaxed">
+              提交后我会先体验和核实，合适的会写成文章或收录进机房页。
+            </CardDescription>
           </Card>
-          <Card as="section" className="bg-white/70 p-5 shadow-xs shadow-zinc-900/5 dark:bg-zinc-900/60">
+          <Card as="section" className="p-5">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">隐私与联系</h2>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">昵称用于必要的署名；邮箱为选填，仅用于核实信息或通知，不会公开。推荐内容可能经编辑后署名收录。</p>
-            <div className="mt-3 flex flex-col items-start gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <CardDescription className="mt-3 leading-relaxed">推荐内容可能经编辑后署名收录。</CardDescription>
+            <Alert variant="info" className="mt-3 px-3 py-2 text-sm leading-relaxed">
+              邮箱选填，仅用于核实或通知，不会公开。
+            </Alert>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
               <a
                 href="mailto:hi@reidliao.dev"
-                className="transition hover:text-emerald-700 dark:hover:text-emerald-400"
+                className={contactLinkClassName}
               >
+                <Mail aria-hidden="true" className="size-4 shrink-0" />
                 hi@reidliao.dev
               </a>
               <Link
                 href="/guestbook"
-                className="transition hover:text-emerald-700 dark:hover:text-emerald-400"
+                className={contactLinkClassName}
               >
+                <MessageCircle aria-hidden="true" className="size-4 shrink-0" />
                 留言墙
               </Link>
             </div>

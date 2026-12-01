@@ -385,7 +385,7 @@ export function GuestbookFeeds(props: {
             disabled={isLoadingMore}
             aria-busy={isLoadingMore}
             onClick={loadMore}
-            className="min-w-[6.5rem] rounded-full disabled:opacity-100"
+            className="h-11 w-36 rounded-full disabled:opacity-100"
           >
             {isLoadingMore && (
               <span

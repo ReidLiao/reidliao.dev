@@ -3,6 +3,7 @@ import Balancer from 'react-wrap-balancer'
 
 import { Projects } from '~/app/(main)/vps/Projects'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
+import { Alert } from '~/components/shadcn/alert'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
@@ -71,20 +72,17 @@ export default function ProjectsPage() {
           </Balancer>
         </p>
       </header>
-      <div className="mt-16 sm:mt-20">
+      <div className="mt-8 space-y-5 sm:mt-12">
+        <Alert
+          variant="info"
+          aria-label="推广链接披露"
+          className="flex max-w-2xl items-start gap-2 border-zinc-200 bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+        >
+          <span aria-hidden="true" className="shrink-0">ⓘ</span>
+          <span>部分链接为推广链接：通过它们购买价格不变，我会获得一点佣金；其中部分还附带专属优惠。</span>
+        </Alert>
         <Projects />
       </div>
-      <aside
-        aria-label="推广链接披露"
-        className="mt-16 flex max-w-2xl items-start gap-2 py-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
-      >
-        <span aria-hidden="true" className="shrink-0 text-zinc-400 dark:text-zinc-500">
-          ⓘ
-        </span>
-        <span>
-          部分链接为推广链接：通过它们购买价格不变，我会获得一点佣金；其中部分还附带专属优惠。
-        </span>
-      </aside>
     </Container>
   )
 }

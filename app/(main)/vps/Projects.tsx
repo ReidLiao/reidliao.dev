@@ -9,17 +9,9 @@ type ProjectMeta = {
 }
 
 function getProjectMeta(project: Project): ProjectMeta {
-  if (project.badge?.trim()) {
-    return {
-      category: project.group?.trim() || '其他服务',
-      badge: project.badge.trim(),
-      recommendationReason: '推荐理由待补充。',
-    }
-  }
-
   return {
     category: project.group?.trim() || '其他服务',
-    badge: /dmit/i.test(project.name) ? '本站在用' : '推荐',
+    badge: project.badge?.trim() || '',
     recommendationReason: '推荐理由待补充。',
   }
 }
@@ -35,7 +27,7 @@ export async function Projects() {
   }, new Map())
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-8 sm:space-y-12">
       {groups.size === 0 ? (
         <p className="rounded-2xl border border-dashed border-zinc-300 px-5 py-6 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
           暂无收录的机房项目。
@@ -48,7 +40,7 @@ export async function Projects() {
           <section key={category} aria-labelledby={headingId}>
             <h2
               id={headingId}
-              className="mb-8 flex items-center gap-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200"
+              className="mb-5 flex items-center gap-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200"
             >
               <span
                 aria-hidden="true"
@@ -65,7 +57,7 @@ export async function Projects() {
             </h2>
             <ul
               role="list"
-              className="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2 sm:max-md:grid-cols-1 lg:grid-cols-3"
+              className="grid grid-cols-1 gap-x-12 gap-y-4 sm:grid-cols-2 sm:gap-y-6 sm:max-md:grid-cols-1 lg:grid-cols-3"
             >
               {categoryProjects.map((project) => (
                 <ProjectCard

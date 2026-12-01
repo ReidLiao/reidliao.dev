@@ -11,8 +11,11 @@ import React from 'react'
 
 import { ExternalLinkIcon } from '~/assets'
 import { Badge } from '~/components/shadcn/badge'
+import { buttonVariants } from '~/components/shadcn/button'
 import { Card, CardDescription } from '~/components/shadcn/card'
+import { buttonBaseStyles } from '~/components/ui/buttonStyles'
 import { cdnImageSrc } from '~/lib/cdn-image'
+import { cn } from '~/lib/utils'
 import { urlForImage } from '~/sanity/lib/image'
 import { type Project } from '~/sanity/schemas/project'
 
@@ -64,7 +67,7 @@ export function ProjectCard({
     <Card
       as="li"
       key={_id}
-      className="w-full rounded-2xl border border-zinc-200 bg-white p-5 transition-[transform,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-emerald-700/50 focus-within:border-emerald-700/60 has-[:active]:border-emerald-700/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-400/50 dark:focus-within:border-emerald-400/60 dark:has-[:active]:border-emerald-400/70"
+      className="flex w-full flex-col rounded-2xl border border-zinc-200 bg-white p-5 transition-[transform,border-color] duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:border-emerald-700/50 focus-within:border-emerald-700/60 has-[:active]:border-emerald-700/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-400/50 dark:focus-within:border-emerald-400/60 dark:has-[:active]:border-emerald-400/70"
       onMouseEnter={() => setIsHovering(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setIsHovering(false)}
@@ -85,14 +88,14 @@ export function ProjectCard({
             unoptimized
           />
         </div>
-        <h3 className="min-w-0 flex-1 text-base font-bold text-zinc-800 dark:text-zinc-100">
-          {name}
-        </h3>
-        <Badge className={`shrink-0 ${badgeClassName}`}>
-          {meta.badge}
-        </Badge>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h3 className="min-w-0 flex-auto text-base font-bold wrap-anywhere text-zinc-800 dark:text-zinc-100">
+            {name}
+          </h3>
+          {meta.badge ? <Badge className={badgeClassName}>{meta.badge}</Badge> : null}
+        </div>
       </div>
-      <CardDescription className="relative z-10 mt-4 line-clamp-3">
+      <CardDescription className="relative z-10 mt-4 leading-relaxed wrap-anywhere">
         {description}
       </CardDescription>
       {hasRecommendationReason && (
@@ -103,20 +106,23 @@ export function ProjectCard({
           {meta.recommendationReason}
         </p>
       )}
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer sponsored"
-        className="relative z-40 mt-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition hover:text-emerald-700 hover:decoration-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:text-emerald-700 dark:text-zinc-200 dark:decoration-zinc-600 dark:hover:text-emerald-400 dark:hover:decoration-emerald-400 dark:active:text-emerald-400"
-      >
-        <span>前往查看</span>
-        <ExternalLinkIcon className="h-4 w-4 flex-none" aria-hidden="true" />
-      </a>
+      <div className="relative z-10 mt-auto self-start pt-3">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          className={cn(buttonBaseStyles, buttonVariants.ghost, 'min-h-11 whitespace-nowrap hover:text-emerald-700 dark:hover:text-emerald-400')}
+        >
+          <span>前往查看</span>
+          <ExternalLinkIcon className="h-4 w-4 flex-none" aria-hidden="true" />
+        </a>
+      </div>
 
       <AnimatePresence>
         {isHovering && (
-          <motion.footer
-            className="pointer-events-none absolute -inset-x-4 -inset-y-6 z-30 select-none rounded-2xl border border-emerald-700/30 shadow-[0_0_18px_-12px_rgba(4,120,87,0.9)] sm:-inset-x-6 sm:rounded-2xl"
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_0_12px_-7px_rgba(4,120,87,0.55)] dark:shadow-[inset_0_0_12px_-7px_rgba(52,211,153,0.55)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             style={{
