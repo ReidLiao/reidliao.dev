@@ -198,6 +198,12 @@ export default defineType({
               validation: (Rule) => Rule.required(),
             }),
             defineField({
+              name: 'updatedAt',
+              title: '更新时间',
+              type: 'date',
+              options: { dateFormat: 'YYYY-MM-DD' },
+            }),
+            defineField({
               name: 'icon',
               title: '软件图标',
               type: 'image',
@@ -237,6 +243,14 @@ export default defineType({
           of: [{ type: 'string' }],
           options: { layout: 'tags' },
           validation: (Rule) => Rule.unique(),
+        }),
+        defineField({
+          name: 'downloadTips',
+          title: '下载提示',
+          description: '填写三条提示，前台按此处顺序编号。',
+          type: 'array',
+          of: [{ type: 'string', validation: (Rule) => Rule.required() }],
+          validation: (Rule) => Rule.length(3),
         }),
       ],
     }),

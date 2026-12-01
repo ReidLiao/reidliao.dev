@@ -5,6 +5,8 @@ import { client } from '~/sanity/lib/client'
 export type Resource = {
   _id: string
   name: string
+  titleColor?: string | null
+  titleBadge?: string | null
   url: string
   publishedAt?: string | null
   size?: string | null
@@ -13,13 +15,15 @@ export type Resource = {
 export type ResourcesPageSettings = {
   description?: string | null
   badges?: string[] | null
+  downloadTips?: string[] | null
 }
 
 export const getResourcesPageSettings = async (): Promise<ResourcesPageSettings> => {
   const settings = await client.fetch<ResourcesPageSettings | null>(groq`
     *[_type == "settings" && _id == "settings"][0] {
       "description": resourcesPage.description,
-      "badges": resourcesPage.badges
+      "badges": resourcesPage.badges,
+      "downloadTips": resourcesPage.downloadTips
     }
   `, {}, { next: { tags: ['settings'], revalidate: 60 } })
 
@@ -32,6 +36,8 @@ export const getResources = async (): Promise<Resource[]> => {
       | order(publishedAt desc, _createdAt desc) {
         _id,
         name,
+        titleColor,
+        titleBadge,
         url,
         publishedAt,
         size

@@ -14,7 +14,7 @@ export function LatestSoftware({ items }: { items: HomepageSoftware[] }) {
       </h2>
       {items.length ? (
         <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-700/40">
-          {items.map(({ _key, icon, name, url }) => (
+          {items.map(({ _key, icon, name, updatedAt, url }) => (
             <li key={_key}>
               <Link
                 href={url}
@@ -29,7 +29,14 @@ export function LatestSoftware({ items }: { items: HomepageSoftware[] }) {
                     className="h-7 w-7 flex-none rounded-md object-contain"
                   />
                 ) : null}
-                <span className="min-w-0 grow break-words">{name}</span>
+                <span className="min-w-0 grow break-words">
+                  {name}
+                  {updatedAt ? (
+                    <time dateTime={updatedAt} className="ml-2 inline-block whitespace-nowrap text-xs text-zinc-600 dark:text-zinc-400">
+                      {updatedAt}
+                    </time>
+                  ) : null}
+                </span>
                 <span
                   aria-hidden="true"
                   className="text-zinc-500 dark:text-zinc-400"

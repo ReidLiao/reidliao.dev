@@ -270,6 +270,7 @@ export const getSettingsQuery = () =>
     latestSoftware[]{
       _key,
       name,
+      updatedAt,
       url,
       "icon": icon.asset->url
     }
@@ -296,6 +297,7 @@ export type HomepageOffer = {
 export type HomepageSoftware = {
   _key: string
   name: string
+  updatedAt?: string | null
   icon?: string | null
   url: string
 }
