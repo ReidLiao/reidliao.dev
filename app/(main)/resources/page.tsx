@@ -2,8 +2,8 @@ import { type Metadata } from 'next'
 import Link from 'next/link'
 
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
+import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
-import { Card } from '~/components/shadcn/card'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
@@ -12,7 +12,6 @@ import { getResources, getResourcesPageSettings } from '~/sanity/queries/resourc
 import { ResourceSearch } from './ResourceSearch'
 
 const title = '资源'
-const tipMarkers = ['①', '②', '③']
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getResourcesPageSettings()
@@ -75,31 +74,36 @@ export default async function ResourcesPage() {
         ))}
       </div>
 
-      {downloadTips.length > 0 ? (
-        <Card as="aside" aria-label="下载提示" className="mt-6 bg-zinc-50 px-4 py-3 dark:bg-zinc-900 sm:px-5">
-          <ol className="space-y-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-            {downloadTips.map((tip, index) => (
-              <li key={`${index}-${tip}`}>
-                <span aria-hidden="true">{tipMarkers[index]} </span>
-                {tip}
-              </li>
-            ))}
-          </ol>
-        </Card>
-      ) : null}
+      <Alert
+        variant="info"
+        aria-label="下载说明"
+        className="mt-5 flex w-full items-start gap-2 border-zinc-200 bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+      >
+        <span aria-hidden="true" className="shrink-0">ⓘ</span>
+        <span>
+          资源通过夸克网盘分享，本站不托管文件。关于分发方式的说明，请查看
+          <Link
+            href="/about#download-strategy"
+            className="font-medium text-zinc-800 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-emerald-700 dark:text-zinc-200 dark:decoration-zinc-600 dark:hover:text-emerald-400"
+          >
+            下载策略
+          </Link>
+          。
+        </span>
+      </Alert>
 
       <ResourceSearch resources={resources} />
 
-      <aside className="mt-8 border-t border-zinc-100 pt-5 text-sm leading-relaxed text-zinc-600 dark:border-zinc-700/40 dark:text-zinc-400">
-        资源通过夸克网盘分享，本站不托管文件。关于分发方式的说明，请查看
-        <Link
-          href="/about#download-strategy"
-          className="font-medium text-zinc-800 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-emerald-700 dark:text-zinc-200 dark:decoration-zinc-600 dark:hover:text-emerald-400"
-        >
-          下载策略
-        </Link>
-        。
-      </aside>
+      {downloadTips.length > 0 ? (
+        <Alert variant="info" aria-label="下载提示" className="mt-6 border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+          <ol className="list-decimal space-y-1.5 pl-5">
+            {downloadTips.map((tip, index) => (
+              <li key={`${index}-${tip}`}>{tip}</li>
+            ))}
+          </ol>
+        </Alert>
+      ) : null}
+
     </Container>
   )
 }

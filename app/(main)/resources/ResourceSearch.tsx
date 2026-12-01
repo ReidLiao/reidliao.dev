@@ -1,7 +1,7 @@
 'use client'
 
 import { BookOpen, Box, Download, FileText, Image as ImageIcon, Play, Search, Wrench, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
@@ -20,9 +20,9 @@ const resourceIcons = [
   { pattern: /软件|安装包|客户端|会员|\.(?:dmg|pkg|msi|exe|apk)\b/i, Icon: Box },
 ]
 
-function ResourceList({ resources }: { resources: Resource[] }) {
+function ResourceList({ id, resources }: { id: string; resources: Resource[] }) {
   return (
-    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul id={id} className="divide-y divide-zinc-200 dark:divide-zinc-800">
       {resources.map((resource) => {
         const Icon = resourceIcons.find(({ pattern }) => pattern.test(resource.name))?.Icon ?? FileText
         const titleColor = resource.titleColor === 'red'
@@ -44,9 +44,13 @@ function ResourceList({ resources }: { resources: Resource[] }) {
               </div>
               {publishedAt || size ? (
                 <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-xs leading-normal text-zinc-500 dark:text-zinc-400">
-                  {publishedAt ? <time dateTime={publishedAt} className="tabular-nums">{publishedAt}</time> : null}
-                  {publishedAt && size ? <span aria-hidden="true">·</span> : null}
-                  {size ? <span className="tabular-nums">{size}</span> : null}
+                  {publishedAt ? <time dateTime={publishedAt} className="whitespace-nowrap tabular-nums">{publishedAt}</time> : null}
+                  {size ? (
+                    <span className="inline-flex max-w-full items-baseline gap-1.5 tabular-nums">
+                      {publishedAt ? <span aria-hidden="true">·</span> : null}
+                      <span className="wrap-anywhere">{size}</span>
+                    </span>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -57,7 +61,7 @@ function ResourceList({ resources }: { resources: Resource[] }) {
               aria-label={`下载${resource.name}（新窗口打开）`}
               className={cn(
                 buttonBaseStyles,
-                'min-h-10 flex-none gap-1.5 whitespace-nowrap rounded-md bg-[#047857] text-xs font-semibold text-white hover:bg-emerald-800 active:bg-emerald-900'
+                'min-h-11 flex-none gap-1.5 whitespace-nowrap rounded-md bg-[#047857] text-xs font-semibold text-white hover:bg-emerald-800 active:bg-emerald-900'
               )}
             >
               <Download aria-hidden="true" className="size-4" />
@@ -71,14 +75,21 @@ function ResourceList({ resources }: { resources: Resource[] }) {
 }
 
 export function ResourceSearch({ resources }: { resources: Resource[] }) {
+  const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
+  const [expanded, setExpanded] = useState(false)
   const searchTerm = query.trim().toLowerCase()
   const matchingResources = searchTerm
     ? resources.filter(({ name }) => name.toLowerCase().includes(searchTerm))
     : []
-  const visibleResources = resources.slice(0, 5)
-  const remainingResources = resources.slice(5)
+  const visibleResources = searchTerm ? matchingResources : expanded ? resources : resources.slice(0, 5)
+  const remainingCount = Math.max(0, resources.length - 5)
+  const resultText = searchTerm
+    ? matchingResources.length > 0
+      ? `找到 ${matchingResources.length} 个`
+      : '找到 0 个，试试其他关键词'
+    : `共 ${resources.length} 个资源`
 
   return (
     <div className="mt-5">
@@ -94,7 +105,10 @@ export function ResourceSearch({ resources }: { resources: Resource[] }) {
           type="search"
           placeholder="搜 WPS、健身、日语…"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value)
+            setExpanded(false)
+          }}
           className="h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-base placeholder:text-zinc-500 focus:ring-0 focus-visible:shadow-none! dark:bg-transparent dark:placeholder:text-zinc-400 dark:focus:ring-0 [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query ? (
@@ -113,39 +127,28 @@ export function ResourceSearch({ resources }: { resources: Resource[] }) {
         ) : null}
       </div>
       <p role="status" className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-        {searchTerm ? `找到 ${matchingResources.length} 个` : `共 ${resources.length} 个资源`}
+        {resultText}
       </p>
-      {searchTerm && matchingResources.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">没有找到相关资源</p>
-      ) : null}
-      {searchTerm ? (
-        matchingResources.length > 0 ? (
-          <Card className="mt-3 overflow-hidden">
-            <ResourceList resources={matchingResources} />
-          </Card>
-        ) : null
-      ) : resources.length ? (
-        <div className="group/resources mt-3">
-          <Card className="overflow-hidden group-has-[details[open]]/resources:rounded-b-none">
-            <ResourceList resources={visibleResources} />
-          </Card>
-          {remainingResources.length > 0 ? (
-            <details className="group flex flex-col">
-              <summary className="order-last mx-auto mt-4 flex min-h-11 w-fit cursor-pointer list-none items-center rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-700 hover:border-emerald-700 hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700/70 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400 dark:focus-visible:ring-emerald-400/70 [&::-webkit-details-marker]:hidden">
-                <span className="group-open:hidden">展开更多（{remainingResources.length} 项）</span>
-                <span className="hidden group-open:inline">收起</span>
-              </summary>
-              <Card className="overflow-hidden rounded-t-none border-t-0">
-                <ResourceList resources={remainingResources} />
-              </Card>
-            </details>
-          ) : null}
-        </div>
-      ) : (
+      {visibleResources.length > 0 ? (
+        <Card className="mt-3 overflow-hidden">
+          <ResourceList id={listId} resources={visibleResources} />
+        </Card>
+      ) : !searchTerm ? (
         <p className="mt-5 text-sm text-zinc-600 dark:text-zinc-400">
           暂无收录资源。
         </p>
-      )}
+      ) : null}
+      {!searchTerm && remainingCount > 0 ? (
+        <Button
+          variant="outline"
+          className="mx-auto mt-4 flex min-h-11"
+          aria-controls={listId}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((previous) => !previous)}
+        >
+          {expanded ? '收起' : `展开更多（${remainingCount} 项）`}
+        </Button>
+      ) : null}
     </div>
   )
 }
