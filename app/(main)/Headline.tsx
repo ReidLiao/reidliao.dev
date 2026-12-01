@@ -1,7 +1,6 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Balancer from 'react-wrap-balancer'
 
 import { SparkleIcon, UserSecurityIcon } from '~/assets'
 import { PeekabooLink } from '~/components/links/PeekabooLink'
@@ -76,7 +75,7 @@ export function Headline() {
         <OCD />，<Founder />
       </motion.h1>
       <motion.p
-        className="mt-6 text-base text-zinc-600 dark:text-zinc-400"
+        className="mt-6 text-base text-balance text-zinc-600 dark:text-zinc-400"
         initial={{ y: 20 }}
         animate={{ y: 0 }}
         transition={{
@@ -87,20 +86,18 @@ export function Headline() {
           delay: 0.1,
         }}
       >
-        <Balancer>
-          我是{' '}
-          <PeekabooLink
-            href="https://github.com/ReidLiao/reidliao.dev"
-            faviconUrl="/favicons/github.png"
-          >
-            青柠夜栈
-          </PeekabooLink>{' '}
-          的站长，喜欢折腾
-          <Highlight>全栈开发</Highlight>、
-          <Highlight>云端架构</Highlight>
-          与
-          <Highlight>系统运维</Highlight>。建站是为了记录技术折腾，并和你一起创造、掌控属于自己的服务。
-        </Balancer>
+        我是{' '}
+        <PeekabooLink
+          href="https://github.com/ReidLiao/reidliao.dev"
+          faviconUrl="/favicons/github.png"
+        >
+          青柠夜栈
+        </PeekabooLink>{' '}
+        的站长，喜欢折腾
+        <Highlight>全栈开发</Highlight>、
+        <Highlight>云端架构</Highlight>
+        与
+        <Highlight>系统运维</Highlight>。建站是为了记录技术折腾，并和你一起创造、掌控属于自己的服务。
       </motion.p>
       <motion.div
         className="mt-6 flex gap-6"

@@ -6,13 +6,16 @@ import Balancer from 'react-wrap-balancer'
 import { GitHubIcon } from '~/assets'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { PeekabooLink } from '~/components/links/PeekabooLink'
+import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Card, CardDescription } from '~/components/shadcn/card'
+import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
 import { WechatSubscribe } from '~/components/WechatSubscribe'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { seo } from '~/lib/seo'
+import { cn } from '~/lib/utils'
 
 const title = '关于青柠夜栈'
 const description = seo.description
@@ -67,13 +70,9 @@ const deployReasons = [
 
 const changelog = [
   {
-    date: '2026-11-25',
-    title: 'v1.3.0',
-    detail: '升级至 Next.js 16，并迁移至腾讯云。',
-  },
-  {
     date: '2026-11-22',
     title: '迁移至腾讯云',
+    version: 'v1.3.0',
     detail:
       '博客从 DMIT 迁移至腾讯云轻量应用服务器（香港节点）；Next.js 升级至 16，缓存策略与速度优化同步落地。',
   },
@@ -138,6 +137,13 @@ export const metadata = {
     images: [url('/about/twitter-image.png').href],
   },
 } satisfies Metadata
+
+const deploymentSteps = [
+  '本地用 Docker Buildx 构建 amd64 镜像',
+  '导出 .tar 并通过 SFTP 上传至 VPS',
+  '用 Dockge 运行容器',
+  '由 Nginx Proxy Manager 反代至 reidliao.dev',
+]
 
 export default function AboutPage() {
   return (
@@ -224,11 +230,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="mt-16 grid gap-10 lg:grid-cols-2 lg:gap-12">
+      <div className="mt-10 space-y-10 sm:mt-12 sm:space-y-12">
         <section id="server-selection">
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-            服务器选择
-          </h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              服务器选择
+            </h2>
+            <Badge variant="secondary">腾讯云 · Ubuntu</Badge>
+          </div>
           <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             本站运行在
             <PeekabooLink
@@ -237,26 +246,23 @@ export default function AboutPage() {
             >
               腾讯云
             </PeekabooLink>
-            轻量应用服务器上（香港节点），系统环境为 Ubuntu。这不是「租来就跑」的共享虚拟主机，而是一台承载独立精神的小型服务器——CPU、内存与带宽都由我自行规划与监控。
+            轻量应用服务器上（香港节点），系统环境为 Ubuntu。
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            腾讯云轻量服务器开箱即用、带宽稳定，香港节点离大陆最近、免备案，适合博客、开发测试与长期跑站。更多我实际用过的服务商与优惠入口，见{' '}
-            <PeekabooLink href="/vps">机房</PeekabooLink>页。
-          </p>
-          <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-            <li className="flex gap-2">
-              <span className="text-emerald-700 dark:text-emerald-400">▸</span>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-zinc-600 marker:text-emerald-700 dark:text-zinc-400 dark:marker:text-emerald-400">
+            <li>
               完整 root 权限，可自由定制内核参数与服务
             </li>
-            <li className="flex gap-2">
-              <span className="text-emerald-700 dark:text-emerald-400">▸</span>
+            <li>
               可预期的资源配额，适合长期稳定运行个人服务
             </li>
-            <li className="flex gap-2">
-              <span className="text-emerald-700 dark:text-emerald-400">▸</span>
-              博客宿主 + 运维试验田，一举两得
+            <li>
+              带宽稳定，适合长期跑站和开发测试
             </li>
           </ul>
+          <Link href="/vps" className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400">
+            到机房页查看自用服务与优惠
+            <span aria-hidden="true">→</span>
+          </Link>
         </section>
 
         <section id="deployment-principles">
@@ -268,10 +274,14 @@ export default function AboutPage() {
             <strong className="text-zinc-800 dark:text-zinc-200">
               Docker 容器化自建
             </strong>
-            ：本地交叉编译镜像 → 推送 VPS → Dockge 运行容器 → Nginx Proxy
-            Manager 反代对外。源码在 GitHub 公开，我会按自建场景持续迭代。
+            。源码在 GitHub 公开，我会按自建场景持续迭代。
           </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <ol aria-label="部署步骤" className="mt-4 list-inside list-decimal space-y-1.5 text-sm leading-relaxed text-zinc-600 marker:text-zinc-500 dark:text-zinc-400 dark:marker:text-zinc-400 sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1.5 sm:space-y-0">
+            {deploymentSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <div className="mt-5 grid gap-3 md:grid-cols-3">
             {deployReasons.map((item) => (
               <Card key={item.title} className="p-4">
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
@@ -288,7 +298,7 @@ export default function AboutPage() {
 
       <section
         id="tech-stack"
-        className="mt-16 border-t border-zinc-100 pt-10 dark:border-zinc-700/40"
+        className="mt-10 sm:mt-12"
       >
         <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
           技术栈
@@ -301,20 +311,11 @@ export default function AboutPage() {
             <li key={item}><Badge variant="secondary" className="font-mono text-xs">{item}</Badge></li>
           ))}
         </ul>
-        <pre className="mt-6 overflow-x-auto rounded-lg bg-zinc-950 px-4 py-4 font-mono text-xs leading-relaxed text-emerald-400">
-          <code>
-            <span className="text-zinc-500"># 部署链路</span>
-            {'\n'}
-            本地 Docker Buildx (amd64) → 镜像导出 .tar → SFTP 推送 VPS
-            {'\n'}
-            → Dockge 运行容器 → NPM 反代 → reidliao.dev
-          </code>
-        </pre>
       </section>
 
       <section
         id="content-focus"
-        className="mt-16 border-t border-zinc-100 pt-10 dark:border-zinc-700/40"
+        className="mt-10 sm:mt-12"
       >
         <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
           内容定位
@@ -324,10 +325,7 @@ export default function AboutPage() {
         </p>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           {contentTopics.map((topic) => (
-            <div
-              key={topic.title}
-              className="border-l-2 border-zinc-200 pl-4 dark:border-zinc-700"
-            >
+            <div key={topic.title}>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 {topic.title}
               </h3>
@@ -347,30 +345,23 @@ export default function AboutPage() {
 
       <section
         id="download-strategy"
-        className="mt-16 border-t border-dashed border-zinc-200 pt-10 dark:border-zinc-700"
+        className="mt-10 sm:mt-12"
       >
         <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
           下载策略
         </h2>
-        <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-          本站跑在轻量 VPS 上，带宽与磁盘都很宝贵。文章里的软件与工具通过正文
-          <strong className="text-zinc-800 dark:text-zinc-200">下载块</strong>
-          提供：支持多平台 / 多版本、按系统自动预选；文件本身
-          <strong className="text-zinc-800 dark:text-zinc-200">
-            不托管在本机
-          </strong>
-          ，全站统一走夸克网盘，无需提取码。
-        </p>
+        <Alert variant="info" className="mt-3 max-w-2xl px-3 py-2 text-sm leading-relaxed">
+          统一通过夸克网盘，无需提取码，本站不托管文件。
+        </Alert>
         <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-          这样下载更快，服务器也能专心做展示与写作。链接失效欢迎在{' '}
+          文章内的下载块支持多平台、多版本，并按系统自动预选。链接失效欢迎在{' '}
           <PeekabooLink href="/guestbook">留言墙</PeekabooLink> 反馈。
         </p>
       </section>
 
-      <section
-        id="changelog"
-        className="mt-16 border-t border-zinc-100 pt-10 dark:border-zinc-700/40"
-      >
+      <Separator />
+
+      <section id="changelog">
         <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
           更新记录
         </h2>
@@ -378,9 +369,15 @@ export default function AboutPage() {
           运维与站点大事记——不记流水账，只记值得回看的节点。
         </p>
         <ol className="relative mt-6 space-y-6 border-l border-zinc-200 pl-6 dark:border-zinc-700">
-          {changelog.map((entry) => (
+          {changelog.map((entry, index) => (
             <li key={`${entry.date}-${entry.title}`} className="relative flex flex-col gap-1 sm:flex-row sm:gap-4">
-              <span aria-hidden="true" className="absolute -left-[1.84rem] top-1.5 h-2 w-2 rounded-full border-2 border-emerald-700 bg-zinc-50 dark:border-emerald-400 dark:bg-zinc-900" />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute -left-[1.84rem] top-1.5 size-2 rounded-full border-2 bg-zinc-50 dark:bg-zinc-900',
+                  index === 0 ? 'border-emerald-700 dark:border-emerald-400' : 'border-zinc-400 dark:border-zinc-600'
+                )}
+              />
               <time
                 dateTime={entry.date}
                 className="shrink-0 whitespace-nowrap pt-0.5 font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400 sm:w-24"
@@ -388,9 +385,10 @@ export default function AboutPage() {
                 {entry.date}
               </time>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
-                  {entry.title}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{entry.title}</p>
+                  {entry.version ? <Badge variant="secondary">{entry.version}</Badge> : null}
+                </div>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                   {entry.detail}
                 </p>

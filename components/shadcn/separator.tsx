@@ -1,8 +1,25 @@
 import { cn } from '~/lib/utils'
 
-export function Separator({ label }: { label?: string }) {
+export function Separator({
+  label,
+  orientation = 'horizontal',
+  className,
+}: {
+  label?: string
+  orientation?: 'horizontal' | 'vertical'
+  className?: string
+}) {
+  if (orientation === 'vertical') {
+    return (
+      <div
+        aria-hidden="true"
+        className={cn('w-px self-stretch bg-zinc-200 dark:bg-zinc-700', className)}
+      />
+    )
+  }
+
   return label ? (
-    <div className="my-8 flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
+    <div className={cn('my-8 flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400', className)}>
       <span
         aria-hidden="true"
         className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700"
@@ -16,7 +33,8 @@ export function Separator({ label }: { label?: string }) {
   ) : (
     <hr
       className={cn(
-        'my-8 border-0 border-t border-zinc-200 dark:border-zinc-700'
+        'my-8 border-0 border-t border-zinc-200 dark:border-zinc-700',
+        className
       )}
     />
   )

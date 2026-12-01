@@ -7,7 +7,10 @@ import { Button } from '~/components/shadcn/button'
 import { Input } from '~/components/shadcn/input'
 import { Textarea } from '~/components/shadcn/textarea'
 
+const fieldFocusClassName = 'mt-1.5 focus:border-[#047857] dark:focus:border-[#34D399]'
+
 export function FriendLinkApplicationForm() {
+  const emailHintId = React.useId()
   const [message, setMessage] = React.useState('')
   const [status, setStatus] = React.useState<'idle' | 'success' | 'error'>('idle')
   const [pending, setPending] = React.useState(false)
@@ -38,24 +41,35 @@ export function FriendLinkApplicationForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 space-y-4">
+    <form onSubmit={submit} className="space-y-4">
       <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">站名
-        <Input name="siteName" required maxLength={80} autoComplete="organization" className="mt-1.5" />
+        <Input name="siteName" required maxLength={80} autoComplete="organization" className={fieldFocusClassName} />
       </label>
       <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">网站链接
-        <Input name="url" type="url" required maxLength={2048} placeholder="https://" className="mt-1.5" />
+        <Input name="url" type="url" required maxLength={2048} placeholder="https://" className={fieldFocusClassName} />
       </label>
       <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">简介
-        <Textarea name="description" required maxLength={240} rows={3} className="mt-1.5" />
+        <Textarea
+          name="description"
+          required
+          maxLength={240}
+          rows={3}
+          className={`${fieldFocusClassName} field-sizing-content min-h-[calc(3lh+1.5rem+2px)] resize-none`}
+        />
       </label>
-      <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">联系邮箱
-        <Input name="email" type="email" required maxLength={254} autoComplete="email" className="mt-1.5" />
-      </label>
+      <div>
+        <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">联系邮箱
+          <Input name="email" type="email" required maxLength={254} autoComplete="email" aria-describedby={emailHintId} className={fieldFocusClassName} />
+        </label>
+        <p id={emailHintId} className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+          仅用于核实或回复，不会公开。
+        </p>
+      </div>
       <label aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
         请留空此项
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
-      <Button type="submit" disabled={pending} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-black px-6 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60 dark:bg-black dark:hover:bg-zinc-800">
+      <Button type="submit" disabled={pending} aria-busy={pending} className="h-12 w-full rounded-xl">
         {pending ? '正在提交…' : '提交申请'}
       </Button>
       <div role="status" aria-live="polite" className="min-h-5">
