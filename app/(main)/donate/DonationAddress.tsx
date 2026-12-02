@@ -1,15 +1,20 @@
 'use client'
 
+import { ChevronDown } from 'lucide-react'
 import Image from 'next/image'
 import QRCode from 'qrcode'
 import React from 'react'
+import { toast } from 'sonner'
 
 import { ClipboardCheckIcon } from '~/assets'
 import { Button } from '~/components/shadcn/button'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '~/components/shadcn/dialog'
+import { Select } from '~/components/shadcn/select'
 
 type DonationAddressProps = {
   currency: string
   network: string
+  networks: readonly string[]
   address: string
   note?: string
 }
@@ -17,12 +22,16 @@ type DonationAddressProps = {
 export function DonationAddress({
   currency,
   network,
+  networks,
   address,
   note,
 }: DonationAddressProps) {
   const [qrCode, setQrCode] = React.useState('')
-  const [copied, setCopied] = React.useState(false)
   const [copyError, setCopyError] = React.useState('')
+  const [selectedNetwork, setSelectedNetwork] = React.useState('')
+  const [incorrectNetwork, setIncorrectNetwork] = React.useState('')
+  const networkSelect = React.useRef<HTMLSelectElement>(null)
+  const networkSelectId = React.useId()
 
   React.useEffect(() => {
     let active = true
@@ -50,10 +59,8 @@ export function DonationAddress({
     setCopyError('')
     try {
       await navigator.clipboard.writeText(address)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      toast.success('已复制', { id: 'donation-address-copied' })
     } catch {
-      setCopied(false)
       setCopyError('复制失败，请手动选中并复制地址。')
     }
   }
@@ -87,18 +94,36 @@ export function DonationAddress({
             aria-label={`复制 ${currency} 捐赠地址`}
           >
             <ClipboardCheckIcon className="h-3.5 w-3.5" />
-            {copied ? '地址已复制' : '复制地址'}
+            复制地址
           </Button>
           {copyError ? (
             <p role="alert" aria-live="assertive" className="mt-2 text-xs text-red-600 dark:text-red-400">
               {copyError}
             </p>
           ) : null}
-          {currency === 'USDT' ? (
-            <p className="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-              请按 TRON（TRC20）网络转账，选错网络资产将丢失。
-            </p>
-          ) : null}
+          <div className="mt-4 max-w-64">
+            <label htmlFor={networkSelectId} className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              核对转账网络
+            </label>
+            <div className="relative mt-1.5">
+              <Select
+                ref={networkSelect}
+                id={networkSelectId}
+                value={selectedNetwork}
+                onChange={(event) => {
+                  const choice = event.currentTarget.value
+                  setSelectedNetwork(choice === network ? choice : '')
+                  if (choice !== network) setIncorrectNetwork(choice)
+                }}
+                className="h-11 rounded-lg"
+              >
+                <option value="" disabled>选择钱包里的网络</option>
+                {networks.map((choice) => <option key={choice}>{choice}</option>)}
+                <option>其他网络</option>
+              </Select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-zinc-500" />
+            </div>
+          </div>
         </div>
 
         <div className="flex h-[216px] w-[216px] shrink-0 items-center justify-center rounded-xl bg-white p-2 ring-1 ring-zinc-900/5 dark:ring-white/10">
@@ -114,6 +139,27 @@ export function DonationAddress({
           ) : null}
         </div>
       </div>
+      <Dialog open={Boolean(incorrectNetwork)} onOpenChange={(open) => { if (!open) setIncorrectNetwork('') }}>
+        <DialogContent
+          className="max-w-sm"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            networkSelect.current?.focus()
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>转账网络不匹配</DialogTitle>
+            <DialogDescription className="leading-relaxed">
+              你选了「{incorrectNetwork}」，但此 {currency} 地址仅接受 {network}。请在钱包里切换到正确的网络后再转账，以免资产无法找回。
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button className="min-h-11">返回核对</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </article>
   )
 }

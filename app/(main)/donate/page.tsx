@@ -11,6 +11,7 @@ import { pageMetadata } from '~/lib/page-metadata'
 import { getDonors } from '~/sanity/queries'
 
 import { DonationAddress } from './DonationAddress'
+import { DonationToaster } from './DonationToaster'
 
 const title = '捐赠'
 const description =
@@ -34,6 +35,8 @@ const donationAddresses = [
     address: '18jrCHNPeYvpqksBQgVvB7ha7Ae8UM6RSi',
   },
 ] as const
+
+const donationNetworks = donationAddresses.map(({ network }) => network)
 
 export const metadata = {
   title,
@@ -166,12 +169,9 @@ export default async function DonatePage() {
             >
               加密货币
             </h2>
-            <p className="mt-3 rounded-xl border border-emerald-700/20 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300">
-              转账前请仔细核对币种与网络：ETH 仅限 ERC20 以太坊主网，BTC 仅限比特币主网，USDT 使用 TRC20。网络选错可能导致资产无法找回。
-            </p>
             <div className="mt-4 space-y-5">
               {donationAddresses.map((donation) => (
-                <DonationAddress key={donation.currency} {...donation} />
+                <DonationAddress key={donation.currency} {...donation} networks={donationNetworks} />
               ))}
             </div>
           </section>
@@ -203,7 +203,11 @@ export default async function DonatePage() {
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
               感谢每一位请咖啡的朋友
             </p>
-            {donors.length === 0 ? (
+            {donors === null ? (
+              <p className="mt-6 rounded-xl border border-dashed border-zinc-200 px-4 py-5 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+                感谢名单暂时无法加载，请稍后刷新重试。
+              </p>
+            ) : donors.length === 0 ? (
               <p className="mt-6 rounded-xl border border-dashed border-zinc-200 px-4 py-5 text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
                 虚位以待——第一杯咖啡等你来请。
               </p>
@@ -241,8 +245,9 @@ export default async function DonatePage() {
           </Card>
         </aside>
       </div>
+      <DonationToaster />
     </Container>
   )
 }
 
-export const revalidate = 600
+export const revalidate = 60

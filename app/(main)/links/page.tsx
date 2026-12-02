@@ -1,3 +1,4 @@
+import { Link2 } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 
@@ -5,6 +6,7 @@ import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Card } from '~/components/shadcn/card'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/components/shadcn/empty'
 import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
@@ -113,7 +115,13 @@ export default async function FriendLinksPage() {
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">暂无已审核友链。</p>
+          <Empty className="mt-4 border border-zinc-200 dark:border-zinc-700">
+            <EmptyHeader>
+              <EmptyMedia><Link2 aria-hidden="true" className="size-5" /></EmptyMedia>
+              <EmptyTitle>暂无已审核友链。</EmptyTitle>
+              <EmptyDescription>申请通过审核后，站点会显示在这里。</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </Card>
 

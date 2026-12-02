@@ -334,12 +334,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mt-16 border-t border-zinc-100 pt-10 dark:border-zinc-700/40">
-        <div className="max-w-xl">
-          <WechatSubscribe />
-        </div>
-      </section>
-
       <section
         id="download-strategy"
         className="mt-10 sm:mt-12"
@@ -402,7 +396,13 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mt-16 border-t border-zinc-100 pt-10 dark:border-zinc-700/40">
+      <section className="mt-10 border-t border-zinc-100 pt-6 dark:border-zinc-700/40">
+        <div className="max-w-xl lg:max-w-[max(var(--container-xl),66.6667%)]">
+          <WechatSubscribe />
+        </div>
+      </section>
+
+      <section className="mt-10 border-t border-zinc-100 pt-6 dark:border-zinc-700/40">
         <Link href="/links" className="group inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-zinc-800 transition hover:text-emerald-700 dark:text-zinc-200 dark:hover:text-emerald-400">
           友情链接与申请
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>

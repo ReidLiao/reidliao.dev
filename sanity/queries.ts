@@ -42,13 +42,13 @@ export const getDonorsQuery = () =>
 export const getDonors = async () => {
   try {
     return (
-      (await client.fetch<Donor[]>(getDonorsQuery(), {}, {
-        next: { tags: ['donors'], revalidate: 600 },
+      (await client.withConfig({ useCdn: false }).fetch<Donor[]>(getDonorsQuery(), {}, {
+        next: { tags: ['donors'], revalidate: 60 },
       })) ?? []
     )
   } catch (error) {
     console.error('[Sanity donors]', error)
-    return []
+    return null
   }
 }
 

@@ -63,6 +63,7 @@
     "rss": "^1.2.2",
     "sanity": "6.25.0",
     "sanity-plugin-media": "6.6.6",
+    "sonner": "2.0.8",
     "styled-components": "6.7.0",
     "valtio": "2.3.2",
     "zod": "4.6.7"

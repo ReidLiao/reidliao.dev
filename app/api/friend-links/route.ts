@@ -2,16 +2,13 @@ import { Ratelimit } from '@upstash/ratelimit'
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { friendLinkFieldsSchema } from '~/app/(main)/links/application-schema'
 import { emailConfig } from '~/config/email'
 import { resend } from '~/lib/mail'
 import { redis } from '~/lib/redis'
 import { getTrustedProxyIp } from '~/lib/trusted-proxy-ip'
 
-const applicationSchema = z.object({
-  siteName: z.string().trim().min(1).max(80),
-  url: z.string().trim().url().max(2048).refine((value) => /^https?:\/\//i.test(value)),
-  description: z.string().trim().min(1).max(240),
-  email: z.string().trim().email().max(254),
+const applicationSchema = friendLinkFieldsSchema.extend({
   website: z.string().max(500).optional(),
 })
 
