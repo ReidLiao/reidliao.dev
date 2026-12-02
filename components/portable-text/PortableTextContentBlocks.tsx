@@ -1,18 +1,10 @@
 import { type PortableTextComponentProps } from '@portabletext/react'
+import { type ComponentProps } from 'react'
 
-import { Accordion, type AccordionEntry } from '~/components/shadcn/accordion'
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  type AlertVariant,
-} from '~/components/shadcn/alert'
-import { Badge } from '~/components/shadcn/badge'
-import { Card, CardDescription } from '~/components/shadcn/card'
-import { Collapsible } from '~/components/shadcn/collapsible'
-import { Separator } from '~/components/shadcn/separator'
-import { Table, TableCell, TableHeadCell } from '~/components/shadcn/table'
-import { type TabEntry, Tabs } from '~/components/shadcn/tabs'
+import { cn } from '~/lib/utils'
+
+import { PortableTextAccordionOfficial } from './PortableTextAccordionOfficial'
+import { PortableTextTabsOfficial } from './PortableTextTabsOfficial'
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object'
@@ -32,48 +24,112 @@ function asRecords(value: unknown): Record<string, unknown>[] {
     : []
 }
 
+function Table({ className, ...props }: ComponentProps<'table'>) {
+  return (
+    <div
+      data-slot="table-container"
+      className="relative my-6 w-full overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800"
+    >
+      <table
+        data-slot="table"
+        className={cn(
+          'w-full min-w-max caption-bottom text-left text-sm',
+          className
+        )}
+        {...props}
+      />
+    </div>
+  )
+}
+
+function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn(
+        '[&_tr]:border-b [&_tr]:border-zinc-200 dark:[&_tr]:border-zinc-700',
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
+  return (
+    <tbody
+      data-slot="table-body"
+      className={cn('[&_tr:last-child]:border-0', className)}
+      {...props}
+    />
+  )
+}
+
+function TableRow({ className, ...props }: ComponentProps<'tr'>) {
+  return (
+    <tr
+      data-slot="table-row"
+      className={cn(
+        'border-b border-zinc-100 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900/60',
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableHead({ className, ...props }: ComponentProps<'th'>) {
+  return (
+    <th
+      data-slot="table-head"
+      className={cn(
+        'h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-zinc-800 dark:text-zinc-100',
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableCell({ className, ...props }: ComponentProps<'td'>) {
+  return (
+    <td
+      data-slot="table-cell"
+      className={cn(
+        'p-3 align-middle text-zinc-600 dark:text-zinc-300',
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableCaption({ className, ...props }: ComponentProps<'caption'>) {
+  return (
+    <caption
+      data-slot="table-caption"
+      className={cn(
+        'caption-top px-3 py-2 text-left text-sm text-zinc-600 dark:text-zinc-400',
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export function PortableTextAccordion({
   value,
 }: PortableTextComponentProps<unknown>) {
   const block = asRecord(value)
-  const items: AccordionEntry[] = asRecords(block?.items).map((item) => ({
-    _key: asText(item._key),
-    title: asText(item.title),
-    content: asText(item.content),
-  }))
+  const items = asRecords(block?.items)
+    .map((item) => ({
+      _key: asText(item._key),
+      title: asText(item.title),
+      content: asText(item.content),
+    }))
+    .filter((item) => item.title && item.content)
 
-  return items.length ? <Accordion items={items} /> : null
-}
-
-export function PortableTextAlert({
-  value,
-}: PortableTextComponentProps<unknown>) {
-  const block = asRecord(value)
-  const variant = asText(block?.variant)
-  const allowedVariants: AlertVariant[] = [
-    'info',
-    'success',
-    'warning',
-    'error',
-  ]
-  const alertVariant = allowedVariants.includes(variant as AlertVariant)
-    ? (variant as AlertVariant)
-    : 'info'
-  const title = asText(block?.title)
-  const content = asText(block?.content)
-
-  if (!title && !content) return null
-
-  return (
-    <Alert variant={alertVariant} className="my-6">
-      {title ? <AlertTitle>{title}</AlertTitle> : null}
-      {content ? (
-        <AlertDescription className="whitespace-pre-line">
-          {content}
-        </AlertDescription>
-      ) : null}
-    </Alert>
-  )
+  return items.length ? <PortableTextAccordionOfficial items={items} /> : null
 }
 
 export function PortableTextTable({
@@ -88,31 +144,29 @@ export function PortableTextTable({
   return (
     <Table>
       {asText(block?.caption) ? (
-        <caption className="px-3 py-2 text-left text-sm text-zinc-600 dark:text-zinc-400">
-          {asText(block?.caption)}
-        </caption>
+        <TableCaption>{asText(block?.caption)}</TableCaption>
       ) : null}
-      <thead>
-        <tr>
+      <TableHeader>
+        <TableRow>
           {headers.map((header, index) => (
-            <TableHeadCell key={`${header}-${index}`}>{header}</TableHeadCell>
+            <TableHead key={`${header}-${index}`} scope="col">{header}</TableHead>
           ))}
-        </tr>
-      </thead>
-      <tbody>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {rows.map((row, rowIndex) => {
           const cells = Array.isArray(row.cells) ? row.cells : []
           return (
-            <tr key={asText(row._key) || rowIndex}>
+            <TableRow key={asText(row._key) || rowIndex}>
               {headers.map((_, cellIndex) => (
                 <TableCell key={cellIndex}>
                   {asText(cells[cellIndex])}
                 </TableCell>
               ))}
-            </tr>
+            </TableRow>
           )
         })}
-      </tbody>
+      </TableBody>
     </Table>
   )
 }
@@ -121,81 +175,12 @@ export function PortableTextTabs({
   value,
 }: PortableTextComponentProps<unknown>) {
   const block = asRecord(value)
-  const tabs: TabEntry[] = asRecords(block?.tabs)
+  const tabs = asRecords(block?.tabs)
     .map((tab) => ({
       title: asText(tab.title),
       content: asText(tab.content),
     }))
     .filter((tab) => Boolean(tab.title))
 
-  return tabs.length ? <Tabs tabs={tabs} /> : null
-}
-
-export function PortableTextCard({
-  value,
-}: PortableTextComponentProps<unknown>) {
-  const block = asRecord(value)
-  const title = asText(block?.title)
-  const description = asText(block?.description)
-  const badge = asText(block?.badge)
-
-  if (!title && !description) return null
-
-  return (
-    <Card className="my-6 w-full p-4 sm:p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        {title ? (
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            {title}
-          </h3>
-        ) : null}
-        {badge ? <Badge>{badge}</Badge> : null}
-      </div>
-      {description ? (
-        <CardDescription className="mt-2 leading-relaxed whitespace-pre-line">
-          {description}
-        </CardDescription>
-      ) : null}
-    </Card>
-  )
-}
-
-export function PortableTextBadge({
-  value,
-}: PortableTextComponentProps<unknown>) {
-  const block = asRecord(value)
-  const label = asText(block?.label)
-  if (!label) return null
-
-  return (
-    <div className="my-2">
-      <Badge variant={block?.variant === 'neutral' ? 'secondary' : 'default'}>
-        {label}
-      </Badge>
-    </div>
-  )
-}
-
-export function PortableTextCollapsible({
-  value,
-}: PortableTextComponentProps<unknown>) {
-  const block = asRecord(value)
-  const title = asText(block?.title)
-  const content = asText(block?.content)
-  if (!title || !content) return null
-
-  return (
-    <Collapsible
-      title={title}
-      content={content}
-      defaultOpen={block?.defaultOpen === true}
-    />
-  )
-}
-
-export function PortableTextSeparator({
-  value,
-}: PortableTextComponentProps<unknown>) {
-  const block = asRecord(value)
-  return <Separator label={asText(block?.label) || undefined} />
+  return tabs.length ? <PortableTextTabsOfficial tabs={tabs} /> : null
 }

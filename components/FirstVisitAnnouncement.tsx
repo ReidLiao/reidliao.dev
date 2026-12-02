@@ -6,7 +6,9 @@ import React from 'react'
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogTitle,
 } from '~/components/shadcn/dialog'
 
@@ -84,6 +86,7 @@ export function FirstVisitAnnouncement({
       <DialogContent
         ref={dialogRef}
         tabIndex={-1}
+        {...(!announcement.body && { 'aria-describedby': undefined })}
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           dialogRef.current?.focus()
@@ -97,21 +100,22 @@ export function FirstVisitAnnouncement({
         }}
         className="max-h-[calc(100dvh-2rem)] max-w-xl gap-0 overflow-y-auto rounded-3xl border-zinc-700 bg-zinc-900 p-0 text-zinc-100 shadow-2xl shadow-black/40 outline-hidden focus:outline-hidden focus-visible:outline-hidden focus:ring-0 focus-visible:ring-0 focus:shadow-none focus-visible:shadow-none"
       >
-        <button
-          type="button"
-          onClick={close}
-          aria-label="关闭公告"
-          className="group absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700"
-        >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/70 text-zinc-300 transition group-hover:border-emerald-400/60 group-hover:text-emerald-400"
+        <DialogClose asChild>
+          <button
+            type="button"
+            aria-label="关闭公告"
+            className="group absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
-            </svg>
-          </span>
-        </button>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/70 text-zinc-300 transition group-hover:border-emerald-400/60 group-hover:text-emerald-400"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
+              </svg>
+            </span>
+          </button>
+        </DialogClose>
         {announcement.imageUrl ? (
           <div
             className="relative h-40 w-full overflow-hidden bg-zinc-800 sm:h-[200px]"
@@ -144,9 +148,9 @@ export function FirstVisitAnnouncement({
             {announcement.title}
           </DialogTitle>
           {announcement.body ? (
-            <p className="mt-4 whitespace-pre-line text-base leading-7 text-zinc-300">
+            <DialogDescription className="mt-4 whitespace-pre-line text-base leading-7 text-zinc-300 dark:text-zinc-300">
               {announcement.body}
-            </p>
+            </DialogDescription>
           ) : null}
           {buttonLink && announcement.buttonText ? (
             external ? (

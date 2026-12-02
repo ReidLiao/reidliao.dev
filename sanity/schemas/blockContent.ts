@@ -29,7 +29,10 @@ const platformList = [
 /** Only numeric versions get a `v` prefix; names/editions stay as-is. */
 const formatPreviewVersion = (version?: unknown) => {
   if (!version) return null
-  const text = typeof version === 'string' || typeof version === 'number' ? String(version).trim() : ''
+  const text =
+    typeof version === 'string' || typeof version === 'number'
+      ? String(version).trim()
+      : ''
   if (!text) return null
   if (/^v\d/i.test(text)) return text
   if (/^\d+(\.\d+)*([-.+][0-9A-Za-z.-]+)?$/.test(text)) return `v${text}`
@@ -73,8 +76,7 @@ export const downloadItem = defineType({
       name: 'url',
       type: 'url',
       title: '下载链接',
-      validation: (Rule) =>
-        Rule.required().uri({ scheme: ['http', 'https'] }),
+      validation: (Rule) => Rule.required().uri({ scheme: ['http', 'https'] }),
     }),
     defineField({
       name: 'size',
@@ -174,7 +176,9 @@ export default defineType({
                 name: 'color',
                 title: '颜色',
                 type: 'string',
-                options: { list: [...semanticColors, { title: '中灰', value: 'zinc' }] },
+                options: {
+                  list: [...semanticColors, { title: '中灰', value: 'zinc' }],
+                },
                 components: { input: ColorSwatchInput },
                 initialValue: 'lime',
               },
@@ -374,7 +378,8 @@ export default defineType({
           name: 'url',
           type: 'url',
           title: '视频链接',
-          description: '支持 YouTube、Bilibili BV/av/播放器地址与直链 mp4；不支持内嵌的平台链接会保留为原视频入口。',
+          description:
+            '支持 YouTube、Bilibili BV/av/播放器地址与直链 mp4；不支持内嵌的平台链接会保留为原视频入口。',
           validation: (Rule) =>
             Rule.required().uri({ scheme: ['http', 'https'] }),
         },
@@ -402,21 +407,25 @@ export default defineType({
         defineField({
           name: 'items',
           title: '折叠条目',
+          description: '添加一个或多个可展开的标题与内容。',
           type: 'array',
           of: [
             defineArrayMember({
               type: 'object',
               name: 'accordionItem',
+              title: '折叠条目',
               fields: [
                 defineField({
                   name: 'title',
                   title: '标题',
+                  description: '点击后展开内容的标题。',
                   type: 'string',
                   validation: (Rule) => Rule.required(),
                 }),
                 defineField({
                   name: 'content',
                   title: '内容',
+                  description: '展开后显示的正文内容。',
                   type: 'text',
                   rows: 4,
                   validation: (Rule) => Rule.required(),
@@ -446,29 +455,34 @@ export default defineType({
         defineField({
           name: 'caption',
           title: '表格说明（可选）',
+          description: '显示在表格上方的简短说明。',
           type: 'string',
         }),
         defineField({
           name: 'headers',
           title: '表头',
+          description: '按列填写表头，至少一项；顺序需与每行单元格对应。',
           type: 'array',
-          of: [defineArrayMember({ type: 'string' })],
+          of: [defineArrayMember({ type: 'string', title: '列名' })],
           validation: (Rule) => Rule.required().min(1),
         }),
         defineField({
           name: 'rows',
           title: '数据行',
+          description: '添加表格数据；每行的单元格按表头顺序填写。',
           type: 'array',
           of: [
             defineArrayMember({
               type: 'object',
               name: 'tableRow',
+              title: '数据行',
               fields: [
                 defineField({
                   name: 'cells',
                   title: '单元格（顺序与表头对应）',
+                  description: '按表头顺序填写本行内容。',
                   type: 'array',
-                  of: [defineArrayMember({ type: 'string' })],
+                  of: [defineArrayMember({ type: 'string', title: '单元格' })],
                 }),
               ],
               preview: {
@@ -494,21 +508,25 @@ export default defineType({
         defineField({
           name: 'tabs',
           title: '标签页',
+          description: '添加一个或多个标签页，每项包含名称和正文。',
           type: 'array',
           of: [
             defineArrayMember({
               type: 'object',
               name: 'tabItem',
+              title: '标签页条目',
               fields: [
                 defineField({
                   name: 'title',
                   title: '标签名称',
+                  description: '显示在标签栏中的名称。',
                   type: 'string',
                   validation: (Rule) => Rule.required(),
                 }),
                 defineField({
                   name: 'content',
                   title: '内容',
+                  description: '选中此标签后显示的正文内容。',
                   type: 'text',
                   rows: 4,
                   validation: (Rule) => Rule.required(),
@@ -528,82 +546,6 @@ export default defineType({
             subtitle: `${Array.isArray(tabs) ? tabs.length : 0} 个标签页`,
           }
         },
-      },
-    }),
-    defineArrayMember({
-      type: 'object',
-      name: 'badgeBlock',
-      title: '徽章',
-      fields: [
-        defineField({
-          name: 'label',
-          title: '文字',
-          type: 'string',
-          validation: (Rule) => Rule.required(),
-        }),
-        defineField({
-          name: 'variant',
-          title: '样式',
-          type: 'string',
-          options: {
-            list: [
-              { title: '墨绿强调', value: 'accent' },
-              { title: 'Zinc 中性', value: 'neutral' },
-            ],
-            layout: 'radio',
-          },
-          initialValue: 'accent',
-        }),
-      ],
-      preview: {
-        select: { title: 'label' },
-        prepare: ({ title }) => ({ title: title || '徽章' }),
-      },
-    }),
-    defineArrayMember({
-      type: 'object',
-      name: 'collapsibleBlock',
-      title: '折叠',
-      fields: [
-        defineField({
-          name: 'title',
-          title: '展开标题',
-          type: 'string',
-          validation: (Rule) => Rule.required(),
-        }),
-        defineField({
-          name: 'content',
-          title: '内容',
-          type: 'text',
-          rows: 4,
-          validation: (Rule) => Rule.required(),
-        }),
-        defineField({
-          name: 'defaultOpen',
-          title: '默认展开',
-          type: 'boolean',
-          initialValue: false,
-        }),
-      ],
-      preview: {
-        select: { title: 'title' },
-        prepare: ({ title }) => ({ title: title || '折叠' }),
-      },
-    }),
-    defineArrayMember({
-      type: 'object',
-      name: 'separatorBlock',
-      title: '分隔线',
-      fields: [
-        defineField({
-          name: 'label',
-          title: '中间文字（可选）',
-          type: 'string',
-        }),
-      ],
-      preview: {
-        select: { title: 'label' },
-        prepare: ({ title }) => ({ title: title || '分隔线' }),
       },
     }),
   ],

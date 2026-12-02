@@ -18,11 +18,6 @@ import {
 import { PortableTextCodeBlock } from '~/components/portable-text/PortableTextCodeBlock'
 import {
   PortableTextAccordion,
-  PortableTextAlert,
-  PortableTextBadge,
-  PortableTextCard,
-  PortableTextCollapsible,
-  PortableTextSeparator,
   PortableTextTable,
   PortableTextTabs,
 } from '~/components/portable-text/PortableTextContentBlocks'
@@ -30,6 +25,14 @@ import { PortableTextDownload } from '~/components/portable-text/PortableTextDow
 import { PortableTextImage } from '~/components/portable-text/PortableTextImage'
 import { PortableTextTweet } from '~/components/portable-text/PortableTextTweet'
 import { PortableTextVideoEmbed } from '~/components/portable-text/PortableTextVideoEmbed'
+
+const retiredBlockTypes = new Set([
+  'alertBlock',
+  'cardBlock',
+  'badgeBlock',
+  'collapsibleBlock',
+  'separatorBlock',
+])
 
 function preserveNumberingAcrossCodeBlocks(value: unknown) {
   if (!Array.isArray(value)) return value
@@ -99,7 +102,9 @@ const textBackgroundClass: Record<string, string> = {
 }
 
 // PortableTextComponentProps also contains renderNode; keep it server-side.
-function PortableTextImageBlock({ value }: PortableTextComponentProps<unknown>) {
+function PortableTextImageBlock({
+  value,
+}: PortableTextComponentProps<unknown>) {
   return (
     <PortableTextImage
       value={value as Parameters<typeof PortableTextImage>[0]['value']}
@@ -107,7 +112,9 @@ function PortableTextImageBlock({ value }: PortableTextComponentProps<unknown>) 
   )
 }
 
-function PortableTextTweetBlock({ value }: PortableTextComponentProps<unknown>) {
+function PortableTextTweetBlock({
+  value,
+}: PortableTextComponentProps<unknown>) {
   return (
     <PortableTextTweet
       value={value as Parameters<typeof PortableTextTweet>[0]['value']}
@@ -115,7 +122,9 @@ function PortableTextTweetBlock({ value }: PortableTextComponentProps<unknown>) 
   )
 }
 
-function PortableTextCodeBlockServer({ value }: PortableTextComponentProps<unknown>) {
+function PortableTextCodeBlockServer({
+  value,
+}: PortableTextComponentProps<unknown>) {
   return (
     <PortableTextCodeBlock
       value={value as Parameters<typeof PortableTextCodeBlock>[0]['value']}
@@ -123,7 +132,9 @@ function PortableTextCodeBlockServer({ value }: PortableTextComponentProps<unkno
   )
 }
 
-function PortableTextDownloadBlock({ value }: PortableTextComponentProps<unknown>) {
+function PortableTextDownloadBlock({
+  value,
+}: PortableTextComponentProps<unknown>) {
   return (
     <PortableTextDownload
       value={value as Parameters<typeof PortableTextDownload>[0]['value']}
@@ -131,7 +142,9 @@ function PortableTextDownloadBlock({ value }: PortableTextComponentProps<unknown
   )
 }
 
-function PortableTextVideoEmbedBlock({ value }: PortableTextComponentProps<unknown>) {
+function PortableTextVideoEmbedBlock({
+  value,
+}: PortableTextComponentProps<unknown>) {
   return (
     <PortableTextVideoEmbed
       value={value as Parameters<typeof PortableTextVideoEmbed>[0]['value']}
@@ -162,13 +175,8 @@ const components: PortableTextComponents = {
     download: PortableTextDownloadBlock,
     videoEmbed: PortableTextVideoEmbedBlock,
     accordionBlock: PortableTextAccordion,
-    alertBlock: PortableTextAlert,
     tableBlock: PortableTextTable,
     tabsBlock: PortableTextTabs,
-    cardBlock: PortableTextCard,
-    badgeBlock: PortableTextBadge,
-    collapsibleBlock: PortableTextCollapsible,
-    separatorBlock: PortableTextSeparator,
   },
 
   marks: {
@@ -176,9 +184,7 @@ const components: PortableTextComponents = {
       <strong className="font-semibold text-inherit">{children}</strong>
     ),
     em: ({ children }) => <em className="italic">{children}</em>,
-    code: ({ children }) => (
-      <code className="text-inherit">{children}</code>
-    ),
+    code: ({ children }) => <code className="text-inherit">{children}</code>,
     underline: ({ children }) => <u>{children}</u>,
     link: ({ children, value }) => {
       const rel = !value.href.startsWith('/')
@@ -198,7 +204,9 @@ const components: PortableTextComponents = {
     textColor: ({ children, value }) => {
       const cls = textColorClass[value?.color as string] || textColorClass.lime
       return (
-        <span className={`${cls} [&_strong]:text-inherit [&_code]:text-inherit`}>
+        <span
+          className={`${cls} [&_code]:text-inherit [&_strong]:text-inherit`}
+        >
           {children}
         </span>
       )
@@ -216,9 +224,17 @@ export function PostPortableText(props: {
   value: any
   components?: PortableTextComponents
 }) {
+  const visibleBlocks = Array.isArray(props.value)
+    ? props.value.filter(
+        (block: unknown) =>
+          !(block && typeof block === 'object' && '_type' in block &&
+            typeof block._type === 'string' && retiredBlockTypes.has(block._type))
+      )
+    : props.value
+
   return (
     <PortableText
-      value={preserveNumberingAcrossCodeBlocks(props.value)}
+      value={preserveNumberingAcrossCodeBlocks(visibleBlocks)}
       components={props.components ?? components}
     />
   )
