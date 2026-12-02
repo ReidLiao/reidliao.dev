@@ -6,6 +6,7 @@ import Balancer from 'react-wrap-balancer'
 import { GitHubIcon } from '~/assets'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { PeekabooLink } from '~/components/links/PeekabooLink'
+import { Accordion } from '~/components/shadcn/accordion'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Card, CardDescription } from '~/components/shadcn/card'
@@ -15,7 +16,6 @@ import { WechatSubscribe } from '~/components/WechatSubscribe'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { seo } from '~/lib/seo'
-import { cn } from '~/lib/utils'
 
 const title = '关于青柠夜栈'
 const description = seo.description
@@ -120,6 +120,8 @@ const changelog = [
   },
 ]
 
+const [latestUpdate, ...earlierUpdates] = changelog
+
 export const metadata = {
   title,
   description,
@@ -185,12 +187,7 @@ export default function AboutPage() {
           <div className="flex-1 text-center sm:text-left">
             <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
               {rolePills.map((pill) => (
-                <span
-                  key={pill}
-                  className="rounded-md border border-zinc-200 px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
-                >
-                  {pill}
-                </span>
+                <Badge key={pill} variant="secondary">{pill}</Badge>
               ))}
             </div>
             <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -308,7 +305,7 @@ export default function AboutPage() {
         </p>
         <ul className="mt-5 flex flex-wrap gap-2">
           {techStack.map((item) => (
-            <li key={item}><Badge variant="secondary" className="font-mono text-xs">{item}</Badge></li>
+            <li key={item}><Badge variant="secondary">{item}</Badge></li>
           ))}
         </ul>
       </section>
@@ -368,34 +365,41 @@ export default function AboutPage() {
         <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
           运维与站点大事记——不记流水账，只记值得回看的节点。
         </p>
-        <ol className="relative mt-6 space-y-6 border-l border-zinc-200 pl-6 dark:border-zinc-700">
-          {changelog.map((entry, index) => (
-            <li key={`${entry.date}-${entry.title}`} className="relative flex flex-col gap-1 sm:flex-row sm:gap-4">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'absolute -left-[1.84rem] top-1.5 size-2 rounded-full border-2 bg-zinc-50 dark:bg-zinc-900',
-                  index === 0 ? 'border-emerald-700 dark:border-emerald-400' : 'border-zinc-400 dark:border-zinc-600'
-                )}
-              />
-              <time
-                dateTime={entry.date}
-                className="shrink-0 whitespace-nowrap pt-0.5 font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400 sm:w-24"
-              >
-                {entry.date}
-              </time>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{entry.title}</p>
-                  {entry.version ? <Badge variant="secondary">{entry.version}</Badge> : null}
-                </div>
-                <p className="mt-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                  {entry.detail}
-                </p>
+        <div className="relative mt-6 pl-6 before:absolute before:top-2.5 before:bottom-[26px] before:left-0 before:w-px before:bg-zinc-200 dark:before:bg-zinc-700">
+          <div className="relative flex flex-col gap-1 sm:flex-row sm:gap-4">
+            <span
+              aria-hidden="true"
+              className="absolute -left-7 top-1.5 size-2 rounded-full border-2 border-emerald-700 bg-zinc-50 dark:border-emerald-400 dark:bg-zinc-900"
+            />
+            <time
+              dateTime={latestUpdate.date}
+              className="shrink-0 whitespace-nowrap pt-0.5 font-mono text-xs tabular-nums text-zinc-600 sm:w-24 dark:text-zinc-400"
+            >
+              {latestUpdate.date}
+            </time>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{latestUpdate.title}</p>
+                {latestUpdate.version ? (
+                  <Badge variant="secondary" className="bg-zinc-800 text-white ring-zinc-900/15 dark:bg-zinc-700 dark:text-zinc-100 dark:ring-white/15">
+                    {latestUpdate.version}
+                  </Badge>
+                ) : null}
               </div>
-            </li>
-          ))}
-        </ol>
+              <p className="mt-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                {latestUpdate.detail}
+              </p>
+            </div>
+          </div>
+          <Accordion
+            className="mt-4 mb-0 [&_summary]:relative [&_summary]:text-sm [&_summary]:text-zinc-900 [&_summary:hover]:text-zinc-900 [&_summary:focus-visible]:text-zinc-900 dark:[&_summary]:text-zinc-100 dark:[&_summary:hover]:text-zinc-100 dark:[&_summary:focus-visible]:text-zinc-100 [&_summary]:before:absolute [&_summary]:before:top-1/2 [&_summary]:before:-left-7 [&_summary]:before:size-2 [&_summary]:before:-translate-y-1/2 [&_summary]:before:rounded-full [&_summary]:before:border-2 [&_summary]:before:border-zinc-400 [&_summary]:before:bg-zinc-50 dark:[&_summary]:before:border-zinc-600 dark:[&_summary]:before:bg-zinc-900"
+            items={earlierUpdates.map(({ date, title, detail }) => ({
+              _key: `${date}-${title}`,
+              title: `${date} ${title}`,
+              content: detail,
+            }))}
+          />
+        </div>
       </section>
 
       <section className="mt-16 border-t border-zinc-100 pt-10 dark:border-zinc-700/40">

@@ -9,7 +9,7 @@ import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getResources, getResourcesPageSettings } from '~/sanity/queries/resources'
 
-import { ResourceSearch } from './ResourceSearch'
+import { ResourceList } from './ResourceSearch'
 
 const title = '资源'
 
@@ -66,7 +66,7 @@ export default async function ResourcesPage() {
       </header>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Badge>{resources.length} 项资源</Badge>
+        <Badge>共 {resources.length} 个资源</Badge>
         {badges.map((badge) => (
           <Badge key={badge} variant="secondary">
             {badge}
@@ -92,7 +92,7 @@ export default async function ResourcesPage() {
         </span>
       </Alert>
 
-      <ResourceSearch resources={resources} />
+      <ResourceList resources={resources} />
 
       {downloadTips.length > 0 ? (
         <Alert variant="info" aria-label="下载提示" className="mt-6 border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
@@ -108,4 +108,4 @@ export default async function ResourcesPage() {
   )
 }
 
-export const revalidate = 600
+export const revalidate = 30

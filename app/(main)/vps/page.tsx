@@ -4,6 +4,7 @@ import Balancer from 'react-wrap-balancer'
 import { Projects } from '~/app/(main)/vps/Projects'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
+import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
@@ -51,13 +52,13 @@ export default function ProjectsPage() {
           <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
             机房
           </h1>
-          <span className="inline-flex items-center gap-2 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+          <Badge className="gap-1.5">
             <span
               aria-hidden="true"
-              className="h-2 w-2 animate-pulse rounded-full bg-emerald-700 shadow-[0_0_10px_rgba(4,120,87,0.7)] dark:bg-emerald-400"
+              className="size-1.5 rounded-full bg-current motion-safe:animate-pulse"
             />
             运行中
-          </span>
+          </Badge>
         </div>
         <p className="mt-4 text-lg font-medium tracking-tight text-zinc-800 dark:text-zinc-100">
           跑站用到的服务与装备

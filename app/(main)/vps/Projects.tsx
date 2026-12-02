@@ -2,24 +2,10 @@ import { ProjectCard } from '~/app/(main)/vps/ProjectCard'
 import { getSettings } from '~/sanity/queries'
 import { type Project } from '~/sanity/schemas/project'
 
-type ProjectMeta = {
-  category: string
-  badge: string
-  recommendationReason: string
-}
-
-function getProjectMeta(project: Project): ProjectMeta {
-  return {
-    category: project.group?.trim() || '其他服务',
-    badge: project.badge?.trim() || '',
-    recommendationReason: '推荐理由待补充。',
-  }
-}
-
 export async function Projects() {
   const projects = (await getSettings())?.projects || []
   const groups = projects.reduce<Map<string, Project[]>>((result, project) => {
-    const { category } = getProjectMeta(project)
+    const category = project.group?.trim() || '其他服务'
     const group = result.get(category) ?? []
     group.push(project)
     result.set(category, group)
@@ -57,14 +43,10 @@ export async function Projects() {
             </h2>
             <ul
               role="list"
-              className="grid grid-cols-1 gap-x-12 gap-y-4 sm:grid-cols-2 sm:gap-y-6 sm:max-md:grid-cols-1 lg:grid-cols-3"
+              className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
             >
               {categoryProjects.map((project) => (
-                <ProjectCard
-                  project={project}
-                  meta={getProjectMeta(project)}
-                  key={project._id}
-                />
+                <ProjectCard key={project._id} project={project} />
               ))}
             </ul>
           </section>

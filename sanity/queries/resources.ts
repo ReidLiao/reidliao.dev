@@ -7,6 +7,7 @@ export type Resource = {
   name: string
   titleColor?: string | null
   titleBadge?: string | null
+  category?: string | null
   url: string
   publishedAt?: string | null
   size?: string | null
@@ -38,11 +39,12 @@ export const getResources = async (): Promise<Resource[]> => {
         name,
         titleColor,
         titleBadge,
+        "category": select(string(category) == category => category, null),
         url,
         publishedAt,
         size
       }
-  `, {}, { next: { tags: ['resources'], revalidate: 600 } })
+  `, {}, { next: { tags: ['resources'], revalidate: 30 } })
 
   return resources ?? []
 }

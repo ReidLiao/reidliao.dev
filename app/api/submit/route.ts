@@ -2,19 +2,11 @@ import { Ratelimit } from '@upstash/ratelimit'
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { submissionSchema } from '~/app/(main)/submit/submission-schema'
 import { emailConfig } from '~/config/email'
 import { resend } from '~/lib/mail'
 import { redis } from '~/lib/redis'
 import { getTrustedProxyIp } from '~/lib/trusted-proxy-ip'
-
-const submissionSchema = z.object({
-  type: z.enum(['软件', '资源']),
-  name: z.string().trim().min(1).max(100),
-  introduction: z.string().trim().min(1).max(300),
-  url: z.string().url().max(2048).refine((value) => /^https?:\/\//i.test(value)),
-  nickname: z.string().trim().min(1).max(80),
-  email: z.union([z.literal(''), z.string().trim().email().max(254)]).optional(),
-})
 
 const ratelimit = new Ratelimit({
   redis,
