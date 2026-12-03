@@ -2,7 +2,7 @@ import { type Metadata } from 'next'
 import Link from 'next/link'
 
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
-import { Alert } from '~/components/shadcn/alert'
+import { Alert, AlertTitle } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
@@ -93,10 +93,9 @@ export default async function ResourcesPage() {
         </span>
       </Alert>
 
-      <ResourceList resources={resources} />
-
       {downloadTips.length > 0 ? (
-        <Alert variant="info" aria-label="下载提示" className="mt-6 border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+        <Alert variant="info" aria-labelledby="download-tips-title" className="mt-6 border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+          <AlertTitle id="download-tips-title" className="mb-2">下载提示</AlertTitle>
           <ol className="list-decimal space-y-1.5 pl-5">
             {downloadTips.map((tip, index) => (
               <li key={`${index}-${tip}`}>{tip}</li>
@@ -105,6 +104,7 @@ export default async function ResourcesPage() {
         </Alert>
       ) : null}
 
+      <ResourceList resources={resources} />
     </Container>
   )
 }
