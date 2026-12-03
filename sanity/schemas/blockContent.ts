@@ -269,8 +269,9 @@ export default defineType({
       title: '代码块',
       options: {
         withFilename: true,
-        // 仅提供前台已注册高亮的语言，避免出现「选了但不高亮」的情况。
+        // 保留纯文本选项，避免已保存的 text 在下拉框里误显示为第一种语言。
         languageAlternatives: [
+          { title: 'Plain text', value: 'text' },
           { title: 'Bash / Shell', value: 'bash' },
           { title: 'JavaScript', value: 'javascript' },
           { title: 'TypeScript', value: 'typescript' },
