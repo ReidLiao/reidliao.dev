@@ -30,54 +30,39 @@ const retiredBlockTypes = new Set([
   'separatorBlock',
 ])
 
-function preserveNumberingAcrossCodeBlocks(value: unknown) {
+function preserveOrderedListNumbering(value: unknown) {
   if (!Array.isArray(value)) return value
 
   const blocks = value as unknown[]
-  let number = 0
-  let listLevel: number | undefined
-  let previousWasNumbered = false
-  let separatedByCodeBlock = false
+  const countsByLevel = new Map<number, number>()
 
   return blocks.map((block): unknown => {
     if (!block || typeof block !== 'object') {
-      number = 0
-      listLevel = undefined
-      previousWasNumbered = false
-      separatedByCodeBlock = false
+      countsByLevel.clear()
       return block
     }
 
     const item = block as Record<string, unknown>
     if (item._type === 'block' && item.listItem === 'number') {
       const level = typeof item.level === 'number' ? item.level : 1
-      if (
-        !previousWasNumbered &&
-        !(separatedByCodeBlock && level === listLevel)
-      ) {
-        number = 0
+      for (const previousLevel of countsByLevel.keys()) {
+        if (previousLevel > level) countsByLevel.delete(previousLevel)
       }
 
-      number += 1
-      listLevel = level
-      previousWasNumbered = true
-      separatedByCodeBlock = false
+      const number = (countsByLevel.get(level) ?? 0) + 1
+      countsByLevel.set(level, number)
       return { ...item, _listStart: number }
     }
 
     if (
-      item._type === 'codeBlock' &&
-      (previousWasNumbered || separatedByCodeBlock)
+      item._type === 'codeBlock' ||
+      (item._type === 'block' && !item.listItem &&
+        (item.style === 'normal' || item.style == null))
     ) {
-      previousWasNumbered = false
-      separatedByCodeBlock = true
       return block
     }
 
-    number = 0
-    listLevel = undefined
-    previousWasNumbered = false
-    separatedByCodeBlock = false
+    countsByLevel.clear()
     return block
   })
 }
@@ -228,7 +213,7 @@ export function PostPortableText(props: {
 
   return (
     <PortableText
-      value={preserveNumberingAcrossCodeBlocks(visibleBlocks)}
+      value={preserveOrderedListNumbering(visibleBlocks)}
       components={props.components ?? components}
     />
   )
