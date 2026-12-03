@@ -90,6 +90,19 @@ export const downloadItem = defineType({
       title: '校验和',
       description: '可选',
     }),
+    defineField({
+      name: 'format',
+      type: 'string',
+      title: '文件格式',
+      description: '可选，例如 .iso、.zip。请填写实际文件的扩展名。',
+    }),
+    defineField({
+      name: 'updatedAt',
+      type: 'date',
+      title: '版本更新日期',
+      description: '可选，留空时前台显示整组资源的更新日期。',
+      options: { dateFormat: 'YYYY-MM-DD' },
+    }),
     // 旧字段：曾与标题重复，已废弃
     defineField({
       name: 'label',

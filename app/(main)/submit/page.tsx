@@ -89,7 +89,7 @@ export default function SubmitPage() {
                 className={contactLinkClassName}
               >
                 <Mail aria-hidden="true" className="size-4 shrink-0" />
-                hi@reidliao.dev
+                发送邮件
               </a>
               <Link
                 href="/guestbook"

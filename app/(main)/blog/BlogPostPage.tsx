@@ -1,6 +1,5 @@
 'use client'
 
-import { parseDateTime } from '@zolplay/utils'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import React from 'react'
@@ -25,7 +24,7 @@ import { Button } from '~/components/ui/Button'
 import { Container } from '~/components/ui/Container'
 import { WechatSubscribe } from '~/components/WechatSubscribe'
 import { cdnImageSrc } from '~/lib/cdn-image'
-import { hasMeaningfulUpdate } from '~/lib/post-dates'
+import { formatPostDate, hasMeaningfulUpdate } from '~/lib/post-dates'
 import { type PostDetail } from '~/sanity/schemas/post'
 
 import { BlogPostCard } from './BlogPostCard'
@@ -47,7 +46,7 @@ export function BlogPostPage({
     quality: 80,
   })
   const updatedDate = post.updatedAt
-    ? parseDateTime({ date: new Date(post.updatedAt) })?.format('YYYY/MM/DD')
+    ? formatPostDate(post.updatedAt)
     : undefined
   const showUpdated =
     hasMeaningfulUpdate(post.publishedAt, post.updatedAt) &&

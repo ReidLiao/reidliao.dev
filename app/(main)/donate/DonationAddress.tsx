@@ -7,6 +7,7 @@ import React from 'react'
 import { toast } from 'sonner'
 
 import { ClipboardCheckIcon } from '~/assets'
+import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '~/components/shadcn/dialog'
 import { Select } from '~/components/shadcn/select'
@@ -76,11 +77,7 @@ export function DonationAddress({
             <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
               {network}
             </span>
-            {note ? (
-              <span className="rounded-full bg-emerald-700/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-700/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20">
-                {note}
-              </span>
-            ) : null}
+            {note ? <Badge>{note}</Badge> : null}
           </div>
           <p className="mt-4 break-all font-mono text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
             {address}

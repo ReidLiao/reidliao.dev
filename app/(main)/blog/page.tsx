@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Balancer from 'react-wrap-balancer'
 
 import { JsonLd } from '~/components/JsonLd'
+import { Button } from '~/components/shadcn/button'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
@@ -198,16 +199,20 @@ export default async function BlogPage(
               })}
             </nav>
           </CategoryScrollFade>
-          <Link href="/submit" className="hidden h-9 shrink-0 items-center justify-center gap-2 rounded-full border border-emerald-700 px-3 text-xs font-medium text-emerald-700 transition hover:bg-emerald-700/10 sm:inline-flex sm:px-4 sm:text-sm dark:border-emerald-400 dark:text-emerald-400 dark:hover:bg-emerald-400/10">
-            投稿推荐
-            <span aria-hidden="true">→</span>
-          </Link>
+          <Button asChild variant="accent-outline" className="hidden h-9 shrink-0 rounded-full sm:inline-flex">
+            <Link href="/submit">
+              投稿推荐
+              <span aria-hidden="true">→</span>
+            </Link>
+          </Button>
         </div>
         <div className="mt-2 sm:hidden">
-          <Link href="/submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-emerald-700 px-4 text-sm font-medium text-emerald-700 transition hover:bg-emerald-700/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700 dark:border-emerald-400 dark:text-emerald-400 dark:hover:bg-emerald-400/10 dark:focus-visible:ring-emerald-400">
-            投稿推荐
-            <span aria-hidden="true">→</span>
-          </Link>
+          <Button asChild variant="accent-outline" className="w-full rounded-full">
+            <Link href="/submit">
+              投稿推荐
+              <span aria-hidden="true">→</span>
+            </Link>
+          </Button>
         </div>
       </div>
       <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-20 lg:grid-cols-2 lg:gap-8">

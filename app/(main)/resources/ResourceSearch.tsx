@@ -6,7 +6,6 @@ import { useId, useState } from 'react'
 import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Card } from '~/components/shadcn/card'
-import { buttonBaseStyles } from '~/components/ui/buttonStyles'
 import { cn } from '~/lib/utils'
 import type { Resource } from '~/sanity/queries/resources'
 
@@ -58,19 +57,16 @@ function ResourceRows({ id, resources }: { id: string; resources: Resource[] }) 
               ) : null}
             </div>
             {size ? <p className="wrap-anywhere text-xs text-zinc-500 tabular-nums lg:max-w-28 dark:text-zinc-400">{size}</p> : null}
-            <a
-              href={resource.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`下载${resource.name}（新窗口打开）`}
-              className={cn(
-                buttonBaseStyles,
-                'mt-auto min-h-11 w-full gap-1.5 whitespace-nowrap rounded-md bg-[#047857] text-xs font-semibold text-white hover:bg-lime-400 hover:text-zinc-950 active:bg-lime-500 lg:mt-0 lg:min-h-0 lg:w-auto lg:shrink-0 lg:py-1'
-              )}
+            <Button
+              asChild
+              variant="download"
+              className="mt-auto h-auto min-h-11 w-full gap-1.5 rounded-md px-3 text-xs hover:bg-lime-400 hover:text-zinc-950 active:bg-lime-500 active:text-white dark:hover:bg-lime-400 dark:hover:text-zinc-950 dark:active:bg-lime-500 dark:active:text-zinc-950 lg:mt-0 lg:min-h-0 lg:w-auto lg:shrink-0 lg:py-1"
             >
-              <Download aria-hidden="true" className="size-4" />
-              下载
-            </a>
+              <a href={resource.url} target="_blank" rel="noopener noreferrer" aria-label={`下载${resource.name}（新窗口打开）`}>
+                <Download aria-hidden="true" className="size-4" />
+                下载
+              </a>
+            </Button>
           </Card>
         )
       })}

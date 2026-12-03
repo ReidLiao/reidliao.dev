@@ -1,4 +1,3 @@
-import { parseDateTime } from '@zolplay/utils'
 import { type Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -10,7 +9,7 @@ import { PostPortableText } from '~/components/PostPortableText'
 import { url } from '~/lib'
 import { cdnImageSrc } from '~/lib/cdn-image'
 import { pageMetadata } from '~/lib/page-metadata'
-import { postModifiedAt } from '~/lib/post-dates'
+import { formatPostDate, postModifiedAt } from '~/lib/post-dates'
 import { getBlogPost } from '~/sanity/queries'
 
 export const generateMetadata = async (
@@ -143,12 +142,7 @@ export default async function BlogPage(
       <QueryProvider>
         <BlogPostPage
           post={clientPost}
-          publishedDate={
-            parseDateTime({
-              date: new Date(post.publishedAt),
-              timezone: 'UTC',
-            })?.format('YYYY/MM/DD') ?? ''
-          }
+          publishedDate={formatPostDate(post.publishedAt)}
         >
           <PostPortableText value={body} />
         </BlogPostPage>

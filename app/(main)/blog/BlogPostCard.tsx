@@ -1,4 +1,3 @@
-import { parseDateTime } from '@zolplay/utils'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -10,6 +9,7 @@ import {
 } from '~/assets'
 import { PostAuthorBadge } from '~/components/PostAuthorBadge'
 import { cdnImageSrc } from '~/lib/cdn-image'
+import { formatPostDate } from '~/lib/post-dates'
 import { type Post } from '~/sanity/schemas/post'
 
 import { LivePostViewCount } from './LivePostMetrics'
@@ -52,10 +52,7 @@ export function BlogPostCard({ post }: { post: Post }) {
             <span className="inline-flex items-center space-x-1 text-[12px] font-medium md:text-sm">
               <CalendarIcon />
               <span>
-                {parseDateTime({
-                  date: new Date(publishedAt),
-                  timezone: 'UTC',
-                })?.format('YYYY/MM/DD')}
+                {formatPostDate(publishedAt)}
               </span>
             </span>
 

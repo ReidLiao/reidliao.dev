@@ -3,7 +3,7 @@ import * as React from 'react'
 import { cn } from '~/lib/utils'
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'secondary' | 'outline'
+  variant?: 'default' | 'secondary' | 'outline' | 'offer' | 'version'
 }
 
 function Badge({
@@ -18,6 +18,10 @@ function Badge({
       'border-transparent bg-zinc-100 text-zinc-600 ring-zinc-900/5 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-white/10',
     outline:
       'border-zinc-200 bg-transparent text-zinc-600 ring-transparent dark:border-zinc-700 dark:text-zinc-300',
+    offer:
+      'border-transparent bg-orange-500/10 text-orange-700 ring-orange-500/20 dark:bg-orange-400/10 dark:text-orange-300 dark:ring-orange-400/20',
+    version:
+      'border-transparent bg-zinc-800 text-white ring-zinc-900/15 dark:bg-zinc-700 dark:text-zinc-100 dark:ring-white/15',
   }
 
   return (

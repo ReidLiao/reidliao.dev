@@ -19,21 +19,13 @@ import { cn } from '~/lib/utils'
 import { urlForImage } from '~/sanity/lib/image'
 import { type Project } from '~/sanity/schemas/project'
 
-function getBadgeColor(badge: string) {
-  switch (badge) {
-    case '推荐':
-      return 'bg-blue-500/10 text-blue-700 ring-blue-500/20 dark:bg-blue-400/10 dark:text-blue-300 dark:ring-blue-400/20'
-    case '优惠':
-    case '限时':
-      return 'bg-orange-500/10 text-orange-700 ring-orange-500/20 dark:bg-orange-400/10 dark:text-orange-300 dark:ring-orange-400/20'
-    case '新入驻':
-      return 'bg-purple-500/10 text-purple-700 ring-purple-500/20 dark:bg-purple-400/10 dark:text-purple-300 dark:ring-purple-400/20'
-  }
-}
-
 export function ProjectCard({ project }: { project: Project }) {
   const { url, icon, name, description } = project
   const badge = project.badge?.trim()
+  const badgeVariant =
+    badge === '优惠' || badge === '限时' ? 'offer'
+    : badge === '本站在用' || badge === '推荐' ? 'default'
+    : 'secondary'
   const hostname = URL.canParse(url) ? new URL(url).hostname : ''
 
   const mouseX = useMotionValue(0)
@@ -80,7 +72,7 @@ export function ProjectCard({ project }: { project: Project }) {
             {name}
           </h3>
           {badge ? (
-            <Badge variant={badge === '本站在用' ? 'default' : 'secondary'} className={getBadgeColor(badge)}>
+            <Badge variant={badgeVariant}>
               {badge}
             </Badge>
           ) : null}

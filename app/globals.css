@@ -146,6 +146,16 @@ html.dark
     0 0 0 4px color-mix(in srgb, var(--color-emerald-400) 60%, transparent);
 }
 
+@keyframes accordion-expand {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes accordion-collapse {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+
 @keyframes typing-pulse {
   0%,
   100% {

@@ -375,7 +375,7 @@ export default function AboutPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{latestUpdate.title}</p>
                 {latestUpdate.version ? (
-                  <Badge variant="secondary" className="bg-zinc-800 text-white ring-zinc-900/15 dark:bg-zinc-700 dark:text-zinc-100 dark:ring-white/15">
+                  <Badge variant="version">
                     {latestUpdate.version}
                   </Badge>
                 ) : null}
@@ -386,7 +386,8 @@ export default function AboutPage() {
             </div>
           </div>
           <Accordion
-            className="mt-4 mb-0 [&_summary]:relative [&_summary]:text-sm [&_summary]:text-zinc-900 [&_summary:hover]:text-zinc-900 [&_summary:focus-visible]:text-zinc-900 dark:[&_summary]:text-zinc-100 dark:[&_summary:hover]:text-zinc-100 dark:[&_summary:focus-visible]:text-zinc-100 [&_summary]:before:absolute [&_summary]:before:top-1/2 [&_summary]:before:-left-7 [&_summary]:before:size-2 [&_summary]:before:-translate-y-1/2 [&_summary]:before:rounded-full [&_summary]:before:border-2 [&_summary]:before:border-zinc-400 [&_summary]:before:bg-zinc-50 dark:[&_summary]:before:border-zinc-600 dark:[&_summary]:before:bg-zinc-900"
+            className="mt-4 mb-0"
+            triggerClassName="relative text-zinc-900 hover:text-zinc-900 dark:text-zinc-100 dark:hover:text-zinc-100 before:absolute before:top-1/2 before:-left-7 before:size-2 before:-translate-y-1/2 before:rounded-full before:border-2 before:border-zinc-400 before:bg-zinc-50 dark:before:border-zinc-600 dark:before:bg-zinc-900"
             items={earlierUpdates.map(({ date, title, detail }) => ({
               _key: `${date}-${title}`,
               title: `${date} ${title}`,
@@ -397,17 +398,17 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-10 border-t border-zinc-100 pt-6 dark:border-zinc-700/40">
-        <div className="max-w-xl lg:max-w-[max(var(--container-xl),66.6667%)]">
-          <WechatSubscribe />
-        </div>
-      </section>
-
-      <section className="mt-10 border-t border-zinc-100 pt-6 dark:border-zinc-700/40">
         <Link href="/links" className="group inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-zinc-800 transition hover:text-emerald-700 dark:text-zinc-200 dark:hover:text-emerald-400">
           友情链接与申请
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">查看已审核名单或提交友链申请。</p>
+      </section>
+
+      <section className="mt-10 border-t border-zinc-100 pt-6 dark:border-zinc-700/40">
+        <div className="max-w-xl lg:max-w-[max(var(--container-xl),66.6667%)]">
+          <WechatSubscribe />
+        </div>
       </section>
     </Container>
   )

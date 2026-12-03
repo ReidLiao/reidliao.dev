@@ -1,3 +1,10 @@
+/** Display article dates using the UTC calendar day from Sanity. */
+export function formatPostDate(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toISOString().split('T')[0].replaceAll('-', '/')
+}
+
 /** Effective last-modified time for SEO / sitemap. */
 export function postModifiedAt(
   publishedAt: string,

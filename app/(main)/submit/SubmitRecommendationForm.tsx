@@ -147,7 +147,7 @@ export function SubmitRecommendationForm() {
               <input ref={websiteRef} name="website" tabIndex={-1} autoComplete="off" />
             </label>
             <div className="flex flex-col gap-3">
-              <Button type="submit" disabled={pending} className="h-12 w-full rounded-xl bg-zinc-900 px-6 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300">
+              <Button type="submit" disabled={pending} className="h-12 w-full rounded-xl">
                 {pending ? '正在提交…' : '提交推荐'}
               </Button>
               <p role="status" aria-live="polite" className={`text-sm ${status.kind === 'success' ? 'text-emerald-700 dark:text-emerald-400' : status.kind === 'idle' ? 'text-zinc-500 dark:text-zinc-400' : 'text-rose-700 dark:text-rose-300'}`}>

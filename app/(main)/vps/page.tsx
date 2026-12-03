@@ -77,10 +77,12 @@ export default function ProjectsPage() {
         <Alert
           variant="info"
           aria-label="推广链接披露"
-          className="flex max-w-2xl items-start gap-2 border-zinc-200 bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+          className="flex w-full items-start gap-2 border-zinc-200 bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
         >
           <span aria-hidden="true" className="shrink-0">ⓘ</span>
-          <span>部分链接为推广链接：通过它们购买价格不变，我会获得一点佣金；其中部分还附带专属优惠。</span>
+          <span>
+            <Highlight>几家有专属优惠，到手价比日常价低一点</Highlight>；通过这里的链接买不用多花钱。
+          </span>
         </Alert>
         <Projects />
       </div>

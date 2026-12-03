@@ -1,9 +1,9 @@
 import { type PortableTextComponentProps } from '@portabletext/react'
 import { type ComponentProps } from 'react'
 
+import { Accordion } from '~/components/shadcn/accordion'
 import { cn } from '~/lib/utils'
 
-import { PortableTextAccordionOfficial } from './PortableTextAccordionOfficial'
 import { PortableTextTabsOfficial } from './PortableTextTabsOfficial'
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -129,7 +129,7 @@ export function PortableTextAccordion({
     }))
     .filter((item) => item.title && item.content)
 
-  return items.length ? <PortableTextAccordionOfficial items={items} /> : null
+  return items.length ? <Accordion items={items} /> : null
 }
 
 export function PortableTextTable({

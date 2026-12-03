@@ -10,8 +10,9 @@ import {
 import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Card } from '~/components/shadcn/card'
-import { Select } from '~/components/shadcn/select'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
+
+import { DownloadFileSelect } from './DownloadFileSelect'
 
 const platformLabel: Record<string, string> = {
   any: '通用',
@@ -32,6 +33,8 @@ type DownloadFile = {
   language?: string
   size?: string
   checksum?: string
+  format?: string
+  updatedAt?: string
 }
 
 type DownloadValue = {
@@ -118,6 +121,21 @@ function checksumLabel(checksum: string) {
   return '校验和'
 }
 
+function fileSize(file: DownloadFile) {
+  return file.size?.replace(/^大小[：:]\s*/, '').trim()
+}
+
+function fileFormat(file: DownloadFile) {
+  const format = file.format?.trim().replace(/^\./, '')
+  if (format) return `.${format.toLowerCase()}`
+
+  const path = URL.canParse(file.url) ? new URL(file.url).pathname : ''
+  for (const name of [file.label, file.version, path]) {
+    const extension = name?.trim().match(/\.(?:iso|img|zip|7z|rar|tar\.gz|tgz|dmg|pkg|exe|msi|apk|deb|rpm)$/i)
+    if (extension) return extension[0].toLowerCase()
+  }
+}
+
 /**
  * Select labels stay short:
  * - multi-platform → macOS / Windows（同平台多项时带版本）
@@ -149,32 +167,6 @@ function fileLabel(file: DownloadFile, files: DownloadFile[], idx: number) {
   return `版本 ${idx + 1}`
 }
 
-function fileMeta(
-  file: DownloadFile,
-  files: DownloadFile[],
-  opts?: { hidePlatform?: boolean; hideVersion?: boolean }
-) {
-  const items: string[] = []
-  const ver = formatVersion(file.version)
-  const platKey = file.platform || 'any'
-  const plat =
-    platKey !== 'any' ? platformLabel[platKey] ?? file.platform : null
-  const uniquePlatforms = new Set(files.map((f) => f.platform || 'any'))
-  const multiPlatform = uniquePlatforms.size > 1
-
-  if (multiPlatform) {
-    if (ver && !opts?.hideVersion) items.push(ver)
-  } else if (plat && !opts?.hidePlatform) {
-    items.push(plat)
-  } else if (ver && !opts?.hideVersion) {
-    items.push(ver)
-  }
-  if (file.arch) items.push(file.arch)
-  if (file.language) items.push(file.language)
-  if (file.size) items.push(file.size.replace(/^大小[：:]\s*/, ''))
-  return items
-}
-
 function formatUpdatedAt(iso: string) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
   if (!m) return iso
@@ -186,7 +178,7 @@ function sourceLabel(url: string) {
     const host = new URL(url).hostname.replace(/^www\./, '')
     if (host.includes('pan.baidu.com') || host === 'baidu.com') return '百度网盘'
     if (host.includes('aliyundrive.com') || host.includes('alipan.com')) return '阿里云盘'
-    if (host.includes('pan.quark.cn')) return '夸克网盘'
+    if (host === 'pan.quark.cn') return '夸克网盘'
     if (host.includes('123pan')) return '123 云盘'
     if (host.includes('cloud.189.cn')) return '天翼云盘'
     return host
@@ -195,219 +187,150 @@ function sourceLabel(url: string) {
   }
 }
 
-export function PortableTextDownload({
-  value,
-}: { value: DownloadValue }) {
-  const [copied, setCopied] = React.useState<string | null>(null)
+type CopyKind = 'code' | 'note' | 'hash'
+
+export function PortableTextDownload({ value }: { value: DownloadValue }) {
+  const [feedback, setFeedback] = React.useState<{
+    kind: CopyKind
+    text: string
+    success: boolean
+  } | null>(null)
   const files = React.useMemo(() => normalizeFiles(value), [value])
   const [selected, setSelected] = React.useState(0)
 
   // Auto-pick once per block (after mount) to avoid SSR mismatch & wiping manual picks.
   React.useEffect(() => {
     setSelected(pickInitialIndex(files))
-    // Intentionally only when the block identity changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value._key])
 
+  React.useEffect(() => {
+    if (!feedback) return
+    const timeout = window.setTimeout(() => setFeedback(null), 2500)
+    return () => window.clearTimeout(timeout)
+  }, [feedback])
+
   const safeIndex = Math.min(selected, Math.max(files.length - 1, 0))
   const active = files[safeIndex]
-  const multi = files.length > 1
-  // Single file on desktop: the version/edition is already shown as the
-  // right-side badge, so don't repeat it in the source line.
-  const meta = active
-    ? fileMeta(active, files, { hidePlatform: !multi, hideVersion: !multi })
-    : []
-  // Mobile has no badge (see below), so the mobile source line keeps
-  // the version instead of dropping it.
-  const metaMobile = active
-    ? fileMeta(active, files, { hidePlatform: !multi, hideVersion: false })
-    : []
-  const updatedLabel = value.updatedAt
-    ? formatUpdatedAt(value.updatedAt)
-    : null
-  const singleBadge = active ? fileLabel(active, files, 0) : null
-  const source = active ? sourceLabel(active.url) : ''
+  if (!value.title || !active) return null
 
-  const copyText = React.useCallback(async (text: string, key: string) => {
+  const multi = files.length > 1
+  const source = sourceLabel(active.url)
+  // The published Windows mirror list explicitly documents this block as ISO images.
+  const documentedFormat =
+    value._key === 'cac33ff403e0' && value.title === 'Windows 官方镜像库'
+      ? '.iso'
+      : undefined
+  const options = files.map((file, index) =>
+    [fileLabel(file, files, index), fileSize(file), fileFormat(file) ?? documentedFormat]
+      .filter(Boolean)
+      .join(' · ')
+  )
+  const platform = active.platform && active.platform !== 'any'
+    ? platformLabel[active.platform] ?? active.platform
+    : null
+  const meta = [source ? `来源 ${source}` : null, platform, active.arch, active.language].filter(Boolean)
+  const updatedAt = active.updatedAt?.trim() || value.updatedAt?.trim()
+  const checksum = active.checksum?.trim()
+  const hashLabel = checksum ? checksumLabel(checksum) : null
+  const hashFeedback = feedback?.kind === 'hash' && feedback.text === checksum ? feedback : null
+
+  async function copyText(text: string, kind: CopyKind) {
     try {
       await navigator.clipboard.writeText(text)
-      setCopied(key)
-      window.setTimeout(() => setCopied(null), 2500)
+      setFeedback({ kind, text, success: true })
     } catch {
-      console.error('Failed to copy download meta')
+      setFeedback({ kind, text, success: false })
     }
-  }, [])
+  }
 
-  if (!value?.title || !active) return null
+  const extractCode = value.extractCode
+  const note = value.note
 
   return (
     <Card
       as="aside"
       data-blockid={value._key}
-      className="not-prose group/download my-8 overflow-hidden rounded-2xl border-zinc-200/80 bg-gradient-to-b from-zinc-50/50 to-white/90 shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur dark:border-zinc-700/50 dark:from-zinc-900/50 dark:to-zinc-800/90 dark:ring-white/10 sm:rounded-3xl"
+      className="not-prose my-6 min-w-0 rounded-xl"
     >
-      <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
-        <div className="min-w-0 flex-1">
-            <p className="font-mono text-[10px] font-medium tracking-[0.18em] text-zinc-600 dark:text-zinc-400">
-              下载
+      <div className="min-w-0 space-y-3 p-3 sm:p-4">
+        <header className="min-w-0 space-y-1">
+          <p className="font-mono text-[11px] font-medium tracking-wide text-zinc-600 dark:text-zinc-400">下载</p>
+          <h4 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{value.title}</h4>
+          {meta.length ? (
+            <p className="text-xs leading-relaxed text-zinc-600 tabular-nums dark:text-zinc-400">
+              {meta.join(' · ')}
             </p>
-            <h4 className="mt-0.5 text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-lg">
-              {value.title}
-            </h4>
-            {metaMobile.length > 0 || updatedLabel || source ? (
-              <p className="mt-1 block font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400 sm:hidden">
-                {[
-                  source ? `来源 ${source}` : null,
-                  ...metaMobile,
-                  updatedLabel ? `更新 ${updatedLabel}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            ) : null}
-            {meta.length > 0 || updatedLabel || source ? (
-              <p className="mt-1 hidden font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400 sm:block">
-                {[
-                  source ? `来源 ${source}` : null,
-                  ...meta,
-                  updatedLabel ? `更新 ${updatedLabel}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            ) : null}
-            {value.extractCode ? (
-              <div className="mt-2.5 inline-flex max-w-full items-center gap-2 rounded-full bg-zinc-100/90 py-1 pl-3 pr-1.5 ring-1 ring-zinc-900/5 dark:bg-zinc-950/70 dark:ring-white/10">
-                <span className="font-mono text-[10px] tracking-wider text-zinc-600 dark:text-zinc-400">
-                  提取码
-                </span>
-                <code className="font-mono text-sm font-semibold tracking-wide text-zinc-900 dark:text-zinc-100">
-                  {value.extractCode}
-                </code>
-                <ElegantTooltip
-                  content={copied === 'code' ? '已复制' : '复制提取码'}
-                >
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="-my-1 -mr-1 h-10 w-10 shrink-0 rounded-full text-zinc-500 hover:bg-white hover:text-emerald-700 dark:hover:bg-zinc-800 dark:hover:text-emerald-400"
-                    onClick={() => copyText(value.extractCode, 'code')}
-                    aria-label="复制提取码"
-                  >
-                    {copied === 'code' ? (
-                      <ClipboardCheckIcon className="h-3.5 w-3.5" />
-                    ) : (
-                      <ClipboardDataIcon className="h-3.5 w-3.5" />
-                    )}
-                  </Button>
-                </ElegantTooltip>
-              </div>
-            ) : null}
-            {value.note ? (
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                {value.note}
-                <ElegantTooltip
-                  content={copied === 'note' ? '已复制' : '复制备注'}
-                >
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="-my-1 ml-0 h-8 w-8 translate-y-0.5 text-zinc-600 hover:text-emerald-700 dark:text-zinc-400 dark:hover:text-emerald-400"
-                    onClick={() => copyText(value.note, 'note')}
-                    aria-label="复制备注"
-                  >
-                    {copied === 'note' ? (
-                      <ClipboardCheckIcon className="h-3.5 w-3.5" />
-                    ) : (
-                      <ClipboardDataIcon className="h-3.5 w-3.5" />
-                    )}
-                  </Button>
-                </ElegantTooltip>
-              </p>
-            ) : null}
-            {active.checksum ? (
-              <div className="mt-2.5 max-w-md overflow-hidden rounded-lg bg-zinc-950/95 px-2.5 py-1.5 font-mono text-[10px] leading-relaxed text-emerald-400/90">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="shrink-0 text-zinc-500">
-                    {checksumLabel(active.checksum)}
-                  </span>
-                  <ElegantTooltip
-                    content={copied === 'sha' ? '已复制' : '复制校验和'}
-                  >
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="-my-1 -mr-1 h-10 w-10 shrink-0 text-zinc-500 hover:text-emerald-700 dark:hover:text-emerald-400"
-                      onClick={() => copyText(active.checksum, 'sha')}
-                      aria-label="复制校验和"
-                    >
-                      {copied === 'sha' ? (
-                        <ClipboardCheckIcon className="h-3.5 w-3.5" />
-                      ) : (
-                        <ClipboardDataIcon className="h-3.5 w-3.5" />
-                      )}
-                    </Button>
-                  </ElegantTooltip>
-                </div>
-                <code className="mt-1 block break-all">
-                  {active.checksum}
-                </code>
-              </div>
-            ) : null}
-        </div>
-
-        <div className="flex w-full shrink-0 flex-col items-stretch gap-2.5 sm:w-auto sm:items-end">
-          {multi ? (
-            <label className="relative min-w-0 w-full flex-none sm:w-auto sm:max-w-[18rem]">
-              <span className="sr-only">选择下载文件</span>
-              <Select
-                value={safeIndex}
-                onChange={(e) => setSelected(Number(e.target.value))}
-                className="min-w-0 cursor-pointer truncate border-emerald-700/60 bg-emerald-700/10 text-emerald-700 dark:border-emerald-400/50 dark:bg-emerald-400/10 dark:text-emerald-400 sm:min-w-[7.5rem]"
-              >
-                {files.map((file, idx) => (
-                  <option key={file._key || `${file.url}-${idx}`} value={idx}>
-                    {fileLabel(file, files, idx)}
-                  </option>
-                ))}
-              </Select>
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-emerald-700 dark:text-emerald-400"
-              >
-                <svg
-                  viewBox="0 0 12 12"
-                  className="h-3 w-3"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                >
-                  <path d="M2.5 4.5 6 8l3.5-3.5" strokeLinecap="round" />
-                </svg>
-              </span>
-            </label>
-          ) : singleBadge ? (
-            <Badge variant="outline" className="hidden h-10 max-w-full shrink-0 self-end truncate border-emerald-700/60 px-3.5 text-xs text-emerald-700 dark:border-emerald-400/50 dark:text-emerald-400 sm:inline-flex">
-              {singleBadge}
-            </Badge>
           ) : null}
+          {updatedAt ? (
+            <p className="text-xs whitespace-nowrap text-zinc-600 tabular-nums dark:text-zinc-400">
+              更新 <time dateTime={updatedAt}>{formatUpdatedAt(updatedAt)}</time>
+            </p>
+          ) : null}
+        </header>
 
-          <a
-            href={active.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-4 text-sm font-semibold text-white outline-offset-2 transition hover:bg-emerald-800 active:bg-emerald-900 active:text-white/80 dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300 dark:active:bg-emerald-400 sm:w-auto sm:px-5"
-          >
-            前往下载
-            <ExternalLinkIcon className="h-3.5 w-3.5 opacity-80" />
-          </a>
+        <div className="flex min-w-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+          {multi ? (
+            <div className="min-w-0 flex-1">
+              <DownloadFileSelect
+                selected={safeIndex}
+                options={options}
+                onSelect={setSelected}
+              />
+            </div>
+          ) : (
+            <Badge variant="outline" className="max-w-full self-start border-emerald-700/60 wrap-anywhere text-emerald-700 sm:self-auto dark:border-emerald-400/50 dark:text-emerald-400">
+              {options[0]}
+            </Badge>
+          )}
+          <Button asChild variant="download" className="min-h-11 shrink-0">
+            <a href={active.url} target="_blank" rel="noopener noreferrer">
+              前往下载
+              <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+            </a>
+          </Button>
         </div>
-      </div>
 
-      <p className="border-t border-zinc-100/80 px-4 py-2 text-[11px] leading-relaxed text-zinc-600 dark:border-zinc-700/50 dark:text-zinc-400 sm:px-5">
+        {checksum ? (
+          <div className="flex min-w-0 items-center gap-2 rounded-lg bg-zinc-100 p-2 dark:bg-zinc-950">
+            <div className="min-w-0 flex-1">
+              <span className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{hashLabel}</span>
+              <div role="region" aria-label={`${hashLabel} 值`} tabIndex={0} className="mt-0.5 overflow-x-auto rounded-sm">
+                <code className="block font-mono text-xs whitespace-nowrap text-zinc-800 dark:text-zinc-200">{checksum}</code>
+              </div>
+            </div>
+            <Button type="button" variant="ghost" size="sm" aria-label={`复制 ${hashLabel}`} onClick={() => copyText(checksum, 'hash')}>
+              {hashFeedback ? (hashFeedback.success ? '已复制' : '复制失败') : '复制'}
+            </Button>
+          </div>
+        ) : null}
+
+        {extractCode ? (
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-zinc-100 py-1 pl-3 pr-1.5 dark:bg-zinc-950">
+            <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">提取码</span>
+            <code className="font-mono text-sm font-semibold wrap-anywhere text-zinc-900 dark:text-zinc-100">{extractCode}</code>
+            <ElegantTooltip content={feedback?.kind === 'code' && feedback.success ? '已复制' : '复制提取码'}>
+              <Button type="button" variant="ghost" size="icon" className="-my-1 -mr-1 shrink-0 rounded-full" onClick={() => copyText(extractCode, 'code')} aria-label="复制提取码">
+                {feedback?.kind === 'code' && feedback.success ? <ClipboardCheckIcon className="size-3.5" /> : <ClipboardDataIcon className="size-3.5" />}
+              </Button>
+            </ElegantTooltip>
+          </div>
+        ) : null}
+        {note ? (
+          <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {note}
+            <ElegantTooltip content={feedback?.kind === 'note' && feedback.success ? '已复制' : '复制备注'}>
+              <Button type="button" variant="ghost" size="icon" className="-my-1 h-8 w-8 translate-y-0.5" onClick={() => copyText(note, 'note')} aria-label="复制备注">
+                {feedback?.kind === 'note' && feedback.success ? <ClipboardCheckIcon className="size-3.5" /> : <ClipboardDataIcon className="size-3.5" />}
+              </Button>
+            </ElegantTooltip>
+          </p>
+        ) : null}
+        <span role="status" className="sr-only">
+          {feedback ? (feedback.success ? '已复制' : '复制失败，请手动复制。') : null}
+        </span>
+      </div>
+      <p className="border-t border-zinc-100 px-3 py-2 text-[11px] leading-relaxed text-zinc-600 sm:px-4 dark:border-zinc-800 dark:text-zinc-400">
         资源由第三方网盘提供，本站不托管安装包。请自行核验来源与完整性。
       </p>
     </Card>
