@@ -130,7 +130,6 @@ export const metadata = {
     ...pageMetadata('/about').openGraph,
     title,
     description,
-    images: [{ url: url('/about/opengraph-image.png').href }],
   },
   twitter: {
     title,

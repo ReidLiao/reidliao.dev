@@ -20,7 +20,6 @@ export const metadata = {
     ...pageMetadata('/vps').openGraph,
     title,
     description,
-    images: [{ url: url('/vps/opengraph-image.png').href }],
   },
   twitter: {
     title,

@@ -26,7 +26,6 @@ export const metadata = {
     title: '投稿推荐',
     description:
       '推荐你亲自用过的软件或资源。我会先体验和核实，通常在 7 个工作日内处理；合适的内容可能写成文章或收录进机房页。邮箱仅用于核实或通知，不会公开。',
-    images: [{ url: url('/submit/opengraph-image.png').href }],
   },
   twitter: {
     title: '投稿推荐',

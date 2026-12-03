@@ -46,7 +46,6 @@ export const metadata = {
     ...pageMetadata('/donate').openGraph,
     title,
     description,
-    images: [{ url: url('/donate/opengraph-image.png').href }],
   },
   twitter: {
     title,

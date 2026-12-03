@@ -12,10 +12,12 @@ import { getResources, getResourcesPageSettings } from '~/sanity/queries/resourc
 import { ResourceList } from './ResourceSearch'
 
 const title = '资源'
+const defaultDescription =
+  '青柠夜栈的资源与下载索引，集中整理本站分享的软件和其他资源，提供夸克网盘入口、下载提示与分发方式说明。'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getResourcesPageSettings()
-  const description = settings.description?.trim() || undefined
+  const description = settings.description?.trim() || defaultDescription
   const page = pageMetadata('/resources')
 
   return {
@@ -26,7 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
       ...page.openGraph,
       title,
       description,
-      images: [{ url: url('/opengraph-image.png').href }],
     },
     twitter: {
       title,

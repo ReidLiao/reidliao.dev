@@ -5,33 +5,43 @@ import { postModifiedAt } from '~/lib/post-dates'
 import { getBlogPostsForSitemap } from '~/sanity/queries'
 
 export default async function sitemap() {
+  // Update these dates when the corresponding page content changes.
   const staticMap = [
     {
       url: url('/').href,
+      lastModified: '2026-11-29',
     },
     {
       url: url('/blog').href,
+      lastModified: '2026-12-03',
     },
     {
       url: url('/vps').href,
+      lastModified: '2026-12-03',
     },
     {
       url: url('/donate').href,
+      lastModified: '2026-12-03',
     },
     {
       url: url('/guestbook').href,
+      lastModified: '2026-11-28',
     },
     {
       url: url('/about').href,
+      lastModified: '2026-12-03',
     },
     {
       url: url('/links').href,
+      lastModified: '2026-12-03',
     },
     {
       url: url('/resources').href,
+      lastModified: '2026-12-03',
     },
     {
       url: url('/submit').href,
+      lastModified: '2026-12-03',
     },
   ] satisfies MetadataRoute.Sitemap
 
