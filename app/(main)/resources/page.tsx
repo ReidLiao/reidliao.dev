@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react'
 import { type Metadata } from 'next'
 import Link from 'next/link'
 
@@ -77,32 +78,25 @@ export default async function ResourcesPage() {
 
       <Alert
         variant="info"
-        aria-label="下载说明"
-        className="mt-5 flex w-full items-start gap-2 border-zinc-200 bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+        aria-labelledby="download-tips-title"
+        className="mt-5 border-zinc-200 border-l-2 border-l-emerald-700! bg-white text-sm leading-relaxed dark:border-zinc-800 dark:border-l-emerald-400! dark:bg-zinc-900"
       >
-        <span aria-hidden="true" className="shrink-0">ⓘ</span>
-        <span>
-          资源通过夸克网盘分享，本站不托管文件。关于分发方式的说明，请查看
-          <Link
-            href="/about#download-strategy"
-            className="font-medium text-zinc-800 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-emerald-700 dark:text-zinc-200 dark:decoration-zinc-600 dark:hover:text-emerald-400"
-          >
-            下载策略
-          </Link>
-          。
-        </span>
+        <AlertTitle id="download-tips-title" className="mb-2 flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+          <Download aria-hidden="true" className="size-4 shrink-0" />
+          下载提示
+        </AlertTitle>
+        <ol className="list-decimal space-y-1.5 pl-5 text-zinc-700 marker:font-bold dark:text-zinc-300">
+          <li>
+            资源通过夸克网盘分享，本站不托管文件。关于分发方式的说明，请查看<Link
+              href="/about#download-strategy"
+              className="font-medium text-emerald-700 underline underline-offset-4 dark:text-emerald-400"
+            >下载策略</Link>。
+          </li>
+          {downloadTips.map((tip, index) => (
+            <li key={`${index}-${tip}`}>{tip}</li>
+          ))}
+        </ol>
       </Alert>
-
-      {downloadTips.length > 0 ? (
-        <Alert variant="info" aria-labelledby="download-tips-title" className="mt-6 border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-          <AlertTitle id="download-tips-title" className="mb-2">下载提示</AlertTitle>
-          <ol className="list-decimal space-y-1.5 pl-5">
-            {downloadTips.map((tip, index) => (
-              <li key={`${index}-${tip}`}>{tip}</li>
-            ))}
-          </ol>
-        </Alert>
-      ) : null}
 
       <ResourceList resources={resources} />
     </Container>
