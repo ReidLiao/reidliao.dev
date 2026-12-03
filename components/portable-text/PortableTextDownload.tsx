@@ -229,7 +229,7 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
   const platform = active.platform && active.platform !== 'any'
     ? platformLabel[active.platform] ?? active.platform
     : null
-  const meta = [source ? `来源 ${source}` : null, platform, active.arch, active.language].filter(Boolean)
+  const meta = [platform, active.arch, active.language].filter(Boolean).join(' · ')
   const updatedAt = active.updatedAt?.trim() || value.updatedAt?.trim()
   const checksum = active.checksum?.trim()
   const hashLabel = checksum ? checksumLabel(checksum) : null
@@ -257,14 +257,18 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
         <header className="min-w-0 space-y-1">
           <p className="font-mono text-[11px] font-medium tracking-wide text-zinc-600 dark:text-zinc-400">下载</p>
           <h4 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{value.title}</h4>
-          {meta.length ? (
+          {source || updatedAt || meta ? (
             <p className="text-xs leading-relaxed text-zinc-600 tabular-nums dark:text-zinc-400">
-              {meta.join(' · ')}
-            </p>
-          ) : null}
-          {updatedAt ? (
-            <p className="text-xs whitespace-nowrap text-zinc-600 tabular-nums dark:text-zinc-400">
-              更新 <time dateTime={updatedAt}>{formatUpdatedAt(updatedAt)}</time>
+              {source ? `来源 ${source}` : null}
+              {updatedAt ? (
+                <>
+                  {source ? ' · ' : null}
+                  <span className="whitespace-nowrap">
+                    更新 <time dateTime={updatedAt}>{formatUpdatedAt(updatedAt)}</time>
+                  </span>
+                </>
+              ) : null}
+              {meta ? `${source || updatedAt ? ' · ' : ''}${meta}` : null}
             </p>
           ) : null}
         </header>
@@ -283,7 +287,7 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
               {options[0]}
             </Badge>
           )}
-          <Button asChild variant="download" className="min-h-11 shrink-0">
+          <Button asChild variant="download" className="min-h-11 w-full shrink-0 sm:w-auto">
             <a href={active.url} target="_blank" rel="noopener noreferrer">
               前往下载
               <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
