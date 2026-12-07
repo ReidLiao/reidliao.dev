@@ -5,7 +5,7 @@ import React from 'react'
 import { ClipboardCheckIcon, ClipboardDataIcon } from '~/assets'
 import { ClientOnly } from '~/components/ClientOnly'
 import { Commentable } from '~/components/Commentable'
-import { ElegantTooltip } from '~/components/ui/Tooltip'
+import { Button } from '~/components/shadcn/button'
 
 const DeferredSyntaxHighlighter = React.lazy(
   () => import('./PortableTextCodeSyntax')
@@ -73,30 +73,35 @@ export function PortableTextCodeBlock({
     filename?: string
   }
 }) {
-  const [hasCopied, setHasCopied] = React.useState(false)
-  const onClickCopy = React.useCallback(() => {
-    navigator.clipboard
-      .writeText(value.code)
-      .then(() => {
-        setHasCopied(true)
-        setTimeout(() => setHasCopied(false), 3000)
-      })
-      .catch(() => {
-        console.error('Failed to copy code block')
-      })
-  }, [value.code])
+  const [copyFeedback, setCopyFeedback] = React.useState<{ success: boolean } | null>(null)
+  const feedbackText = copyFeedback ? (copyFeedback.success ? '已复制' : '复制失败') : ''
+
+  React.useEffect(() => {
+    if (!copyFeedback) return
+    const timeout = window.setTimeout(() => setCopyFeedback(null), 1800)
+    return () => window.clearTimeout(timeout)
+  }, [copyFeedback])
+
+  async function onClickCopy() {
+    try {
+      await navigator.clipboard.writeText(value.code)
+      setCopyFeedback({ success: true })
+    } catch {
+      setCopyFeedback({ success: false })
+    }
+  }
 
   return (
     <div
       data-blockid={value._key}
       data-filename={value.filename}
-      className="group relative my-6 max-w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-50/80 dark:border-zinc-700/50 dark:bg-zinc-900/60 md:rounded-3xl"
+      className="article-code-block group relative my-6 max-w-full min-w-0 overflow-hidden rounded-2xl border border-zinc-300 bg-zinc-100 dark:border-zinc-700/50 dark:bg-zinc-900/60 md:rounded-3xl"
     >
       <ClientOnly>
         <Commentable className="z-30" blockId={value._key} />
       </ClientOnly>
 
-      <div className="flex items-center gap-2 border-b border-zinc-200/70 px-3 py-2 dark:border-zinc-700/50 sm:px-4">
+      <div className="flex items-center gap-2 border-b border-zinc-300 py-2 pr-2 pl-3 dark:border-zinc-700/50 sm:pr-3 sm:pl-4">
         {value.filename ? (
           <span className="min-w-0 truncate font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
             {value.filename}
@@ -107,25 +112,23 @@ export function PortableTextCodeBlock({
           </span>
         )}
         <div className="flex-1" />
-        <ElegantTooltip content="复制">
-          <button
-            type="button"
-            className="-my-1 -mr-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-zinc-600 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-300"
-            onClick={onClickCopy}
-            aria-label="复制代码"
-          >
-            {hasCopied ? (
-              <ClipboardCheckIcon className="h-4 w-4" />
-            ) : (
-              <ClipboardDataIcon className="h-4 w-4" />
-            )}
-          </button>
-        </ElegantTooltip>
+        <Button
+          variant="ghost"
+          className="-my-1 -mr-1 h-11 w-24 shrink-0 gap-1.5 px-2 text-xs"
+          onClick={onClickCopy}
+          aria-label="复制代码"
+        >
+          {copyFeedback?.success ? (
+            <ClipboardCheckIcon aria-hidden="true" className="size-4" />
+          ) : (
+            <ClipboardDataIcon aria-hidden="true" className="size-4" />
+          )}
+          {feedbackText || '复制'}
+        </Button>
+        <span role="status" className="sr-only">{feedbackText}</span>
       </div>
 
-      <div className="max-w-full overflow-x-auto overscroll-x-contain [&_pre]:!text-[14px] md:[&_pre]:!text-[14.5px] xl:[&_pre]:!text-[15px] [&_code]:!text-[14px] md:[&_code]:!text-[14.5px] xl:[&_code]:!text-[15px]">
-        <CodeSyntaxOnView language={value.language} code={value.code} />
-      </div>
+      <CodeSyntaxOnView language={value.language} code={value.code} />
     </div>
   )
 }
