@@ -1,6 +1,5 @@
 export const kvKeys = {
   totalPageViews: 'total_page_views',
-  totalPageViewsCached: 'total_page_views:cached',
   lastVisitor: 'last_visitor',
   currentVisitor: 'current_visitor',
   postViews: (id: string) => `post:views:${id}`,

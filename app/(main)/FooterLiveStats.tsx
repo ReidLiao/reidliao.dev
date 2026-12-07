@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import React from 'react'
 
 import { UsersIcon } from '~/assets'
@@ -48,26 +49,43 @@ function MapPinIcon(props: React.SVGAttributes<SVGElement>) {
 }
 
 export function FooterLiveStats() {
+  const pathname = usePathname()
   const [stats, setStats] = React.useState<FooterStats | null>(null)
 
   React.useEffect(() => {
-    const controller = new AbortController()
+    let controller: AbortController | undefined
 
-    void fetch('/api/footer-stats', {
-      cache: 'no-store',
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) return null
-        return (await response.json()) as FooterStats
-      })
-      .then((data) => {
-        if (data) setStats(data)
-      })
-      .catch(() => undefined)
+    function refreshStats() {
+      controller?.abort()
+      const request = new AbortController()
+      controller = request
 
-    return () => controller.abort()
-  }, [])
+      void fetch('/api/footer-stats', {
+        cache: 'no-store',
+        signal: request.signal,
+      })
+        .then(async (response) => {
+          if (!response.ok) return null
+          return (await response.json()) as FooterStats
+        })
+        .then((data) => {
+          if (data && !request.signal.aborted) setStats(data)
+        })
+        .catch(() => undefined)
+    }
+
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) refreshStats()
+    }
+
+    refreshStats()
+    window.addEventListener('pageshow', onPageShow)
+
+    return () => {
+      controller?.abort()
+      window.removeEventListener('pageshow', onPageShow)
+    }
+  }, [pathname])
 
   return (
     <div className="flex min-h-9 flex-col items-center gap-4 text-center md:min-h-4 md:flex-row md:gap-x-4 md:text-left">

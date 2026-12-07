@@ -5,7 +5,6 @@ import { redis } from '~/lib/redis'
 
 export const dynamic = 'force-dynamic'
 
-const VIEWS_CACHE_TTL_SECONDS = 60
 const noStoreHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
 type VisitorGeolocation = {
@@ -19,19 +18,10 @@ export async function GET() {
   let visitor: VisitorGeolocation | null = null
 
   try {
-    const cached = await redis.get<number>(kvKeys.totalPageViewsCached)
-    const views =
-      typeof cached === 'number'
-        ? cached
-        : await redis.get<number>(kvKeys.totalPageViews)
+    const views = await redis.get<number>(kvKeys.totalPageViews)
 
     if (typeof views === 'number') {
       totalViews = views
-      if (typeof cached !== 'number') {
-        await redis.set(kvKeys.totalPageViewsCached, views, {
-          ex: VIEWS_CACHE_TTL_SECONDS,
-        })
-      }
     }
   } catch {
     // Keep the public page useful if the counter store is unavailable.
