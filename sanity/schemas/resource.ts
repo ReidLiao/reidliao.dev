@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity'
 
+import { resourceCategories } from '~/config/resources'
+
 export default defineType({
   name: 'resource',
   title: '资源',
@@ -10,6 +12,33 @@ export default defineType({
       title: '名称',
       type: 'string',
       validation: (Rule) => Rule.required().max(120),
+    }),
+    defineField({
+      name: 'coverImage',
+      title: '封面图',
+      type: 'image',
+      description: '建议使用 16:9 横图。留空时，资源卡片只显示文字和下载入口。',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: '图片说明',
+          type: 'string',
+          description: '图片传达额外信息时填写，便于屏幕阅读器读出。',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'resourceCategory',
+      title: '资源分类',
+      type: 'string',
+      description: '请选择资源显示的分类。留空时，资源不会在资源页显示。',
+      options: { list: [...resourceCategories], layout: 'dropdown' },
+      validation: (Rule) => Rule.custom((value) =>
+        value == null || resourceCategories.some((category) => category.value === value)
+          ? true
+          : '请选择列表中的资源分类。'
+      ),
     }),
     defineField({
       name: 'titleColor',
@@ -24,11 +53,16 @@ export default defineType({
       },
     }),
     defineField({
+      name: 'pinned',
+      title: '置顶',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
       name: 'titleBadge',
       title: '标题小标',
       type: 'string',
-      description: '例如「推荐」，留空则不显示。',
-      validation: (Rule) => Rule.max(12),
+      hidden: true,
     }),
     defineField({
       name: 'url',
@@ -40,7 +74,7 @@ export default defineType({
       name: 'publishedAt',
       title: '发布时间',
       type: 'date',
-      options: { dateFormat: 'YYYY-MM-DD' },
+      hidden: true,
     }),
     defineField({
       name: 'size',

@@ -1,11 +1,14 @@
 'use client'
 
+import * as Tabs from '@radix-ui/react-tabs'
 import { BookOpen, Box, Download, FileText, Image as ImageIcon, Play, Wrench } from 'lucide-react'
-import { useId, useState } from 'react'
+import Image from 'next/image'
+import type { ReactNode } from 'react'
 
 import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Card } from '~/components/shadcn/card'
+import { resourceCategories } from '~/config/resources'
 import { cn } from '~/lib/utils'
 import type { Resource } from '~/sanity/queries/resources'
 
@@ -18,9 +21,9 @@ const resourceIcons = [
   { pattern: /软件|安装包|客户端|会员|\.(?:dmg|pkg|msi|exe|apk)\b/i, Icon: Box },
 ]
 
-function ResourceRows({ id, resources }: { id: string; resources: Resource[] }) {
+function ResourceRows({ resources }: { resources: Resource[] }) {
   return (
-    <ul id={id} className="grid gap-4 lg:gap-0 lg:rounded-xl lg:border lg:border-zinc-200 lg:bg-white dark:lg:border-zinc-800 dark:lg:bg-zinc-900">
+    <ul className="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
       {resources.map((resource) => {
         const category = resource.category?.trim()
         const Icon = resourceIcons.find(({ pattern }) => pattern.test(category ?? ''))?.Icon
@@ -28,78 +31,113 @@ function ResourceRows({ id, resources }: { id: string; resources: Resource[] }) 
           ?? FileText
         const titleColor = resource.titleColor === 'red'
           ? 'text-red-700 dark:text-red-400'
-          : 'text-zinc-900 dark:text-zinc-100'
-        const titleBadge = resource.titleBadge?.trim()
-        const publishedAt = resource.publishedAt?.trim()
+          : 'text-black dark:text-zinc-100'
         const size = resource.size?.trim()
 
         return (
-          <Card
-            as="li"
-            key={resource._id}
-            className="flex min-w-0 flex-col gap-2 p-4 lg:flex-row lg:items-center lg:gap-4 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:last:border-b-0 lg:border-b-zinc-200 lg:bg-transparent lg:py-2.5 dark:lg:border-b-zinc-800 dark:lg:bg-transparent"
-          >
-            <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:items-center lg:gap-2">
-              <div className="flex min-w-0 items-start gap-2">
-                <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-lime-700 dark:text-lime-400" />
-                <h2 className={cn('min-w-0 wrap-anywhere text-sm font-bold leading-snug', titleColor)}>{resource.name}</h2>
+          <li key={resource._id} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6">
+            {resource.cover ? (
+              <div className="relative aspect-video w-16 shrink-0 overflow-hidden rounded-md bg-zinc-100 sm:w-24 dark:bg-zinc-800">
+                <Image
+                  src={resource.cover.src}
+                  alt={resource.cover.alt}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
               </div>
-              {category || publishedAt || titleBadge ? (
-                <div className="flex flex-wrap items-center gap-2 lg:max-w-1/2 lg:shrink-0">
-                  {category ? <Badge className="min-w-0 wrap-anywhere">{category}</Badge> : null}
-                  {publishedAt ? (
-                    <Badge className="bg-lime-50 text-lime-800 ring-lime-700/20 dark:bg-lime-400/10 dark:text-lime-300 dark:ring-lime-400/20">
-                      <time dateTime={publishedAt} className="whitespace-nowrap tabular-nums">{publishedAt}</time>
-                    </Badge>
-                  ) : null}
-                  {titleBadge ? <Badge>{titleBadge}</Badge> : null}
+            ) : (
+              <Icon aria-hidden="true" className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+            )}
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h3 className={cn('min-w-0 wrap-anywhere text-sm font-bold leading-snug', titleColor)}>
+                  {resource.name}
+                </h3>
+                {resource.pinned === true ? <Badge variant="secondary">置顶</Badge> : null}
+              </div>
+              {category || size ? (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                  {category ? <Badge variant="secondary">{category}</Badge> : null}
+                  {size ? <span className="wrap-anywhere tabular-nums">{size}</span> : null}
                 </div>
               ) : null}
             </div>
-            {size ? <p className="wrap-anywhere text-xs text-zinc-500 tabular-nums lg:max-w-28 dark:text-zinc-400">{size}</p> : null}
+
             <Button
               asChild
-              variant="download"
-              className="mt-auto h-auto min-h-11 w-full gap-1.5 rounded-md px-3 text-xs hover:bg-lime-400 hover:text-zinc-950 active:bg-lime-500 active:text-white dark:hover:bg-lime-400 dark:hover:text-zinc-950 dark:active:bg-lime-500 dark:active:text-zinc-950 lg:mt-0 lg:min-h-0 lg:w-auto lg:shrink-0 lg:py-1"
+              className="h-11 shrink-0 rounded-md bg-neutral-900 px-2.5 font-medium text-neutral-50 hover:bg-neutral-900/80 active:bg-neutral-900 active:text-neutral-50 sm:px-3 dark:bg-neutral-200 dark:text-neutral-900 dark:hover:bg-neutral-200/80 dark:active:bg-neutral-200 dark:active:text-neutral-900"
             >
-              <a href={resource.url} target="_blank" rel="noopener noreferrer" aria-label={`下载${resource.name}（新窗口打开）`}>
+              <a href={resource.url} target="_blank" rel="noopener noreferrer" aria-label={`Download：${resource.name}（新窗口打开）`}>
                 <Download aria-hidden="true" className="size-4" />
-                下载
+                Download
               </a>
             </Button>
-          </Card>
+          </li>
         )
       })}
     </ul>
   )
 }
 
-export function ResourceList({ resources }: { resources: Resource[] }) {
-  const listId = useId()
-  const [expanded, setExpanded] = useState(false)
-  const visibleResources = expanded ? resources : resources.slice(0, 5)
-  const remainingCount = Math.max(0, resources.length - 5)
+const categoryDescriptions = {
+  software: '这里收录可下载的软件和实用工具。',
+  materials: '这里收录文档、模板和可下载的素材。',
+  tutorials: '这里收录学习教程和配套资料。',
+} satisfies Record<(typeof resourceCategories)[number]['value'], string>
 
+export function ResourceList({ resources, children }: { resources: Resource[]; children: ReactNode }) {
   return (
-    <div className="mt-5">
-      {visibleResources.length > 0 ? (
-        <ResourceRows id={listId} resources={visibleResources} />
-      ) : (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          暂无收录资源。
-        </p>
-      )}
-      {remainingCount > 0 ? (
-        <Button
-          variant="outline"
-          className="mx-auto mt-4 flex min-h-11"
-          aria-controls={listId}
-          aria-expanded={expanded}
-          onClick={() => setExpanded((previous) => !previous)}
+    <>
+      {children}
+
+      <Tabs.Root defaultValue={resourceCategories[0].value} className="mt-4 sm:mt-6">
+        <Tabs.List
+          aria-label="资源分类"
+          className="flex w-full flex-wrap gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800/80"
         >
-          {expanded ? '收起' : `展开更多（${remainingCount} 项）`}
-        </Button>
-      ) : null}
-    </div>
+          {resourceCategories.map(({ title, value }) => (
+            <Tabs.Trigger
+              key={value}
+              value={value}
+              className="min-h-11 flex-1 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap text-zinc-600 transition-colors hover:bg-zinc-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/70 data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm dark:text-zinc-300 dark:hover:bg-zinc-700/60 dark:focus-visible:ring-emerald-400/70 dark:data-[state=active]:bg-zinc-700 dark:data-[state=active]:text-emerald-400"
+            >
+              {title}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+
+        {resourceCategories.map(({ title, value }) => {
+          const visibleResources = resources.filter((resource) => resource.resourceCategory === value)
+
+          return (
+            <Tabs.Content key={value} value={value} className="mt-3 rounded-xl sm:mt-4">
+              <Card>
+                <div className="px-4 py-4 sm:px-6 sm:py-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h2 className="text-lg font-semibold">{title}</h2>
+                    <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
+                      共 {visibleResources.length} 个资源
+                    </p>
+                  </div>
+                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                    {categoryDescriptions[value]}
+                  </p>
+                </div>
+
+                {visibleResources.length > 0 ? (
+                  <ResourceRows resources={visibleResources} />
+                ) : (
+                  <p className="border-t border-zinc-200 px-4 py-8 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+                    这个分类暂时没有资源。
+                  </p>
+                )}
+              </Card>
+            </Tabs.Content>
+          )
+        })}
+      </Tabs.Root>
+    </>
   )
 }
