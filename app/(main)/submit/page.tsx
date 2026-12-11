@@ -10,6 +10,7 @@ import { Card, CardDescription } from '~/components/shadcn/card'
 import { Separator } from '~/components/shadcn/separator'
 import { buttonBaseStyles } from '~/components/ui/buttonStyles'
 import { Container } from '~/components/ui/Container'
+import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { cn } from '~/lib/utils'
@@ -40,19 +41,17 @@ export default function SubmitPage() {
   const contactLinkClassName = cn(buttonBaseStyles, buttonVariants.ghost, 'min-h-11 min-w-11 px-2')
 
   return (
-    <Container className="mt-16 sm:mt-24">
+    <Container className={pageHeaderContainerClassName}>
       <BreadcrumbJsonLd
         items={[
           { name: '首页', path: '/' },
           { name: '投稿推荐', path: '/submit' },
         ]}
       />
-      <header className="max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-5xl">投稿推荐</h1>
-        <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-          推荐你实际用过的软件或资源，我会先体验和核实，再决定是否收录。
-        </p>
-      </header>
+      <PageHeader
+        title="投稿推荐"
+        description="推荐你实际用过的软件或资源，我会先体验和核实，再决定是否收录。"
+      />
       <div className="mt-10 grid gap-6 lg:grid-cols-3 lg:items-start">
         <div className="lg:col-span-2">
           <SubmitRecommendationForm />

@@ -6,6 +6,7 @@ import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Badge } from '~/components/shadcn/badge'
 import { Card } from '~/components/shadcn/card'
 import { Container } from '~/components/ui/Container'
+import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getDonors } from '~/sanity/queries'
@@ -59,18 +60,17 @@ export default async function DonatePage() {
   const donors = await getDonors()
 
   return (
-    <Container data-donate-page className="mt-16 sm:mt-32">
+    <Container data-donate-page className={pageHeaderContainerClassName}>
       <BreadcrumbJsonLd
         items={[
           { name: '首页', path: '/' },
           { name: title, path: '/donate' },
         ]}
       />
-      <header className="max-w-2xl">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
-            {title}
-          </h1>
+      <PageHeader
+        title={title}
+        description={description}
+        titleAccessory={
           <span className="inline-flex items-center gap-2 font-mono text-xs text-zinc-500 dark:text-zinc-400">
             <span
               aria-hidden="true"
@@ -78,11 +78,8 @@ export default async function DonatePage() {
             />
             感谢支持
           </span>
-        </div>
-        <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-          {description}
-        </p>
-      </header>
+        }
+      />
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)] lg:items-start">
         <div className="min-w-0 space-y-10">

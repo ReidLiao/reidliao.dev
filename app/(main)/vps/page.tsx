@@ -1,11 +1,11 @@
 import { type Metadata } from 'next'
-import Balancer from 'react-wrap-balancer'
 
 import { Projects } from '~/app/(main)/vps/Projects'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
+import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 
@@ -39,18 +39,16 @@ function Highlight({ children }: { children: React.ReactNode }) {
 
 export default function ProjectsPage() {
   return (
-    <Container className="mt-16 sm:mt-32">
+    <Container className={pageHeaderContainerClassName}>
       <BreadcrumbJsonLd
         items={[
           { name: '首页', path: '/' },
           { name: title, path: '/vps' },
         ]}
       />
-      <header className="max-w-2xl">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
-            机房
-          </h1>
+      <PageHeader
+        title={title}
+        titleAccessory={
           <Badge className="gap-1.5">
             <span
               aria-hidden="true"
@@ -58,20 +56,18 @@ export default function ProjectsPage() {
             />
             运行中
           </Badge>
-        </div>
-        <p className="mt-4 text-lg font-medium tracking-tight text-zinc-800 dark:text-zinc-100">
-          跑站用到的服务与装备
-        </p>
-        <p className="mt-3 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-          <Balancer>
+        }
+        descriptionLead="跑站用到的服务与装备"
+        description={
+          <>
             这里只收录我真正上手部署、
             <Highlight>长期跑站</Highlight>
             的 VPS 与线路。不谈纸面参数，只看
             <Highlight>实际表现</Highlight>
             。
-          </Balancer>
-        </p>
-      </header>
+          </>
+        }
+      />
       <div className="mt-8 space-y-5 sm:mt-12">
         <Alert
           variant="info"

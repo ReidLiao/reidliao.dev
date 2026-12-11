@@ -9,6 +9,7 @@ import { Card } from '~/components/shadcn/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/components/shadcn/empty'
 import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
+import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getApprovedFriendLinks } from '~/sanity/queries'
@@ -44,19 +45,14 @@ export default async function FriendLinksPage() {
   })
 
   return (
-    <Container className="mt-16 sm:mt-32">
+    <Container className={pageHeaderContainerClassName}>
       <BreadcrumbJsonLd
         items={[
           { name: '首页', path: '/' },
           { name: title, path: '/links' },
         ]}
       />
-      <header className="max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-5xl">友情链接</h1>
-        <p className="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-          收录认真维护的个人博客与技术站。
-        </p>
-      </header>
+      <PageHeader title={title} description="收录认真维护的个人博客与技术站。" />
 
       <div className="mt-10 grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
         <Card as="section" aria-labelledby="friend-link-application-heading" className="p-5 sm:p-6">

@@ -1,7 +1,6 @@
 import { type Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import Balancer from 'react-wrap-balancer'
 
 import { GitHubIcon } from '~/assets'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
@@ -12,6 +11,7 @@ import { Badge } from '~/components/shadcn/badge'
 import { Card, CardDescription } from '~/components/shadcn/card'
 import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
+import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { WechatSubscribe } from '~/components/WechatSubscribe'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
@@ -148,29 +148,14 @@ const deploymentSteps = [
 
 export default function AboutPage() {
   return (
-    <Container className="mt-16 sm:mt-32">
+    <Container className={pageHeaderContainerClassName}>
       <BreadcrumbJsonLd
         items={[
           { name: '首页', path: '/' },
           { name: title, path: '/about' },
         ]}
       />
-      <header className="max-w-3xl">
-        <p className="font-mono text-sm text-zinc-500 dark:text-zinc-400">
-          /about
-        </p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-          <span className="font-normal text-zinc-400 dark:text-zinc-500">
-            关于
-          </span>{' '}
-          <span className="font-mono text-zinc-800 dark:text-zinc-100">
-            青柠夜栈
-          </span>
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-          <Balancer>{description}</Balancer>
-        </p>
-      </header>
+      <PageHeader title="关于 青柠夜栈" pagePath="/about" description={description} />
 
       <section className="mt-12 border-t border-zinc-100 pt-10 dark:border-zinc-700/40">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
