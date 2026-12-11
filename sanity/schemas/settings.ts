@@ -229,6 +229,15 @@ export default defineType({
       options: { collapsible: true, collapsed: true },
       fields: [
         defineField({
+          name: 'order',
+          title: '资源排序',
+          description: '加入资源后拖动调整顺序。未加入的资源按原顺序显示在后面。',
+          type: 'array',
+          of: [{ type: 'reference', to: [{ type: 'resource' }], weak: true }],
+          options: { sortable: true },
+          validation: (Rule) => Rule.unique(),
+        }),
+        defineField({
           name: 'description',
           title: '页面介绍',
           type: 'text',

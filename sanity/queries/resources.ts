@@ -1,7 +1,6 @@
 import { groq } from 'next-sanity'
 import type { Image } from 'sanity'
 
-import type { ResourceCategory } from '~/config/resources'
 import { cdnImageSrc } from '~/lib/cdn-image'
 import { client } from '~/sanity/lib/client'
 import { urlForImage } from '~/sanity/lib/image'
@@ -9,29 +8,34 @@ import { urlForImage } from '~/sanity/lib/image'
 export type Resource = {
   _id: string
   name: string
+  summary?: string | null
   titleColor?: string | null
-  pinned?: boolean | null
-  resourceCategory?: ResourceCategory | null
-  category?: string | null
+  resourceCategory?: string | null
   url: string
+  publishedAt?: string | null
+  updatedAt?: string | null
+  format?: string | null
   size?: string | null
-  cover?: { src: string; alt: string }
+  storage?: string | null
+  avatarSrc?: string
 }
 
-type ResourceDocument = Omit<Resource, 'cover'> & {
-  coverImage?: (Image & { alt?: string }) | null
-}
+type ResourceDocument = Omit<Resource, 'avatarSrc'> & { avatar?: Image | null }
 
 export type ResourcesPageSettings = {
   description?: string | null
+  badges?: string[] | null
   downloadTips?: string[] | null
+  order?: string[] | null
 }
 
 export const getResourcesPageSettings = async (): Promise<ResourcesPageSettings> => {
   const settings = await client.fetch<ResourcesPageSettings | null>(groq`
     *[_type == "settings" && _id == "settings"][0] {
       "description": resourcesPage.description,
-      "downloadTips": resourcesPage.downloadTips
+      "badges": resourcesPage.badges,
+      "downloadTips": resourcesPage.downloadTips,
+      "order": resourcesPage.order[]._ref
     }
   `, {}, { next: { tags: ['settings'], revalidate: 60 } })
 
@@ -41,23 +45,24 @@ export const getResourcesPageSettings = async (): Promise<ResourcesPageSettings>
 export const getResources = async (): Promise<Resource[]> => {
   const resources = await client.withConfig({ useCdn: false }).fetch<ResourceDocument[]>(groq`
     *[_type == "resource" && !(_id in path("drafts.**")) && defined(name) && defined(url)]
-      | order(select(pinned == true => 1, 0) desc, publishedAt desc, _createdAt desc) {
+      | order(publishedAt desc, _createdAt desc) {
         _id,
         name,
+        summary,
         titleColor,
-        pinned,
         resourceCategory,
-        "category": select(string(category) == category => category, null),
         url,
+        publishedAt,
+        updatedAt,
+        format,
         size,
-        "coverImage": select(defined(coverImage.asset._ref) => coverImage)
+        storage,
+        "avatar": select(defined(uploaderAvatar.asset._ref) => uploaderAvatar)
       }
   `, {}, { next: { tags: ['resources'], revalidate: 30 } })
 
-  return (resources ?? []).map(({ coverImage, ...resource }) => {
-    if (!coverImage) return resource
-
-    const src = cdnImageSrc(urlForImage(coverImage).size(800, 450).fit('crop').url())
-    return { ...resource, cover: { src, alt: coverImage.alt?.trim() ?? '' } }
-  })
+  return (resources ?? []).map(({ avatar, ...resource }) => ({
+    ...resource,
+    avatarSrc: avatar ? cdnImageSrc(urlForImage(avatar).width(64).height(64).fit('crop').url()) : undefined,
+  }))
 }

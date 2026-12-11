@@ -14,31 +14,17 @@ export default defineType({
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
-      name: 'coverImage',
-      title: '封面图',
-      type: 'image',
-      description: '建议使用 16:9 横图。留空时，资源卡片只显示文字和下载入口。',
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: 'alt',
-          title: '图片说明',
-          type: 'string',
-          description: '图片传达额外信息时填写，便于屏幕阅读器读出。',
-        }),
-      ],
+      name: 'summary',
+      title: '一句话介绍',
+      type: 'string',
+      description: '选填，显示在资源名称下方。',
+      validation: (Rule) => Rule.max(160),
     }),
     defineField({
       name: 'resourceCategory',
-      title: '资源分类',
+      title: '资源类目',
       type: 'string',
-      description: '请选择资源显示的分类。留空时，资源不会在资源页显示。',
       options: { list: [...resourceCategories], layout: 'dropdown' },
-      validation: (Rule) => Rule.custom((value) =>
-        value == null || resourceCategories.some((category) => category.value === value)
-          ? true
-          : '请选择列表中的资源分类。'
-      ),
     }),
     defineField({
       name: 'titleColor',
@@ -53,16 +39,11 @@ export default defineType({
       },
     }),
     defineField({
-      name: 'pinned',
-      title: '置顶',
-      type: 'boolean',
-      initialValue: false,
-    }),
-    defineField({
       name: 'titleBadge',
       title: '标题小标',
       type: 'string',
-      hidden: true,
+      description: '例如「推荐」，留空则不显示。',
+      validation: (Rule) => Rule.max(12),
     }),
     defineField({
       name: 'url',
@@ -74,7 +55,27 @@ export default defineType({
       name: 'publishedAt',
       title: '发布时间',
       type: 'date',
-      hidden: true,
+      options: { dateFormat: 'YYYY-MM-DD' },
+    }),
+    defineField({
+      name: 'updatedAt',
+      title: '更新时间',
+      type: 'date',
+      options: { dateFormat: 'YYYY-MM-DD' },
+    }),
+    defineField({
+      name: 'uploaderAvatar',
+      title: '上传者头像',
+      type: 'image',
+      description: '选填，留空时使用网站头像。',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'format',
+      title: '格式',
+      type: 'string',
+      description: '选填，例如 PDF 或 ZIP。',
+      validation: (Rule) => Rule.max(40),
     }),
     defineField({
       name: 'size',
@@ -82,6 +83,13 @@ export default defineType({
       type: 'string',
       description: '例如：1.2 GB',
       validation: (Rule) => Rule.max(80),
+    }),
+    defineField({
+      name: 'storage',
+      title: '网盘标签',
+      type: 'string',
+      description: '选填，选中后在卡片显示。',
+      options: { list: ['夸克网盘'], layout: 'dropdown' },
     }),
   ],
   preview: { select: { title: 'name' } },

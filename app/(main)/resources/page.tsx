@@ -1,6 +1,7 @@
 import { type Metadata } from 'next'
 
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
+import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
@@ -39,10 +40,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ResourcesPage() {
   const [resources, settings] = await Promise.all([getResources(), getResourcesPageSettings()])
   const description = settings.description?.trim()
+  const badges = settings.badges?.filter((badge) => badge.trim()) ?? []
   const downloadTips = settings.downloadTips?.filter((tip) => tip.trim()) ?? []
+  const positions = new Map(settings.order?.map((id, index) => [id, index]))
+  const position = (id: string) => positions.get(id) ?? positions.size
+  const orderedResources = [...resources].sort((a, b) => position(a._id) - position(b._id))
 
   return (
-    <Container className="mt-12 sm:mt-32">
+    <Container className="mt-16 sm:mt-32">
       <BreadcrumbJsonLd
         items={[
           { name: '首页', path: '/' },
@@ -53,19 +58,27 @@ export default async function ResourcesPage() {
         <p className="font-mono text-sm text-zinc-500 dark:text-zinc-400">
           /resources
         </p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:mt-3 sm:text-5xl">
+        <h1 className="mt-3 text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-5xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-3 text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:mt-4">
+          <p className="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
             {description}
           </p>
         ) : null}
       </header>
 
-      <ResourceList resources={resources}>
-        <ResourceDownloadTips tips={downloadTips} />
-      </ResourceList>
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <Badge>共 {resources.length} 个资源</Badge>
+        {badges.map((badge) => (
+          <Badge key={badge} variant="secondary">
+            {badge}
+          </Badge>
+        ))}
+      </div>
+
+      <ResourceDownloadTips tips={downloadTips} />
+      <ResourceList resources={orderedResources} />
     </Container>
   )
 }
