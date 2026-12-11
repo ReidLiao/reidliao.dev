@@ -121,7 +121,3 @@ export function cdnImageSrc(
     return url
   }
 }
-
-export function isAllowedImageProxyUrl(url: string): boolean {
-  return normalizeImageProxyUrl(url) !== null
-}

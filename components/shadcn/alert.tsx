@@ -35,17 +35,3 @@ export function Alert({
 export function AlertTitle(props: React.HTMLAttributes<HTMLHeadingElement>) {
   return <h3 className={cn('font-semibold', props.className)} {...props} />
 }
-
-export function AlertDescription(
-  props: React.HTMLAttributes<HTMLParagraphElement>
-) {
-  return (
-    <p
-      className={cn(
-        'mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300',
-        props.className
-      )}
-      {...props}
-    />
-  )
-}

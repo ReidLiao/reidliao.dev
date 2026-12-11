@@ -6,7 +6,6 @@ type CardProps = React.HTMLAttributes<HTMLElement> & {
   as?: React.ElementType
 }
 
-// Plain content card. Use components/ui/Card for clickable hover cards.
 const Card = React.forwardRef<HTMLElement, CardProps>(
   ({ as: Component = 'div', className, ...props }, ref) => (
     <Component

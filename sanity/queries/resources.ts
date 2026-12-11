@@ -13,7 +13,6 @@ export type Resource = {
   resourceCategory?: string | null
   url: string
   publishedAt?: string | null
-  updatedAt?: string | null
   format?: string | null
   size?: string | null
   storage?: string | null
@@ -53,7 +52,6 @@ export const getResources = async (): Promise<Resource[]> => {
         resourceCategory,
         url,
         publishedAt,
-        updatedAt,
         format,
         size,
         storage,
