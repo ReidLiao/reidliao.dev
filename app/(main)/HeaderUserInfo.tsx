@@ -11,6 +11,7 @@ import {
   MailIcon,
   UserArrowLeftIcon,
 } from '~/assets'
+import { avatarRingClassName } from '~/components/AvatarPicture'
 import { Tooltip } from '~/components/ui/Tooltip'
 import { url } from '~/lib'
 
@@ -44,7 +45,8 @@ export default function HeaderUserInfo() {
           <UserButton
             appearance={{
               elements: {
-                avatarBox: 'w-9 h-9 ring-2 ring-white/20',
+                avatarBox: `size-9 overflow-hidden rounded-full ${avatarRingClassName}`,
+                avatarImage: 'block size-full object-cover',
               },
             }}
           />

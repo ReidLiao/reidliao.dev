@@ -46,6 +46,8 @@ const SANITY_IMAGE_PARAMS = new Set([
 export type SanityImageOptions = {
   /** Max width hint for Sanity image pipeline */
   width?: number
+  /** Limit the responsive candidates emitted by the image loader. */
+  maxWidth?: number
   quality?: number
   /** Skip proxy (e.g. Open Graph / RSS need absolute CDN URLs) */
   absolute?: boolean
@@ -55,9 +57,12 @@ function withSanityParams(url: string, options: SanityImageOptions = {}) {
   const parsed = new URL(url)
   if (parsed.hostname !== SANITY_CDN_HOST) return url
 
-  const { width, quality = 75 } = options
+  const { width, maxWidth, quality = 75 } = options
   if (width && width > 0) {
     parsed.searchParams.set('w', String(Math.round(width)))
+  }
+  if (maxWidth && maxWidth > 0) {
+    parsed.searchParams.set('max-w', String(Math.round(maxWidth)))
   }
   if (!parsed.searchParams.has('auto')) {
     parsed.searchParams.set('auto', 'format')

@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       card: 'summary_large_image',
-      images: [url('/twitter-image.png').href],
+      images: [url('/twitter-image.jpg').href],
     },
   }
 }

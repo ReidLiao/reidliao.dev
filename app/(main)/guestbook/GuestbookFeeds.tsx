@@ -6,11 +6,11 @@ import { useUser } from '@clerk/nextjs'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import Image from 'next/image'
 import React from 'react'
 import { useSnapshot } from 'valtio'
 
 import { TiltedSendIcon, XIcon } from '~/assets'
+import { AvatarPicture } from '~/components/AvatarPicture'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
 import { Alert } from '~/components/shadcn/alert'
 import { AlertDialog } from '~/components/shadcn/alert-dialog'
@@ -121,16 +121,13 @@ function Message({
         />
       )}
       <div className="relative flex items-start space-x-3">
-        <Image
+        <AvatarPicture
           src={
             message.userInfo.imageUrl ?? `/avatars/avatar_${(idx % 8) + 1}.png`
           }
-          alt=""
-          width={40}
-          height={40}
-          sizes="40px"
-          className="h-10 w-10 flex-shrink-0 rounded-full bg-zinc-200 ring-2 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-800"
-          loading="lazy"
+          size={40}
+          outlined
+          className="size-10"
           unoptimized
         />
         <div className="-mt-1 flex min-w-0 flex-1 items-center gap-3">
@@ -222,15 +219,7 @@ function Message({
       ) : null}
       {message.reply && message.repliedAt ? (
         <div className="ml-[3.25rem] mt-3 flex items-start gap-3">
-          <Image
-            src="/avatar-64.webp"
-            alt=""
-            width={40}
-            height={40}
-            sizes="40px"
-            className="h-10 w-10 flex-shrink-0 rounded-full bg-zinc-200 ring-2 ring-zinc-200 [clip-path:circle(46%_at_50%_50%)] dark:bg-zinc-800 dark:ring-zinc-800"
-            unoptimized
-          />
+          <AvatarPicture size={40} className="size-10" outlined />
           <div className="min-w-0 flex-1 rounded-xl border border-y-zinc-200 border-r-zinc-200 border-l-2 border-emerald-700/70 bg-white/70 px-3 py-2.5 dark:border-y-zinc-800 dark:border-r-zinc-800 dark:border-emerald-400/60 dark:bg-zinc-900/60">
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-emerald-700/15 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-400">
@@ -293,7 +282,8 @@ export function GuestbookFeeds(props: {
         ? 60000
         : false,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
+    staleTime: 15_000,
+    refetchOnWindowFocus: 'always',
     initialData: props.messages
       ? {
           messages: props.messages,

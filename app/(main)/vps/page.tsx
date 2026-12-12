@@ -25,7 +25,7 @@ export const metadata = {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/vps/twitter-image.png').href],
+    images: [url('/vps/twitter-image.jpg').href],
   },
 } satisfies Metadata
 

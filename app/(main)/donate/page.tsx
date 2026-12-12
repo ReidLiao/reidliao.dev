@@ -52,7 +52,7 @@ export const metadata = {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/donate/twitter-image.png').href],
+    images: [url('/donate/twitter-image.jpg').href],
   },
 } satisfies Metadata
 

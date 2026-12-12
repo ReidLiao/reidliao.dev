@@ -16,7 +16,7 @@ import { LivePostViewCount } from './LivePostMetrics'
 
 export function BlogPostCard({ post }: { post: Post }) {
   const { title, slug, mainImage, publishedAt, categories, readingTime } = post
-  const coverSrc = cdnImageSrc(mainImage.asset.url, { width: 1200, quality: 90 })
+  const coverSrc = cdnImageSrc(mainImage.asset.url, { width: 1200, maxWidth: 1600, quality: 90 })
 
   return (
     <Link
@@ -37,7 +37,7 @@ export function BlogPostCard({ post }: { post: Post }) {
           placeholder="blur"
           blurDataURL={mainImage.asset.lqip}
           fill
-          sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(50vw - 2rem), 420px"
+          sizes="(min-width: 1024px) min(512px, calc(50vw - 112px)), (min-width: 640px) min(672px, calc(100vw - 128px)), calc(100vw - 32px)"
           loading="lazy"
         />
         <PostAuthorBadge size="md" />

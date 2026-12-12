@@ -1,7 +1,7 @@
 import { Link2 } from 'lucide-react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 
+import { AvatarPicture } from '~/components/AvatarPicture'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
@@ -28,13 +28,13 @@ export const metadata = {
     ...pageMetadata('/links').openGraph,
     title,
     description,
-    images: [{ url: url('/opengraph-image.png').href }],
+    images: [{ url: url('/opengraph-image.jpg').href }],
   },
   twitter: {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/twitter-image.png').href],
+    images: [url('/twitter-image.jpg').href],
   },
 } satisfies Metadata
 
@@ -96,9 +96,9 @@ export default async function FriendLinksPage() {
               <li key={friend._id}>
                 <a href={friend.url} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
                   {friend.avatar?.asset?.url ? (
-                    <Image src={friend.avatar.asset.url} alt="" width={44} height={44} unoptimized className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+                    <AvatarPicture src={friend.avatar.asset.url} size={44} className="size-11" unoptimized />
                   ) : (
-                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-400">{friend.siteName.slice(0, 1)}</span>
+                    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-400">{friend.siteName.slice(0, 1)}</span>
                   )}
                   <span className="min-w-0 flex-1 wrap-anywhere">
                     <span className="block text-sm font-semibold text-zinc-900 group-hover:text-emerald-700 dark:text-zinc-100 dark:group-hover:text-emerald-400">{friend.siteName}</span>

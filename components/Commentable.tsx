@@ -8,7 +8,6 @@ import { clsxm } from '@zolplay/utils'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { AnimatePresence, motion } from 'framer-motion'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 import TextareaAutosize from 'react-textarea-autosize'
@@ -32,9 +31,10 @@ import {
   XIcon,
   XSquareIcon,
 } from '~/assets'
+import { AvatarPicture } from '~/components/AvatarPicture'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
 import { RichLink } from '~/components/links/RichLink'
-import { Button } from '~/components/ui/Button'
+import { Button } from '~/components/shadcn/button'
 import { HoverCard } from '~/components/ui/HoverCard'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
 import {
@@ -248,14 +248,12 @@ function Root({ className, blockId }: CommentableProps) {
             onClick={handleToggleCommenting}
           >
             {top3Users.map((user, idx) => (
-              <Image
+              <AvatarPicture
                 key={idx}
-                src={user.imageUrl ?? ''}
-                alt=""
-                width={20}
-                height={20}
+                src={user.imageUrl || null}
+                size={20}
                 unoptimized
-                className="pointer-events-none h-5 w-5 select-none rounded-full ring-2 ring-white dark:ring-zinc-800"
+                className="pointer-events-none size-5 select-none"
               />
             ))}
           </motion.button>
@@ -342,7 +340,7 @@ function Root({ className, blockId }: CommentableProps) {
                           mode="modal"
                           forceRedirectUrl={url(pathname).href}
                         >
-                          <Button type="button">
+                          <Button size="auto" type="button">
                             <UserArrowLeftIcon className="mr-1 h-5 w-5" />
                             登录后参与讨论
                           </Button>
@@ -391,12 +389,10 @@ function Comment({
         )}
       >
         <div className="flex w-6 shrink-0 items-end">
-          <Image
-            src={c.userInfo.imageUrl ?? ''}
-            alt=""
-            className="h-6 w-6 select-none rounded-full"
-            width={24}
-            height={24}
+          <AvatarPicture
+            src={c.userInfo.imageUrl || null}
+            className="size-6 select-none"
+            size={24}
             unoptimized
           />
         </div>
@@ -577,12 +573,10 @@ function CommentTextarea({ isLoading, onSubmit }: CommentTextareaProps) {
             autoFocus
           />
         )}
-        <Image
-          src={me?.imageUrl ?? ''}
-          alt=""
-          className="h-6 w-6 select-none rounded-full"
-          width={24}
-          height={24}
+        <AvatarPicture
+          src={me?.imageUrl || null}
+          className="size-6 select-none"
+          size={24}
           unoptimized
         />
       </div>

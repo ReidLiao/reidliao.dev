@@ -3,7 +3,7 @@ import { type Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
-import { Button } from '~/components/ui/Button'
+import { Button } from '~/components/shadcn/button'
 import { Container } from '~/components/ui/Container'
 import { db } from '~/db'
 import { subscribers } from '~/db/schema'
@@ -56,7 +56,7 @@ export default async function ConfirmPage(
         </p>
         <form action={confirmSubscription}>
           <input type="hidden" name="token" value={params.token} />
-          <Button type="submit" className="mt-8 rounded-full px-5 py-2.5">
+          <Button size="auto" type="submit" className="mt-8 rounded-full px-5 py-2.5">
             确认订阅
           </Button>
         </form>

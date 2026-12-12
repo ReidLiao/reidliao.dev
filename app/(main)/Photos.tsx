@@ -12,10 +12,12 @@ import { type HeroPhoto } from '~/sanity/queries'
 export function Photos({ photos }: { photos: HeroPhoto[] }) {
   const photoCount = Math.max(photos.length, 1)
   const desktopWidth = `calc(${100 / photoCount}vw - ${4 * photoCount}px)`
+  const expandedWidth = `calc(${(100 / photoCount) * 1.38}vw - ${4 * photoCount * 1.38}px)`
+  const photoSizes = `(width < 640px) max(160px, calc(50vw - 64px)), (width < 768px) max(160px, ${desktopWidth}), max(288px, ${expandedWidth})`
   const photoWidths = {
     '--photo-width-tablet': `max(160px, ${desktopWidth})`,
     '--photo-width-desktop': desktopWidth,
-    '--expanded-w': `calc(${(100 / photoCount) * 1.38}vw - ${4 * photoCount * 1.38}px)`,
+    '--expanded-w': expandedWidth,
   } as React.CSSProperties
 
   return (
@@ -41,11 +43,11 @@ export function Photos({ photos }: { photos: HeroPhoto[] }) {
           )
           const image = (
             <Image
-              src={cdnImageSrc(photo.url, { width: 720, quality: 75 })}
+              src={cdnImageSrc(photo.url, { width: 720, maxWidth: 1080, quality: 75 })}
               alt={imageName}
               width={500}
               height={500}
-              sizes="(max-width: 640px) 45vw, 18rem"
+              sizes={photoSizes}
               className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
               priority={idx === 0}
               loading={idx === 0 ? undefined : 'lazy'}

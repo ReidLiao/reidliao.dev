@@ -22,8 +22,6 @@ const filterStyle =
   'h-7 min-h-7 shrink-0 cursor-pointer bg-white px-1.5 text-[10px] text-zinc-600 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
 const filterOn =
   'border-zinc-800 bg-zinc-800 text-white hover:border-zinc-700 hover:bg-zinc-700 hover:text-white dark:border-zinc-600 dark:bg-zinc-700 dark:text-white dark:hover:border-zinc-500 dark:hover:bg-zinc-600'
-const avatarRing =
-  'ring-1 ring-zinc-200 group-hover/supplier:ring-emerald-700 dark:ring-zinc-700 dark:group-hover/supplier:ring-emerald-400'
 const categoryTotals = [
   ['限时', '限时'],
   ['免费', '免费'],
@@ -43,7 +41,7 @@ function SupplierAvatar({
       alt=""
       width={40}
       height={40}
-      className="h-full w-full rounded-full object-cover"
+      className="block size-full object-cover"
     />
   ) : (
     name.slice(0, 2)
@@ -179,7 +177,7 @@ export function LimitedOffers({
                 className="group/supplier -ml-4 h-12 w-12 shrink-0 cursor-pointer rounded-full first:ml-0 hover:bg-transparent dark:hover:bg-transparent"
               >
                 <span
-                  className={`grid h-10 w-10 place-items-center overflow-hidden rounded-full border-2 border-white bg-zinc-100 text-xs font-semibold text-zinc-700 dark:border-zinc-900 dark:bg-zinc-800 dark:text-zinc-200 ${company === name ? 'ring-2 ring-emerald-700 dark:ring-emerald-400' : avatarRing}`}
+                  className={`grid size-10 place-items-center overflow-hidden rounded-full bg-zinc-100 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 ${company && company !== name ? 'opacity-60 group-hover/supplier:opacity-100' : ''}`}
                 >
                   <SupplierAvatar name={name} logo={logo} />
                 </span>
@@ -191,7 +189,7 @@ export function LimitedOffers({
                 aria-label={`另有 ${hiddenSupplierCount} 个服务`}
                 className="-ml-4 grid h-12 w-12 shrink-0 place-items-center rounded-full"
               >
-                <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-zinc-200 text-xs font-semibold text-zinc-600 ring-1 ring-zinc-200 dark:border-zinc-900 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700">
+                <span className="grid size-10 place-items-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-200">
                   +{hiddenSupplierCount}
                 </span>
               </span>
@@ -252,7 +250,7 @@ export function LimitedOffers({
               >
                 <span
                   aria-hidden="true"
-                  className="grid h-9 w-9 flex-none place-items-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-700 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700"
+                  className="grid size-9 flex-none place-items-center overflow-hidden rounded-full bg-zinc-100 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                 >
                   <SupplierAvatar
                     name={offer.company ?? ''}

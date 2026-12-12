@@ -24,7 +24,14 @@ export default function imageLoader({
   try {
     const encoded = src.slice(proxyPrefix.length)
     const upstream = new URL(decodeURIComponent(encoded))
-    upstream.searchParams.set('w', String(Math.max(64, Math.round(width))))
+    const maxWidth = Number(upstream.searchParams.get('max-w'))
+    // The outgoing width already enforces the cap. Reuse existing proxy URLs.
+    upstream.searchParams.delete('max-w')
+    const requestedWidth = Math.max(64, Math.round(width))
+    upstream.searchParams.set(
+      'w',
+      String(maxWidth > 0 ? Math.min(requestedWidth, maxWidth) : requestedWidth)
+    )
     if (quality) {
       upstream.searchParams.set('q', String(quality))
     }

@@ -1,7 +1,7 @@
 import * as React from 'react'
 
-import { emailConfig } from '../config/email'
-import { Button, Heading, Hr, Img, Link, Section, Text } from './_components'
+import { EmailAvatar } from './_Avatar'
+import { Button, Heading, Hr, Link, Section, Text } from './_components'
 import Layout from './Layout'
 
 const ConfirmSubscriptionEmail = ({ link = 'link.com/confirm?fake-token' }) => {
@@ -10,21 +10,7 @@ const ConfirmSubscriptionEmail = ({ link = 'link.com/confirm?fake-token' }) => {
   return (
     <Layout previewText={previewText}>
       <Section className="mt-[24px] text-center">
-        <Img
-          src={`${emailConfig.baseUrl}/avatar.png`}
-          width="80"
-          height="80"
-          alt="青柠夜栈"
-          className="mx-auto my-0"
-          style={{
-            width: '80px',
-            height: '80px',
-            borderRadius: '16.3%',
-            objectFit: 'cover',
-            display: 'block',
-            margin: '0 auto',
-          }}
-        />
+        <EmailAvatar size={80} alt="青柠夜栈" centered />
       </Section>
       <Heading className="mx-0 my-[30px] p-0 text-center text-[24px] font-bold text-black">
         订阅青柠夜栈的动态

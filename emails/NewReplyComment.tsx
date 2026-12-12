@@ -2,6 +2,7 @@ import * as React from 'react'
 import ReactMarkdown from 'react-markdown'
 
 import { parseDisplayName } from '../lib/string'
+import { EmailAvatar } from './_Avatar'
 import { Button, Heading, Hr, Img, Link, Section, Text } from './_components'
 import Layout from './Layout'
 
@@ -11,7 +12,7 @@ const NewReplyCommentEmail = ({
   postImageUrl = 'https://reidliao.dev/avatar.png',
   userFirstName = 'Reidliao.dev',
   userLastName = '',
-  userImageUrl = 'https://reidliao.dev/avatar.png',
+  userImageUrl,
   commentContent = '*测试评论*\n- Wow wtf\n- Cool',
 }: {
   postLink?: string | null
@@ -40,17 +41,11 @@ const NewReplyCommentEmail = ({
             className="mx-auto my-0"
           />
         )}
-        <Text className="text-[14px] leading-[24px] text-black">
-          {userImageUrl && (
-            <Img
-              src={userImageUrl}
-              alt=""
-              width="24"
-              height="24"
-              className={userImageUrl?.endsWith('/avatar.png') ? 'rounded-[16%]' : 'rounded-full'}
-            />
-          )}
-        </Text>
+        {userImageUrl !== null && (
+          <Section className="my-[14px]">
+            <EmailAvatar src={userImageUrl} size={24} />
+          </Section>
+        )}
         {postLink && (
           <Text className="text-[14px] leading-[24px] text-black">
             <b>{user}</b>&nbsp;在 「

@@ -1,8 +1,8 @@
 import { type Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 
 import { GitHubIcon } from '~/assets'
+import { AvatarPicture } from '~/components/AvatarPicture'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { PeekabooLink } from '~/components/links/PeekabooLink'
 import { Accordion } from '~/components/shadcn/accordion'
@@ -135,7 +135,7 @@ export const metadata = {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/about/twitter-image.png').href],
+    images: [url('/about/twitter-image.jpg').href],
   },
 } satisfies Metadata
 
@@ -159,15 +159,7 @@ export default function AboutPage() {
 
       <section className="mt-12 border-t border-zinc-100 pt-10 dark:border-zinc-700/40">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
-          <div className="relative mx-auto h-24 w-24 shrink-0 overflow-hidden rounded-full sm:mx-0">
-            <Image
-              src="/avatar-128.webp"
-              alt="青柠夜栈"
-              width={96}
-              height={96}
-              className="h-full w-full object-cover [clip-path:circle(46%_at_50%_50%)]"
-            />
-          </div>
+          <AvatarPicture alt="青柠夜栈" size={96} className="mx-auto size-24 sm:mx-0" outlined />
           <div className="flex-1 text-center sm:text-left">
             <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
               {rolePills.map((pill) => (

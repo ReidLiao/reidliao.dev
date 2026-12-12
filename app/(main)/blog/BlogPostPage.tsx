@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import Link from 'next/link'
 import React from 'react'
 
 import { BlogPostMobileTOC } from '~/app/(main)/blog/BlogPostMobileTOC'
@@ -20,7 +21,7 @@ import {
 import { ClientOnly } from '~/components/ClientOnly'
 import { PostAuthorBadge } from '~/components/PostAuthorBadge'
 import { Prose } from '~/components/Prose'
-import { Button } from '~/components/ui/Button'
+import { Button } from '~/components/shadcn/button'
 import { Container } from '~/components/ui/Container'
 import { WechatSubscribe } from '~/components/WechatSubscribe'
 import { cdnImageSrc } from '~/lib/cdn-image'
@@ -43,6 +44,7 @@ export function BlogPostPage({
   const postMetrics = useLivePostMetrics(post._id)
   const coverSrc = cdnImageSrc(post.mainImage.asset.url, {
     width: 1600,
+    maxWidth: 1920,
     quality: 80,
   })
   const updatedDate = post.updatedAt
@@ -64,12 +66,14 @@ export function BlogPostPage({
         </aside>
         <div className="min-w-0 max-w-2xl md:flex-1 md:shrink-0">
           <Button
-            href="/blog"
+            asChild
+            size="auto"
             variant="secondary"
-            aria-label="返回博客页面"
             className="group mb-8 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md shadow-zinc-800/5 ring-1 ring-zinc-900/5 transition dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0 dark:ring-white/10 dark:hover:border-zinc-700 dark:hover:ring-white/20 lg:absolute lg:-left-5 lg:-mt-2 lg:mb-0 xl:-top-1.5 xl:left-0 xl:mt-0"
           >
-            <UTurnLeftIcon className="h-8 w-8 stroke-zinc-500 transition group-hover:stroke-zinc-700 dark:stroke-zinc-500 dark:group-hover:stroke-zinc-400" />
+            <Link href="/blog" aria-label="返回博客页面">
+              <UTurnLeftIcon className="h-8 w-8 stroke-zinc-500 transition group-hover:stroke-zinc-700 dark:stroke-zinc-500 dark:group-hover:stroke-zinc-400" />
+            </Link>
           </Button>
           <article data-postid={post._id}>
             <header className="relative flex flex-col items-center pb-5">
@@ -90,7 +94,7 @@ export function BlogPostPage({
                     alt=""
                     className="select-none"
                     fill
-                    sizes="(max-width: 768px) calc(100vw - 2rem), 800px"
+                    sizes="(min-width: 768px) 806px, calc(100vw - 32px)"
                     loading="lazy"
                     aria-hidden={true}
                   />
@@ -102,7 +106,7 @@ export function BlogPostPage({
                   placeholder="blur"
                   blurDataURL={post.mainImage.asset.lqip}
                   fill
-                  sizes="(max-width: 768px) calc(100vw - 2rem), 800px"
+                  sizes="(min-width: 768px) 806px, calc(100vw - 32px)"
                   priority
                 />
                 <PostAuthorBadge size="lg" priority />

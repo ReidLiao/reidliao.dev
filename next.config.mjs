@@ -63,23 +63,26 @@ const nextConfig = {
 
   rewrites() {
     return [
-      // Keep the explicit Twitter metadata URLs resolving to the generated image routes.
-      {
-        source: '/about/twitter-image.png',
-        destination: '/about/twitter-image-2sch2s.png',
-      },
-      {
-        source: '/vps/twitter-image.png',
-        destination: '/vps/twitter-image-1gicll.png',
-      },
-      {
-        source: '/donate/twitter-image.png',
-        destination: '/donate/twitter-image-n5d844.png',
-      },
-      {
-        source: '/submit/twitter-image.png',
-        destination: '/submit/twitter-image-wyuvhp.png',
-      },
+      ...Object.entries({
+        '': '',
+        '/about': '-2sch2s',
+        '/blog': '-s2ez8d',
+        '/donate': '-n5d844',
+        '/guestbook': '-kky8vg',
+        '/resources': '-1dwo3p',
+        '/submit': '-wyuvhp',
+        '/vps': '-1gicll',
+      }).flatMap(([route, suffix]) =>
+        ['opengraph-image', 'twitter-image'].flatMap((name) => {
+          const destination = `${route}/${name}${suffix}.jpg`
+          // Previously shared PNG URLs and explicit metadata URLs resolve to the JPEG.
+          const sources = [`${route}/${name}.png`]
+          if (suffix) {
+            sources.push(`${route}/${name}${suffix}.png`, `${route}/${name}.jpg`)
+          }
+          return sources.map((source) => ({ source, destination }))
+        }),
+      ),
       {
         source: '/feed',
         destination: '/feed.xml',

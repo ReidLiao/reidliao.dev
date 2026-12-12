@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import Link from 'next/link'
 
+import { AvatarPicture } from '~/components/AvatarPicture'
 import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Card, CardDescription } from '~/components/shadcn/card'
@@ -38,13 +38,12 @@ function ResourceCard({ resource }: { resource: Resource }) {
         <Separator className="my-4" />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="flex min-w-0 items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-            <Image
-              src={resource.avatarSrc || '/avatar-64.webp'}
-              alt=""
-              width={24}
-              height={24}
+            <AvatarPicture
+              src={resource.avatarSrc || undefined}
+              size={24}
+              outlined
               unoptimized
-              className="size-6 shrink-0 rounded-full object-cover"
+              className="size-6"
             />
             {publishedAt ? (
               <span>上传于 <time dateTime={publishedAt} className="whitespace-nowrap tabular-nums">{publishedAt}</time></span>

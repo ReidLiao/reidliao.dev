@@ -33,7 +33,7 @@ export const metadata = {
     description:
       '推荐你亲自用过的软件或资源。我会先体验和核实，通常在 7 个工作日内处理；合适的内容可能写成文章或收录进机房页。邮箱仅用于核实或通知，不会公开。',
     card: 'summary_large_image',
-    images: [url('/submit/twitter-image.png').href],
+    images: [url('/submit/twitter-image.jpg').href],
   },
 } satisfies Metadata
 

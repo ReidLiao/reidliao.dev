@@ -1,4 +1,5 @@
 import { groq } from 'next-sanity'
+import { cache } from 'react'
 
 import { getDate } from '~/lib/date'
 import { client } from '~/sanity/lib/client'
@@ -219,7 +220,7 @@ export const getBlogPostQuery = groq`
       },
     }
   }`
-export const getBlogPost = async (slug: string) => {
+export const getBlogPost = cache(async (slug: string) => {
   const post = await client.fetch<PostDetail | undefined, { slug: string }>(
     getBlogPostQuery,
     { slug },
@@ -234,7 +235,7 @@ export const getBlogPost = async (slug: string) => {
   const fill = (latest ?? []).filter((item) => !used.has(item._id))
   const merged = [...related, ...fill].slice(0, 3)
   return { ...post, related: merged }
-}
+})
 
 export const getSettingsQuery = () =>
   groq`

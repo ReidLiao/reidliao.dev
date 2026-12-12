@@ -1,4 +1,5 @@
 import { groq } from 'next-sanity'
+import { cache } from 'react'
 import type { Image } from 'sanity'
 
 import { cdnImageSrc } from '~/lib/cdn-image'
@@ -28,7 +29,7 @@ export type ResourcesPageSettings = {
   order?: string[] | null
 }
 
-export const getResourcesPageSettings = async (): Promise<ResourcesPageSettings> => {
+export const getResourcesPageSettings = cache(async (): Promise<ResourcesPageSettings> => {
   const settings = await client.fetch<ResourcesPageSettings | null>(groq`
     *[_type == "settings" && _id == "settings"][0] {
       "description": resourcesPage.description,
@@ -39,7 +40,7 @@ export const getResourcesPageSettings = async (): Promise<ResourcesPageSettings>
   `, {}, { next: { tags: ['settings'], revalidate: 60 } })
 
   return settings ?? {}
-}
+})
 
 export const getResources = async (): Promise<Resource[]> => {
   const resources = await client.withConfig({ useCdn: false }).fetch<ResourceDocument[]>(groq`

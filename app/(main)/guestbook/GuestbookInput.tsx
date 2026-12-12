@@ -9,13 +9,13 @@ import {
   useMotionTemplate,
   useMotionValue,
 } from 'framer-motion'
-import Image from 'next/image'
 import React from 'react'
 import { emoji, useReward } from 'react-rewards'
 import TextareaAutosize from 'react-textarea-autosize'
 
 import { signBook } from '~/app/(main)/guestbook/guestbook.state'
 import { EyeCloseIcon, EyeOpenIcon, TiltedSendIcon } from '~/assets'
+import { AvatarPicture } from '~/components/AvatarPicture'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
 import { RichLink } from '~/components/links/RichLink'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
@@ -36,7 +36,7 @@ export function GuestbookInput() {
   const [error, setError] = React.useState<string | null>(null)
 
   const maxLength = user ? MAX_MESSAGE_LENGTH : MAX_ANONYMOUS_MESSAGE_LENGTH
-  const avatarUrl = user?.imageUrl ?? '/avatar-64.webp'
+  const avatarUrl = user?.imageUrl
 
   const { reward } = useReward(rewardsRef, emoji, {
     emojis: [
@@ -180,18 +180,13 @@ export function GuestbookInput() {
         </svg>
       </div>
 
-      <div className="z-10 h-8 w-8 shrink-0 md:h-10 md:w-10">
-        <Image
-          src={avatarUrl}
-          alt=""
-          width={40}
-          height={40}
-          sizes="40px"
-          className="h-8 w-8 select-none rounded-full [clip-path:circle(46%_at_50%_50%)] md:h-10 md:w-10"
-          loading="lazy"
-          unoptimized
-        />
-      </div>
+      <AvatarPicture
+        src={avatarUrl}
+        size={40}
+        outlined
+        className="z-10 size-8 select-none md:size-10"
+        unoptimized
+      />
 
       <div className="z-10 ml-2 flex-1 shrink-0 md:ml-4">
         {isPreviewing ? (
