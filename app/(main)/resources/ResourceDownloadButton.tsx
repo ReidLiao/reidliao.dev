@@ -4,21 +4,34 @@ import { toast, Toaster } from 'sonner'
 
 import { Button } from '~/components/shadcn/button'
 
-export function ResourceDownloadButton({ name, url }: { name: string; url: string }) {
+import type { DownloadLink } from '~/config/resources'
+import { cn } from '~/lib/utils'
+
+export function ResourceDownloadButton({ name, link, primary, label }: {
+  name: string
+  link: DownloadLink
+  primary: boolean
+  label: string
+}) {
   return (
     <Button
       asChild
-      variant="download"
-      className="h-9 min-w-[94px] shrink-0 rounded-lg px-3.5 text-sm dark:bg-emerald-700 dark:text-white dark:hover:bg-emerald-800 dark:active:bg-emerald-900 dark:active:text-white"
+      variant={primary ? 'download' : 'outline'}
+      className={cn(
+        'h-auto min-h-9 min-w-[94px] max-w-full whitespace-normal wrap-anywhere rounded-lg px-3.5 py-1 text-center text-sm',
+        primary
+          ? 'dark:bg-emerald-700 dark:text-white dark:hover:bg-emerald-800 dark:active:bg-emerald-900 dark:active:text-white'
+          : 'bg-white dark:bg-zinc-900 dark:hover:bg-zinc-800'
+      )}
     >
       <a
-        href={url}
+        href={link.url}
         target="_blank"
         rel="sponsored noopener"
-        aria-label={`下载：${name}（新窗口打开）`}
-        onClick={() => toast('正在跳转夸克网盘…', { id: 'resource-download', duration: 1400 })}
+        aria-label={`${label}：${name}（新窗口打开）`}
+        onClick={() => toast(`正在跳转${link.name}…`, { id: 'resource-download', duration: 1400 })}
       >
-        下载
+        {label}
       </a>
     </Button>
   )

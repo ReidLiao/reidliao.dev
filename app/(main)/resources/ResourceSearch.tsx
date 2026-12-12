@@ -5,6 +5,7 @@ import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Card, CardDescription } from '~/components/shadcn/card'
 import { Separator } from '~/components/shadcn/separator'
+import { resourceTitleColors } from '~/config/resources'
 import { cn } from '~/lib/utils'
 import type { Resource } from '~/sanity/queries/resources'
 
@@ -13,15 +14,15 @@ import { ResourceDownloadButton, ResourceDownloadToaster } from './ResourceDownl
 function ResourceCard({ resource }: { resource: Resource }) {
   const summary = resource.summary?.trim()
   const publishedAt = resource.publishedAt?.trim()
-  const details = [resource.format, resource.size, resource.storage]
-    .map((value) => value?.trim())
-    .filter(Boolean)
+  const color = resource.titleColor as keyof typeof resourceTitleColors
+  const providers = [...new Set(resource.downloadLinks.map((link) => link.name))]
+  const details = [...resource.formats, resource.size?.trim(), ...providers].filter(Boolean)
 
   return (
     <Card as="li" className="flex min-w-0 flex-col p-4 sm:p-5">
       <h2 className={cn(
         'wrap-anywhere text-base font-bold',
-        resource.titleColor === 'red' ? 'text-red-700 dark:text-red-400' : 'text-zinc-900 dark:text-zinc-100'
+        resourceTitleColors[color]?.className ?? resourceTitleColors.default.className
       )}>
         {resource.name}
       </h2>
@@ -29,7 +30,7 @@ function ResourceCard({ resource }: { resource: Resource }) {
       {details.length ? (
         <div className="mt-3 flex flex-wrap gap-2">
           {details.map((value, index) => (
-            <Badge key={index} variant="secondary" className="max-w-full wrap-anywhere">{value}</Badge>
+            <Badge key={index} variant="secondary" className="max-w-full whitespace-normal wrap-anywhere">{value}</Badge>
           ))}
         </div>
       ) : null}
@@ -59,7 +60,15 @@ function ResourceCard({ resource }: { resource: Resource }) {
                 反馈
               </Link>
             </Button>
-            <ResourceDownloadButton name={resource.name} url={resource.url} />
+            {resource.downloadLinks.map((link, index) => (
+              <ResourceDownloadButton
+                key={link.url}
+                name={resource.name}
+                link={link}
+                primary={index === 0}
+                label={resource.downloadLinks.length === 1 ? '下载' : link.name}
+              />
+            ))}
           </div>
         </div>
       </div>

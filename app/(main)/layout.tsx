@@ -93,7 +93,7 @@ export default async function BlogLayout({
         </div>
       </div>
 
-      <ClerkProvider localization={zhCN} afterSignOutUrl={url('/').href} prefetchUI={false}>
+      <ClerkProvider localization={zhCN} afterSignOutUrl={url('/').href}>
         <MotionProvider>
           <div className="relative text-zinc-800 transition-colors duration-300 dark:text-zinc-200">
             <Header />

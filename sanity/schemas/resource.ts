@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity'
 
-import { resourceCategories } from '~/config/resources'
+import { resourceTitleColors } from '~/config/resources'
 
 export default defineType({
   name: 'resource',
@@ -21,29 +21,38 @@ export default defineType({
       validation: (Rule) => Rule.max(160),
     }),
     defineField({
-      name: 'resourceCategory',
-      title: '资源类目',
-      type: 'string',
-      options: { list: [...resourceCategories], layout: 'dropdown' },
-    }),
-    defineField({
       name: 'titleColor',
       title: '标题颜色',
       type: 'string',
       initialValue: 'default',
       options: {
-        list: [
-          { title: '默认（浅色主题为黑色）', value: 'default' },
-          { title: '红色', value: 'red' },
-        ],
+        list: Object.entries(resourceTitleColors).map(([value, { title }]) => ({ title, value })),
       },
     }),
     defineField({
-      name: 'url',
-      title: '夸克链接',
-      type: 'url',
-      validation: (Rule) => Rule.required(),
+      name: 'downloadLinks',
+      title: '下载链接',
+      type: 'array',
+      of: [{
+        type: 'object',
+        name: 'downloadLink',
+        fields: [
+          defineField({
+            name: 'name', title: '网盘名称', type: 'string', initialValue: '夸克网盘',
+            validation: (rule) => rule.required().regex(/\S/, { name: '非空名称' }),
+          }),
+          defineField({
+            name: 'url', title: '链接', type: 'url',
+            validation: (rule) => rule.required().uri({ scheme: ['http', 'https'] }),
+          }),
+        ],
+        preview: { select: { title: 'name', subtitle: 'url' } },
+      }],
+      validation: (rule) => rule.custom((links, { document }) =>
+        links?.length || document?.url ? true : '请至少添加一个下载链接。'
+      ),
     }),
+    defineField({ name: 'url', title: '旧夸克链接', type: 'url', hidden: true }),
     defineField({
       name: 'publishedAt',
       title: '发布时间',
@@ -58,12 +67,14 @@ export default defineType({
       options: { hotspot: true },
     }),
     defineField({
-      name: 'format',
+      name: 'formats',
       title: '格式',
-      type: 'string',
-      description: '选填，例如 PDF 或 ZIP。',
-      validation: (Rule) => Rule.max(40),
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      description: '可添加多个，按此处顺序显示；每项填写一个 Badge 文案。',
     }),
+    defineField({ name: 'format', title: '旧格式', type: 'string', hidden: true }),
     defineField({
       name: 'size',
       title: '大小',
@@ -71,13 +82,7 @@ export default defineType({
       description: '例如：1.2 GB',
       validation: (Rule) => Rule.max(80),
     }),
-    defineField({
-      name: 'storage',
-      title: '网盘标签',
-      type: 'string',
-      description: '选填，选中后在卡片显示。',
-      options: { list: ['夸克网盘'], layout: 'dropdown' },
-    }),
+    defineField({ name: 'storage', title: '旧网盘标签', type: 'string', hidden: true }),
   ],
   preview: { select: { title: 'name' } },
 })

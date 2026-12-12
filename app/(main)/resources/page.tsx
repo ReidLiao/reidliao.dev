@@ -15,6 +15,8 @@ const title = '资源'
 const defaultDescription =
   '青柠夜栈的资源与下载索引，集中整理本站分享的软件和其他资源，提供夸克网盘入口、下载提示与分发方式说明。'
 
+const retiredCategoryBadges = new Set(['软件', '工具', '文档', '视频', '教程', '软件与工具', '文档与素材'])
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getResourcesPageSettings()
   const description = settings.description?.trim() || defaultDescription
@@ -41,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ResourcesPage() {
   const [resources, settings] = await Promise.all([getResources(), getResourcesPageSettings()])
   const description = settings.description?.trim()
-  const badges = settings.badges?.filter((badge) => badge.trim()) ?? []
+  const badges = settings.badges?.map((badge) => badge.trim()).filter((badge) => badge && !retiredCategoryBadges.has(badge)) ?? []
   const downloadTips = settings.downloadTips?.filter((tip) => tip.trim()) ?? []
   const positions = new Map(settings.order?.map((id, index) => [id, index]))
   const position = (id: string) => positions.get(id) ?? positions.size

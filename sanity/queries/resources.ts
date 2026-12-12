@@ -2,6 +2,7 @@ import { groq } from 'next-sanity'
 import { cache } from 'react'
 import type { Image } from 'sanity'
 
+import { getDownloadLinks, getFormats, type DownloadLink } from '~/config/resources'
 import { cdnImageSrc } from '~/lib/cdn-image'
 import { client } from '~/sanity/lib/client'
 import { urlForImage } from '~/sanity/lib/image'
@@ -11,16 +12,20 @@ export type Resource = {
   name: string
   summary?: string | null
   titleColor?: string | null
-  resourceCategory?: string | null
-  url: string
+  downloadLinks: DownloadLink[]
   publishedAt?: string | null
-  format?: string | null
+  formats: string[]
   size?: string | null
-  storage?: string | null
   avatarSrc?: string
 }
 
-type ResourceDocument = Omit<Resource, 'avatarSrc'> & { avatar?: Image | null }
+type ResourceDocument = Omit<Resource, 'avatarSrc' | 'formats' | 'downloadLinks'> & {
+  avatar?: Image | null
+  formats?: string[] | null
+  format?: string | null
+  url?: string | null
+  downloadLinks?: DownloadLink[] | null
+}
 
 export type ResourcesPageSettings = {
   description?: string | null
@@ -44,24 +49,26 @@ export const getResourcesPageSettings = cache(async (): Promise<ResourcesPageSet
 
 export const getResources = async (): Promise<Resource[]> => {
   const resources = await client.withConfig({ useCdn: false }).fetch<ResourceDocument[]>(groq`
-    *[_type == "resource" && !(_id in path("drafts.**")) && defined(name) && defined(url)]
+    *[_type == "resource" && !(_id in path("drafts.**")) && defined(name) && (defined(url) || count(downloadLinks[defined(url)]) > 0)]
       | order(publishedAt desc, _createdAt desc) {
         _id,
         name,
         summary,
         titleColor,
-        resourceCategory,
+        downloadLinks[]{name, url},
         url,
         publishedAt,
         format,
         size,
-        storage,
+        formats,
         "avatar": select(defined(uploaderAvatar.asset._ref) => uploaderAvatar)
       }
   `, {}, { next: { tags: ['resources'], revalidate: 30 } })
 
-  return (resources ?? []).map(({ avatar, ...resource }) => ({
+  return (resources ?? []).map(({ avatar, formats, format, downloadLinks, url, ...resource }) => ({
     ...resource,
+    formats: getFormats(formats, format),
+    downloadLinks: getDownloadLinks(downloadLinks, url),
     avatarSrc: avatar ? cdnImageSrc(urlForImage(avatar).width(64).height(64).fit('crop').url()) : undefined,
   }))
 }
