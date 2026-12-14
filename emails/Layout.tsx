@@ -26,6 +26,9 @@ export default function Layout({
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style>{`
+          @media (prefers-color-scheme: dark) {
+            .email-avatar { box-shadow: 0 0 0 3px #27272a !important; }
+          }
           @media only screen and (max-width: 497px) {
             #email-content, #email-footer {
               width: 92% !important;

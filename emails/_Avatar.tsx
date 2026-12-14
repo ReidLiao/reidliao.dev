@@ -4,7 +4,7 @@ import { emailConfig } from '../config/email'
 import { Img } from './_components'
 
 export function EmailAvatar({
-  src = `${emailConfig.baseUrl}/avatar-email.png`,
+  src = `${emailConfig.baseUrl}/avatar-email.png?v=6`,
   alt = '',
   size,
   centered = false,
@@ -16,8 +16,10 @@ export function EmailAvatar({
 }) {
   return (
     <span
+      className="email-avatar"
       style={{
         display: 'block',
+        boxShadow: '0 0 0 3px #fff',
         width: size,
         height: size,
         borderRadius: '50%',

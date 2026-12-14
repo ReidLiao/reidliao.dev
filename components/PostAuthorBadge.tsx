@@ -17,7 +17,7 @@ export function PostAuthorBadge({
     <span
       className={clsxm(
         'pointer-events-none absolute z-10 overflow-hidden rounded-full',
-        'opacity-80 shadow-[0_2px_8px_rgba(0,0,0,0.18)]',
+        'opacity-80',
         'ring-[1.5px] ring-white/40',
         'dark:opacity-75 dark:ring-white/25',
         size === 'sm' && 'left-2 top-2',
@@ -27,12 +27,12 @@ export function PostAuthorBadge({
       )}
     >
       <Image
-        src="/avatar-64.webp"
+        src="/avatar-64.webp?v=6"
         alt=""
         width={px}
         height={px}
         className={clsxm(
-          'rounded-full object-cover [clip-path:circle(46%_at_50%_50%)]',
+          'rounded-full object-cover',
           size === 'sm' && 'h-5 w-5',
           size === 'md' && 'h-6 w-6 md:h-7 md:w-7',
           size === 'lg' && 'h-7 w-7 md:h-8 md:w-8'

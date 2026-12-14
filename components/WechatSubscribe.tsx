@@ -1,11 +1,26 @@
 import { clsxm } from '@zolplay/utils'
 import Image from 'next/image'
 
-import { WeChatIcon } from '~/assets'
-
 const ACCOUNT_NAME = '青柠夜栈'
 const ACCOUNT_BIO =
-  '开发者、架构师、软件迷、自建者。专注全栈开发、云端架构与系统运维。'
+  '<开发者/>、架构师、软件迷、自建者。专注全栈开发、云端架构与系统运维。'
+
+export const wechatCardWidth = 'max-w-xl lg:max-w-[calc(var(--container-5xl)*2/3)]'
+
+export function WechatQrCode() {
+  return (
+    <div className="w-fit shrink-0 rounded-xl bg-white p-1 shadow-xs ring-1 ring-zinc-900/5 dark:bg-white/95 dark:shadow-none dark:ring-1 dark:ring-white/15">
+      <Image
+        src="/wechat-qrcode.png"
+        alt={`${ACCOUNT_NAME} 微信公众号二维码`}
+        width={112}
+        height={112}
+        className="mx-auto block size-[112px] rounded-lg"
+        priority
+      />
+    </div>
+  )
+}
 
 export function WechatSubscribe({
   className,
@@ -16,32 +31,23 @@ export function WechatSubscribe({
     <aside
       className={clsxm(
         'rounded-2xl border border-zinc-100 dark:border-zinc-700/40',
-        'p-5',
+        'w-full p-5',
+        wechatCardWidth,
         className
       )}
     >
-      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
-        <div className="shrink-0 rounded-xl bg-white p-1 shadow-xs ring-1 ring-zinc-900/5 dark:bg-white/95 dark:shadow-none dark:ring-1 dark:ring-white/15">
-            <Image
-              src="/wechat-qrcode.jpg"
-              alt={`${ACCOUNT_NAME} 微信公众号二维码`}
-              width={112}
-              height={112}
-              className="size-28 rounded-lg"
-              priority
-          />
-        </div>
+      <div className="flex flex-wrap items-center justify-center gap-4 text-center">
+        <WechatQrCode />
 
-        <div className="min-w-0 flex-1">
-          <h2 className="flex items-center justify-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100 sm:justify-start">
-            <WeChatIcon className="h-5 w-5 flex-none" />
-            <span>微信公众号</span>
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <div className="min-w-0 flex-auto basis-44 text-left">
+          <p className="mt-4 text-sm leading-[1.75] text-balance text-zinc-700 dark:text-zinc-300">
             {ACCOUNT_BIO}
           </p>
-          <p className="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-            微信扫一扫二维码即可关注，获取技术折腾与运维笔记更新。
+          <p className="mt-4 text-[13px] leading-relaxed text-balance text-zinc-500 dark:text-zinc-400">
+            微信扫一扫即可关注，获取技术折腾与运维笔记更新。
+          </p>
+          <p className="mt-2 text-xs tracking-wide text-zinc-500 dark:text-zinc-400">
+            Tech · Life · Share
           </p>
         </div>
       </div>

@@ -104,7 +104,7 @@ export default async function DonatePage() {
               <Card as="article" className="p-5">
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 xl:flex-col xl:items-start">
                       <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                         支付宝
                       </h3>
@@ -112,9 +112,6 @@ export default async function DonatePage() {
                         推荐
                       </Badge>
                     </div>
-                    <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                      打开支付宝扫码
-                    </p>
                   </div>
                   <div className="mx-auto flex h-[216px] w-[216px] shrink-0 items-center justify-center rounded-xl bg-white p-2 ring-1 ring-zinc-900/5 xl:mx-0 xl:h-36 xl:w-36 dark:ring-white/10">
                     <Image
@@ -131,7 +128,7 @@ export default async function DonatePage() {
               <Card as="article" className="p-5">
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 xl:flex-col xl:items-start">
                       <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                         微信支付
                       </h3>
@@ -139,9 +136,6 @@ export default async function DonatePage() {
                         推荐
                       </Badge>
                     </div>
-                    <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                      打开微信扫码
-                    </p>
                   </div>
                   <div className="mx-auto flex h-[216px] w-[216px] shrink-0 items-center justify-center rounded-xl bg-white p-2 ring-1 ring-zinc-900/5 xl:mx-0 xl:h-36 xl:w-36 dark:ring-white/10">
                     <Image

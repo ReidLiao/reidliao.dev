@@ -216,7 +216,7 @@ export function BlogPostPage({
               {children}
             </Prose>
 
-            <WechatSubscribe className="mt-12 max-w-xl" />
+            <WechatSubscribe className="mt-12 xl:w-[calc(var(--container-5xl)*2/3)]" />
           </article>
         </div>
         <aside className="hidden w-[90px] shrink-0 lg:block">

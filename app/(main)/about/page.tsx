@@ -382,9 +382,7 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-10 border-t border-zinc-100 pt-6 dark:border-zinc-700/40">
-        <div className="max-w-xl lg:max-w-[max(var(--container-xl),66.6667%)]">
-          <WechatSubscribe />
-        </div>
+        <WechatSubscribe />
       </section>
     </Container>
   )

@@ -2,11 +2,11 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { MessageCircle } from 'lucide-react'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 
 import { FloatingButtonTooltip } from './FloatingButtonTooltip'
+import { WechatQrCode } from './WechatSubscribe'
 
 const buttonClassName = 'inline-flex size-11 items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-600 shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur transition hover:border-emerald-700/50 hover:text-emerald-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:ring-white/10 dark:hover:border-emerald-400/50 dark:hover:text-emerald-400 dark:focus-visible:ring-emerald-400'
 
@@ -82,24 +82,13 @@ function ContactButtons() {
                 id={panelId}
                 role="region"
                 aria-label="微信公众号二维码"
-                className="absolute right-full -bottom-10 mr-2 max-h-[calc(100dvh-10rem)] sm:max-h-[calc(100dvh-7rem)] w-max overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-2.5 text-center shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+                className="absolute right-full top-1/2 mr-2 grid w-max -translate-y-1/2 place-items-center rounded-2xl bg-white p-1 shadow-xl [&>div]:shadow-none [&>div]:ring-0"
                 initial={{ opacity: 0, scale: 0.96, y: 4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: 4 }}
                 transition={{ duration: reduceMotion ? 0 : 0.15 }}
               >
-                <div className="mx-auto w-[212px] rounded-xl bg-white p-1.5">
-                  <Image
-                    src="/wechat-qrcode.jpg"
-                    alt="微信公众号二维码"
-                    width={200}
-                    height={200}
-                    className="block size-[200px] max-w-none rounded-lg object-contain"
-                  />
-                </div>
-                <p className="mt-2 whitespace-nowrap text-xs text-zinc-600 dark:text-zinc-300">
-                  微信扫一扫关注公众号
-                </p>
+                <WechatQrCode />
               </motion.div>
             ) : null}
           </AnimatePresence>
