@@ -3,6 +3,9 @@
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 
+const fieldClassName =
+  'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-left text-sm font-medium text-zinc-800 transition focus-visible:border-emerald-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus-visible:border-emerald-400'
+
 export function DownloadFileSelect({
   selected,
   options,
@@ -12,12 +15,20 @@ export function DownloadFileSelect({
   options: string[]
   onSelect: (index: number) => void
 }) {
+  if (options.length === 1) {
+    return (
+      <div className={fieldClassName}>
+        <span className="min-w-0 wrap-anywhere">{options[0]}</span>
+      </div>
+    )
+  }
+
   return (
     <SelectPrimitive.Root value={String(selected)} onValueChange={(value) => onSelect(Number(value))}>
       <SelectPrimitive.Trigger
         aria-label="选择下载文件"
         data-slot="select-trigger"
-        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-left text-sm font-medium text-zinc-800 transition focus-visible:border-emerald-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus-visible:border-emerald-400"
+        className={fieldClassName}
       >
         <span className="min-w-0 truncate">
           <SelectPrimitive.Value data-slot="select-value">{options[selected]}</SelectPrimitive.Value>

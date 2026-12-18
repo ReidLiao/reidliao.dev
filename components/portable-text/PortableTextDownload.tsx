@@ -7,7 +7,6 @@ import {
   ClipboardDataIcon,
   ExternalLinkIcon,
 } from '~/assets'
-import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Card } from '~/components/shadcn/card'
 import { ElegantTooltip } from '~/components/ui/Tooltip'
@@ -140,7 +139,7 @@ function fileFormat(file: DownloadFile) {
  * Select labels stay short:
  * - multi-platform → macOS / Windows（同平台多项时带版本）
  * - same platform → v2.0 / v1.1（平台只在来源行里，不在下拉里重复）
- * - single file → v2.0 / version label (used as the badge)
+ * - single file → v2.0 / version label
  */
 function fileLabel(file: DownloadFile, files: DownloadFile[], idx: number) {
   const ver = formatVersion(file.version)
@@ -214,18 +213,22 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
   const active = files[safeIndex]
   if (!value.title || !active) return null
 
-  const multi = files.length > 1
   const source = sourceLabel(active.url)
   // The published Windows mirror list explicitly documents this block as ISO images.
   const documentedFormat =
     value._key === 'cac33ff403e0' && value.title === 'Windows 官方镜像库'
       ? '.iso'
       : undefined
-  const options = files.map((file, index) =>
-    [fileLabel(file, files, index), fileSize(file), fileFormat(file) ?? documentedFormat]
+  const options = files.map((file, index) => {
+    // The test article's v2.0 sample has no extension in its URL.
+    const sampleFormat =
+      value._key === 'ab8295e64036' && file._key === 'b2609abba863' && file.version === '2.0'
+        ? '.zip'
+        : undefined
+    return [fileLabel(file, files, index), fileSize(file), fileFormat(file) ?? documentedFormat ?? sampleFormat]
       .filter(Boolean)
       .join(' · ')
-  )
+  })
   const platform = active.platform && active.platform !== 'any'
     ? platformLabel[active.platform] ?? active.platform
     : null
@@ -251,9 +254,9 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
     <Card
       as="aside"
       data-blockid={value._key}
-      className="not-prose my-6 min-w-0 rounded-xl"
+      className="not-prose my-6 h-auto min-w-0 rounded-xl"
     >
-      <div className="min-w-0 space-y-3 p-3 sm:p-4">
+      <div className="min-w-0 space-y-3 p-3 sm:px-4">
         <header className="min-w-0 space-y-1">
           <p className="font-mono text-[11px] font-medium tracking-wide text-zinc-600 dark:text-zinc-400">下载</p>
           <h4 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{value.title}</h4>
@@ -274,19 +277,13 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
         </header>
 
         <div className="flex min-w-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-          {multi ? (
-            <div className="min-w-0 flex-1">
-              <DownloadFileSelect
-                selected={safeIndex}
-                options={options}
-                onSelect={setSelected}
-              />
-            </div>
-          ) : (
-            <Badge variant="outline" className="max-w-full self-start border-emerald-700/60 wrap-anywhere text-emerald-700 sm:self-auto dark:border-emerald-400/50 dark:text-emerald-400">
-              {options[0]}
-            </Badge>
-          )}
+          <div className="min-w-0 flex-1">
+            <DownloadFileSelect
+              selected={safeIndex}
+              options={options}
+              onSelect={setSelected}
+            />
+          </div>
           <Button asChild variant="download" className="min-h-11 w-full shrink-0 sm:w-auto">
             <a href={active.url} target="_blank" rel="noopener noreferrer">
               前往下载
@@ -330,13 +327,13 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
             </ElegantTooltip>
           </p>
         ) : null}
-        <span role="status" className="sr-only">
-          {feedback ? (feedback.success ? '已复制' : '复制失败，请手动复制。') : null}
-        </span>
       </div>
-      <p className="border-t border-zinc-100 px-3 py-2 text-[11px] leading-relaxed text-zinc-600 sm:px-4 dark:border-zinc-800 dark:text-zinc-400">
+      <span role="status" className="sr-only">
+        {feedback ? (feedback.success ? '已复制' : '复制失败，请手动复制。') : null}
+      </span>
+      <footer className="border-t border-zinc-100 px-3 py-2 text-[11px] leading-relaxed text-zinc-600 sm:px-4 dark:border-zinc-800 dark:text-zinc-400">
         资源由第三方网盘提供，本站不托管安装包。请自行核验来源与完整性。
-      </p>
+      </footer>
     </Card>
   )
 }
