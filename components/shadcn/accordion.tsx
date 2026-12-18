@@ -7,7 +7,7 @@ import { cn } from '~/lib/utils'
 
 export type AccordionEntry = {
   _key?: string
-  title: string
+  title: React.ReactNode
   content: string
 }
 

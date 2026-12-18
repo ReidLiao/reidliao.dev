@@ -70,6 +70,20 @@ const deployReasons = [
 
 const changelog = [
   {
+    date: '2026-12-12',
+    title: '分享图瘦身与移动端优化',
+    version: 'v1.5.0',
+    detail:
+      '分享图体积缩减 86.8%，优化移动导航、组件、加载性能及头像样式，修复代码块和移动端邮件模板。',
+  },
+  {
+    date: '2026-12-03',
+    title: '资源页正式上线',
+    version: 'v1.4.0',
+    detail:
+      '全站接入 shadcn/ui，优化内容组件、交互体验及 SEO。',
+  },
+  {
     date: '2026-11-22',
     title: '迁移至腾讯云',
     version: 'v1.3.0',
@@ -364,9 +378,14 @@ export default function AboutPage() {
           <Accordion
             className="mt-4 mb-0"
             triggerClassName="relative text-zinc-900 hover:text-zinc-900 dark:text-zinc-100 dark:hover:text-zinc-100 before:absolute before:top-1/2 before:-left-7 before:size-2 before:-translate-y-1/2 before:rounded-full before:border-2 before:border-zinc-400 before:bg-zinc-50 dark:before:border-zinc-600 dark:before:bg-zinc-900"
-            items={earlierUpdates.map(({ date, title, detail }) => ({
+            items={earlierUpdates.map(({ date, title, version, detail }) => ({
               _key: `${date}-${title}`,
-              title: `${date} ${title}`,
+              title: version ? (
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>{date} {title}</span>
+                  <Badge variant="version" className="leading-normal">{version}</Badge>
+                </span>
+              ) : `${date} ${title}`,
               content: detail,
             }))}
           />
