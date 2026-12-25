@@ -37,6 +37,7 @@ export function PostAuthorBadge({
           size === 'md' && 'h-6 w-6 md:h-7 md:w-7',
           size === 'lg' && 'h-7 w-7 md:h-8 md:w-8'
         )}
+        unoptimized
         priority={priority}
       />
     </span>

@@ -1,6 +1,5 @@
 'use client'
 
-import { useUser } from '@clerk/nextjs'
 import { useMutation } from '@tanstack/react-query'
 import { clsxm } from '@zolplay/utils'
 import {
@@ -14,6 +13,7 @@ import { emoji, useReward } from 'react-rewards'
 import TextareaAutosize from 'react-textarea-autosize'
 
 import { signBook } from '~/app/(main)/guestbook/guestbook.state'
+import { useSiteAuth } from '~/app/(main)/SiteAuth'
 import { EyeCloseIcon, EyeOpenIcon, TiltedSendIcon } from '~/assets'
 import { AvatarPicture } from '~/components/AvatarPicture'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
@@ -28,7 +28,7 @@ type GuestbookErrorResponse = {
 }
 const MAX_ANONYMOUS_MESSAGE_LENGTH = 120
 export function GuestbookInput() {
-  const { user } = useUser()
+  const { user } = useSiteAuth()
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const rewardsRef = React.useRef<HTMLDivElement>(null)
   const [message, setMessage] = React.useState('')

@@ -12,6 +12,11 @@ import { pageMetadata } from '~/lib/page-metadata'
 import { formatPostDate, postModifiedAt } from '~/lib/post-dates'
 import { getBlogPost } from '~/sanity/queries'
 
+// 首次访问时生成，后续发布的新 slug 也能按需进入 ISR。
+export function generateStaticParams() {
+  return []
+}
+
 export const generateMetadata = async (
   props: {
     params: Promise<{ slug: string }>

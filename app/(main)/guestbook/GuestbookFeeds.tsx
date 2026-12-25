@@ -2,13 +2,13 @@
 
 import 'dayjs/locale/zh-cn'
 
-import { useUser } from '@clerk/nextjs'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import React from 'react'
 import { useSnapshot } from 'valtio'
 
+import { useSiteAuth } from '~/app/(main)/SiteAuth'
 import { TiltedSendIcon, XIcon } from '~/assets'
 import { AvatarPicture } from '~/components/AvatarPicture'
 import { CommentMarkdown } from '~/components/CommentMarkdown'
@@ -254,7 +254,7 @@ export function GuestbookFeeds(props: {
   hasMore?: boolean
   nextOffset?: number
 }) {
-  const { user } = useUser()
+  const { user } = useSiteAuth()
   const [hasMore, setHasMore] = React.useState(props.hasMore ?? false)
   const [nextOffset, setNextOffset] = React.useState(
     props.nextOffset ?? props.messages?.length ?? 0

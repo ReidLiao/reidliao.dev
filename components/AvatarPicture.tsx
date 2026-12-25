@@ -35,6 +35,7 @@ export function AvatarPicture({
           height={size}
           className="block size-full object-cover"
           {...props}
+          unoptimized={src === siteAvatar || props.unoptimized}
         />
       )}
     </span>

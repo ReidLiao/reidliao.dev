@@ -327,7 +327,8 @@ export const getAnnouncement = () =>
       }
     }.announcement`,
     {},
-    { next: { tags: ['settings'], revalidate: 60 } }
+    // 发布时 Webhook 使 settings 失效，时间兜底与博客 ISR 保持一致。
+    { next: { tags: ['settings'], revalidate: 600 } }
   )
 
 export const getSettings = () =>

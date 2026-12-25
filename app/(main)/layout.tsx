@@ -1,6 +1,5 @@
 import './blog/[slug]/blog.css'
 
-import { ClerkProvider } from '@clerk/nextjs'
 import { Suspense } from 'react'
 import type { Image as SanityImage } from 'sanity'
 
@@ -12,17 +11,17 @@ import { FloatingContact } from '~/components/FloatingContact'
 import { JsonLd } from '~/components/JsonLd'
 import { MotionProvider } from '~/components/MotionProvider'
 import { url } from '~/lib'
-import { zhCN } from '~/lib/clerkLocalizations'
 import { seo } from '~/lib/seo'
 import { urlForImage } from '~/sanity/lib/image'
 import { getAnnouncement } from '~/sanity/queries'
+
+import { SiteAuth } from './SiteAuth'
+import { SkipLink } from './SkipLink'
 
 const siteUrl = seo.url.href
 const websiteId = `${siteUrl}#website`
 const organizationId = `${siteUrl}#organization`
 const personId = `${siteUrl}about#person`
-
-import { SkipLink } from './SkipLink'
 
 export default async function BlogLayout({
   children,
@@ -93,7 +92,7 @@ export default async function BlogLayout({
         </div>
       </div>
 
-      <ClerkProvider localization={zhCN} afterSignOutUrl={url('/').href}>
+      <SiteAuth>
         <MotionProvider>
           <div className="relative text-zinc-800 transition-colors duration-300 dark:text-zinc-200">
             <Header />
@@ -106,7 +105,7 @@ export default async function BlogLayout({
           <FloatingContact />
           <FirstVisitAnnouncement announcement={announcement ? { ...announcement, imageUrl: announcementImageUrl } : null} />
         </MotionProvider>
-      </ClerkProvider>
+      </SiteAuth>
     </>
   )
 }

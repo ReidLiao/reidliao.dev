@@ -2,11 +2,10 @@
 
 import { clsxm } from '@zolplay/utils'
 import { motion } from 'framer-motion'
-import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
-import { cdnImageSrc } from '~/lib/cdn-image'
+import { ResponsiveSanityImage } from '~/components/ResponsiveSanityImage'
 import { type HeroPhoto } from '~/sanity/queries'
 
 export function Photos({ photos }: { photos: HeroPhoto[] }) {
@@ -42,15 +41,17 @@ export function Photos({ photos }: { photos: HeroPhoto[] }) {
             idx % 2 === 0 ? 'sm:rotate-2' : 'sm:-rotate-1'
           )
           const image = (
-            <Image
-              src={cdnImageSrc(photo.url, { width: 720, maxWidth: 1080, quality: 75 })}
+            <ResponsiveSanityImage
+              src={photo.url}
+              variant="gallery"
+              quality={75}
               alt={imageName}
               width={500}
               height={500}
               sizes={photoSizes}
               className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
-              priority={idx === 0}
-              loading={idx === 0 ? undefined : 'lazy'}
+              fetchPriority={idx === 0 ? 'high' : undefined}
+              loading={idx === 0 ? 'eager' : 'lazy'}
               placeholder={photo.lqip ? 'blur' : 'empty'}
               blurDataURL={photo.lqip}
             />

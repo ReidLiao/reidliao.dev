@@ -7,7 +7,6 @@ import {
   useMotionTemplate,
   useMotionValue,
 } from 'framer-motion'
-import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 
@@ -17,9 +16,8 @@ import { Avatar } from '~/components/Avatar'
 import { Container } from '~/components/ui/Container'
 import { clamp } from '~/lib/math'
 
-const HeaderUserInfo = dynamic(() => import('./HeaderUserInfo'), {
-  loading: () => <div className="pointer-events-auto h-10 w-10" aria-hidden />,
-})
+import HeaderUserInfo from './HeaderUserInfo'
+
 export function Header() {
   const isHomePage = usePathname() === '/'
 

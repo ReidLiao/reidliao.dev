@@ -2,13 +2,11 @@
 
 import 'dayjs/locale/zh-cn'
 
-import { Show, SignInButton, useUser } from '@clerk/nextjs'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { clsxm } from '@zolplay/utils'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { AnimatePresence, motion } from 'framer-motion'
-import { usePathname } from 'next/navigation'
 import React from 'react'
 import TextareaAutosize from 'react-textarea-autosize'
 import { useSnapshot } from 'valtio'
@@ -21,6 +19,7 @@ import {
   focusBlock,
   replyTo,
 } from '~/app/(main)/blog/blog-post.state'
+import { useSiteAuth } from '~/app/(main)/SiteAuth'
 import {
   EyeCloseIcon,
   EyeOpenIcon,
@@ -41,7 +40,6 @@ import {
   type CommentDto,
   type PostIDLessCommentDto,
 } from '~/db/dto/comment.dto'
-import { url } from '~/lib'
 import { parseDisplayName } from '~/lib/string'
 
 dayjs.extend(relativeTime)
@@ -54,10 +52,9 @@ type CommentableProps = {
 }
 
 function Root({ className, blockId }: CommentableProps) {
-  const pathname = usePathname()
   const queryClient = useQueryClient()
   const { postId, comments, currentBlockId } = useSnapshot(blogPostState)
-  const { user: me } = useUser()
+  const { user: me, signIn, restoreSession } = useSiteAuth()
   const [isCommenting, setIsCommenting] = React.useState(false)
   const [isLoadingComments, setIsLoadingComments] = React.useState(false)
   const [commentsLoadError, setCommentsLoadError] = React.useState(false)
@@ -120,8 +117,11 @@ function Root({ className, blockId }: CommentableProps) {
   }, [postId, queryClient])
 
   React.useEffect(() => {
-    if (isCommenting) void loadComments()
-  }, [isCommenting, loadComments])
+    if (isCommenting) {
+      restoreSession()
+      void loadComments()
+    }
+  }, [isCommenting, loadComments, restoreSession])
   const scrollToComment = React.useCallback((id: string) => {
     setTimeout(() => {
       if (commentsRef.current) {
@@ -327,26 +327,19 @@ function Root({ className, blockId }: CommentableProps) {
                     ref={formRef}
                     onSubmit={onSubmit}
                   >
-                    <Show when="signed-in">
+                    {me ? (
                       <CommentTextarea
                         isLoading={isLoading}
                         onSubmit={onSubmit}
                       />
-                    </Show>
-
-                    <Show when="signed-out">
+                    ) : (
                       <div className="flex justify-center">
-                        <SignInButton
-                          mode="modal"
-                          forceRedirectUrl={url(pathname).href}
-                        >
-                          <Button size="auto" type="button">
-                            <UserArrowLeftIcon className="mr-1 h-5 w-5" />
-                            登录后参与讨论
-                          </Button>
-                        </SignInButton>
+                        <Button size="auto" type="button" onClick={signIn}>
+                          <UserArrowLeftIcon className="mr-1 h-5 w-5" />
+                          登录后参与讨论
+                        </Button>
                       </div>
-                    </Show>
+                    )}
                   </form>
                 </main>
               </motion.div>
@@ -479,7 +472,7 @@ type CommentTextareaProps = {
   onSubmit?: (comment: string) => void
 }
 function CommentTextarea({ isLoading, onSubmit }: CommentTextareaProps) {
-  const { user: me } = useUser()
+  const { user: me } = useSiteAuth()
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const [comment, setComment] = React.useState('')
   const [isPreviewing, setIsPreviewing] = React.useState(false)

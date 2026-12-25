@@ -8,7 +8,15 @@ import { redis } from '~/lib/redis'
 import { getTrustedProxyIp } from '~/lib/trusted-proxy-ip'
 
 export const config = {
-  matcher: ['/((?!_next|studio|.*\\..*).*)'],
+  matcher: [
+    '/((?!_next|studio|.*\\..*).*)',
+    '/__clerk/:path*',
+    '/admin/:path*',
+    '/sign-in/:path*',
+    '/sign-up/:path*',
+    '/api/guestbook/:path*',
+    '/api/comments/:path*',
+  ],
 }
 
 const GEO_CACHE_TTL_SECONDS = 60 * 60 * 24
@@ -97,7 +105,20 @@ async function collectVisitor(req: NextRequest) {
   }
 }
 
-function beforeAuthMiddleware(req: NextRequest) {
+function needsClerk({ nextUrl: { pathname }, method }: NextRequest) {
+  if (/^\/(__clerk|admin|sign-in|sign-up)(?:\/|$)/.test(pathname)) return true
+  if (method === 'POST') {
+    return /^\/api\/(guestbook|comments\/[^/]+)\/?$/.test(pathname)
+  }
+  return (
+    (method === 'PATCH' || method === 'DELETE') &&
+    /^\/api\/guestbook\/[^/]+\/?$/.test(pathname)
+  )
+}
+
+const withClerk = clerkMiddleware()
+
+export default async function proxy(req: NextRequest, event: NextFetchEvent) {
   const isApi = req.nextUrl.pathname.startsWith('/api/')
 
   if (isProduction && !isApi) {
@@ -105,12 +126,21 @@ function beforeAuthMiddleware(req: NextRequest) {
     void collectVisitor(req)
   }
 
-  return NextResponse.next()
-}
+  if (req.nextUrl.pathname === '/blog') {
+    const category = req.nextUrl.searchParams.get('category') || ''
+    const requested = Number(req.nextUrl.searchParams.get('page'))
+    const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1
+    if (category || page > 1) {
+      // ISR 按路径缓存，让分页与分类各自生成，浏览器仍显示原查询地址。
+      const destination = req.nextUrl.clone()
+      destination.pathname = `/blog/browse/c-${encodeURIComponent(category)}/${page}`
+      destination.searchParams.delete('category')
+      destination.searchParams.delete('page')
+      return NextResponse.rewrite(destination)
+    }
+  }
 
-const withClerk = clerkMiddleware((_auth, req) => beforeAuthMiddleware(req))
-
-export default async function proxy(req: NextRequest, event: NextFetchEvent) {
+  if (!needsClerk(req)) return NextResponse.next()
   const response = await withClerk(req, event)
   // Clerk 在回调后追加响应头，保留供服务端鉴权使用的内部请求头。
   if (response) response.headers.delete('x-clerk-auth-reason')

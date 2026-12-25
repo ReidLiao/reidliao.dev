@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 
 import {
@@ -8,7 +7,7 @@ import {
   ScriptIcon,
 } from '~/assets'
 import { PostAuthorBadge } from '~/components/PostAuthorBadge'
-import { cdnImageSrc } from '~/lib/cdn-image'
+import { ResponsiveSanityImage } from '~/components/ResponsiveSanityImage'
 import { formatPostDate } from '~/lib/post-dates'
 import { type Post } from '~/sanity/schemas/post'
 
@@ -16,7 +15,6 @@ import { LivePostViewCount } from './LivePostMetrics'
 
 export function BlogPostCard({ post }: { post: Post }) {
   const { title, slug, mainImage, publishedAt, categories, readingTime } = post
-  const coverSrc = cdnImageSrc(mainImage.asset.url, { width: 1200, maxWidth: 1600, quality: 90 })
 
   return (
     <Link
@@ -30,8 +28,10 @@ export function BlogPostCard({ post }: { post: Post }) {
       }
     >
       <div className="relative aspect-[240/135] w-full isolate overflow-hidden">
-        <Image
-          src={coverSrc}
+        <ResponsiveSanityImage
+          src={mainImage.asset.url}
+          variant="card"
+          quality={90}
           alt=""
           className="rounded-t-3xl object-cover"
           placeholder="blur"

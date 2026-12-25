@@ -1,7 +1,6 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
@@ -21,10 +20,10 @@ import {
 import { ClientOnly } from '~/components/ClientOnly'
 import { PostAuthorBadge } from '~/components/PostAuthorBadge'
 import { Prose } from '~/components/Prose'
+import { ResponsiveSanityImage } from '~/components/ResponsiveSanityImage'
 import { Button } from '~/components/shadcn/button'
 import { Container } from '~/components/ui/Container'
 import { WechatSubscribe } from '~/components/WechatSubscribe'
-import { cdnImageSrc } from '~/lib/cdn-image'
 import { formatPostDate, hasMeaningfulUpdate } from '~/lib/post-dates'
 import { type PostDetail } from '~/sanity/schemas/post'
 
@@ -42,11 +41,6 @@ export function BlogPostPage({
   children: React.ReactNode
 }) {
   const postMetrics = useLivePostMetrics(post._id)
-  const coverSrc = cdnImageSrc(post.mainImage.asset.url, {
-    width: 1600,
-    maxWidth: 1920,
-    quality: 80,
-  })
   const updatedDate = post.updatedAt
     ? formatPostDate(post.updatedAt)
     : undefined
@@ -89,8 +83,10 @@ export function BlogPostPage({
                 }}
               >
                 <div className="absolute z-0 hidden aspect-[240/135] w-full blur-xl saturate-150 after:absolute after:inset-0 after:hidden after:bg-white/50 dark:after:bg-black/70 md:block md:after:block">
-                  <Image
-                    src={coverSrc}
+                  <ResponsiveSanityImage
+                    src={post.mainImage.asset.url}
+                    variant="cover"
+                    quality={80}
                     alt=""
                     className="select-none"
                     fill
@@ -99,15 +95,18 @@ export function BlogPostPage({
                     aria-hidden={true}
                   />
                 </div>
-                <Image
-                  src={coverSrc}
+                <ResponsiveSanityImage
+                  src={post.mainImage.asset.url}
+                  variant="cover"
+                  quality={80}
                   alt={post.title}
                   className="select-none rounded-2xl object-cover ring-1 ring-zinc-900/5 transition dark:ring-0 dark:ring-white/10 dark:hover:ring-white/20 md:rounded-3xl"
                   placeholder="blur"
                   blurDataURL={post.mainImage.asset.lqip}
                   fill
                   sizes="(min-width: 768px) 806px, calc(100vw - 32px)"
-                  priority
+                  loading="eager"
+                  fetchPriority="high"
                 />
                 <PostAuthorBadge size="lg" priority />
               </motion.div>
