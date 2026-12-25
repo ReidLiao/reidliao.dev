@@ -41,6 +41,20 @@ const nextConfig = {
           { key: 'Content-Security-Policy-Report-Only', value: reportOnlyCsp },
         ],
       },
+      // 开发资源会就地更新，保留 Next.js 的重新验证行为。
+      ...(process.env.NODE_ENV === 'production'
+        ? [
+            {
+              source: '/_next/static/:path((?!service-worker(?:/|$)).*)',
+              headers: [
+                {
+                  key: 'Cache-Control',
+                  value: 'public, max-age=31536000, immutable',
+                },
+              ],
+            },
+          ]
+        : []),
     ]
   },
   allowedDevOrigins: ['192.168.5.14'],

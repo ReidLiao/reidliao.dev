@@ -14,7 +14,9 @@ function imageResponse(body: Buffer, contentType: string, hit: boolean) {
     status: 200,
     headers: {
       'Content-Type': contentType,
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      ...(contentType.startsWith('image/') && {
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      }),
       'X-Content-Type-Options': 'nosniff',
       'X-Image-Cache': hit ? 'HIT' : 'MISS',
       'Content-Length': String(body.byteLength),
