@@ -9,6 +9,7 @@ export const Post = z.object({
   title: z.string(),
   slug: z.string(),
   mainImage: z.object({
+    alt: z.string().nullish(),
     _ref: z.string(),
     asset: z.object({
       url: z.string(),
@@ -97,6 +98,13 @@ export default defineType({
       options: {
         hotspot: true,
       },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: '替代文本',
+          type: 'string',
+        }),
+      ],
       validation: (Rule) => Rule.required(),
     }),
     defineField({

@@ -1,3 +1,7 @@
+export const metadata = {
+  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
+}
+
 export default function BlockedPage() {
   return (
     <main className="flex h-full w-full flex-col items-center justify-center bg-zinc-200 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">

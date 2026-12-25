@@ -55,8 +55,10 @@ export const getDonors = async () => {
 
 export type BlogPostSitemapEntry = {
   slug: string
+  title: string
   publishedAt: string
   updatedAt?: string | null
+  _updatedAt?: string | null
 }
 
 export const getBlogPostsForSitemapQuery = () =>
@@ -65,13 +67,15 @@ export const getBlogPostsForSitemapQuery = () =>
   && publishedAt <="${getDate().toISOString()}"
   && defined(slug.current)] | order(publishedAt desc) {
     "slug": slug.current,
+    title,
     publishedAt,
-    updatedAt
+    updatedAt,
+    _updatedAt
   }
   `
 
 export const getBlogPostsForSitemap = () =>
-  client.fetch<BlogPostSitemapEntry[]>(getBlogPostsForSitemapQuery(), {}, {
+  client.withConfig({ useCdn: false }).fetch<BlogPostSitemapEntry[]>(getBlogPostsForSitemapQuery(), {}, {
     next: { tags: ['posts'], revalidate: 60 },
   })
 
@@ -125,6 +129,7 @@ export const getLatestBlogPostsQuery = ({
     publishedAt,
     readingTime,
     mainImage {
+      alt,
       _ref,
       asset->{
         url,
@@ -197,6 +202,7 @@ export const getBlogPostQuery = groq`
     },
     "headings": body[length(style) == 2 && string::startsWith(style, "h")],
     mainImage {
+      alt,
       _ref,
       asset->{
         url,
@@ -211,6 +217,7 @@ export const getBlogPostQuery = groq`
       publishedAt,
       readingTime,
       mainImage {
+        alt,
         _ref,
         asset->{
           url,

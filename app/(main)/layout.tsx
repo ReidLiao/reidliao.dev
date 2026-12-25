@@ -73,8 +73,10 @@ export default async function BlogLayout({
             {
               '@type': 'Person',
               '@id': personId,
-              name: 'Reid Liao',
-              url: url('/about').href,
+              name: '0xDarkLime',
+              url: 'https://reidliao.dev',
+              jobTitle: '全栈开发者',
+              knowsAbout: ['全栈开发', '云端架构', '系统运维', 'Docker 自建'],
               image: url('/avatar-128.webp').href,
               description: '青柠夜栈的搭建与维护者。',
               sameAs: ['https://github.com/ReidLiao'],

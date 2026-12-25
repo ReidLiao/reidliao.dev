@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react'
 import Link from 'next/link'
 
-import { Alert, AlertTitle } from '~/components/shadcn/alert'
+import { Alert } from '~/components/shadcn/alert'
 
 export function ResourceDownloadTips({ tips }: { tips: string[] }) {
   return (
@@ -10,10 +10,10 @@ export function ResourceDownloadTips({ tips }: { tips: string[] }) {
       aria-labelledby="download-tips-title"
       className="mt-5 border-zinc-200 border-l-2 border-l-emerald-700! bg-white text-sm leading-relaxed dark:border-zinc-800 dark:border-l-emerald-400! dark:bg-zinc-900"
     >
-      <AlertTitle id="download-tips-title" className="mb-2 flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+      <h2 id="download-tips-title" className="mb-2 font-semibold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
         <Download aria-hidden="true" className="size-4 shrink-0" />
         下载提示
-      </AlertTitle>
+      </h2>
       <ol className="list-decimal space-y-1.5 pl-5 text-zinc-700 marker:font-bold dark:text-zinc-300">
         <li>
           资源通过夸克网盘分享，本站不托管文件。关于分发方式的说明，请查看<Link

@@ -99,7 +99,7 @@ export function BlogPostPage({
                   src={post.mainImage.asset.url}
                   variant="cover"
                   quality={80}
-                  alt={post.title}
+                  alt={post.mainImage.alt?.trim() || post.title}
                   className="select-none rounded-2xl object-cover ring-1 ring-zinc-900/5 transition dark:ring-0 dark:ring-white/10 dark:hover:ring-white/20 md:rounded-3xl"
                   placeholder="blur"
                   blurDataURL={post.mainImage.asset.lqip}

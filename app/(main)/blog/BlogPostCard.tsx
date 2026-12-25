@@ -32,7 +32,7 @@ export function BlogPostCard({ post }: { post: Post }) {
           src={mainImage.asset.url}
           variant="card"
           quality={90}
-          alt=""
+          alt={mainImage.alt?.trim() || ''}
           className="rounded-t-3xl object-cover"
           placeholder="blur"
           blurDataURL={mainImage.asset.lqip}

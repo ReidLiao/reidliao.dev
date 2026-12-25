@@ -71,9 +71,9 @@ export function DonationAddress({
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               {currency}
-            </h2>
+            </h3>
             <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
               {network}
             </span>

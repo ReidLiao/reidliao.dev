@@ -86,10 +86,10 @@ export function Newsletter({
       onSubmit={onSubmit}
     >
       <input type="hidden" name="formId" value={formId} />
-      <h2 className="flex items-center text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+      <p className="flex items-center text-sm font-semibold text-zinc-900 dark:text-zinc-100">
         <TiltedSendIcon className="h-5 w-5 flex-none" />
         <span className="ml-2">邮件订阅</span>
-      </h2>
+      </p>
       <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 md:text-sm">
         有新折腾时，我发你一封邮件，每月最多一封。
         {subCount ? (
