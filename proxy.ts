@@ -1,5 +1,5 @@
 import { clerkMiddleware } from '@clerk/nextjs/server'
-import { type NextRequest, NextResponse } from 'next/server'
+import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server'
 
 import { kvKeys } from '~/config/kv'
 import countries from '~/lib/countries.json'
@@ -108,4 +108,11 @@ function beforeAuthMiddleware(req: NextRequest) {
   return NextResponse.next()
 }
 
-export default clerkMiddleware((_auth, req) => beforeAuthMiddleware(req))
+const withClerk = clerkMiddleware((_auth, req) => beforeAuthMiddleware(req))
+
+export default async function proxy(req: NextRequest, event: NextFetchEvent) {
+  const response = await withClerk(req, event)
+  // Clerk 在回调后追加响应头，保留供服务端鉴权使用的内部请求头。
+  if (response) response.headers.delete('x-clerk-auth-reason')
+  return response
+}

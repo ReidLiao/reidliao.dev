@@ -4,8 +4,45 @@
  */
 !process.env.SKIP_ENV_VALIDATION && (await import('./env.mjs'))
 
+const reportOnlyCsp = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self' https://clerk.reidliao.dev",
+  "script-src 'self' 'unsafe-inline' https://clerk.reidliao.dev https://challenges.cloudflare.com https://*.protect.clerk.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://cdn.sanity.io https://img.clerk.com https://clerk.reidliao.dev https://pbs.twimg.com https://abs.twimg.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://clerk.reidliao.dev https://*.protect.clerk.com:* https://cdn.sanity.io https://*.sanity.io wss://*.sanity.io",
+  "frame-src 'self' https://clerk.reidliao.dev https://challenges.cloudflare.com https://*.protect.clerk.com https://www.youtube-nocookie.com https://player.bilibili.com",
+  "media-src 'self' blob: https://cdn.sanity.io https://video.twimg.com",
+  "worker-src 'self' blob:",
+  'report-uri /api/csp-report',
+].join('; ')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          // 验证本站及所有子域均支持 HTTPS 后，再升至 max-age=31536000; includeSubDomains。
+          { key: 'Strict-Transport-Security', value: 'max-age=86400' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+          },
+          { key: 'Content-Security-Policy-Report-Only', value: reportOnlyCsp },
+        ],
+      },
+    ]
+  },
   allowedDevOrigins: ['192.168.5.14'],
   typescript: {
     ignoreBuildErrors: false,
