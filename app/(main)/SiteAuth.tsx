@@ -13,6 +13,7 @@ export type SiteUser = {
 
 const AuthContext = React.createContext<{
   user: SiteUser | null
+  restoringSession: boolean
   signIn: () => void
   restoreSession: () => void
   setAccountSlot: (element: HTMLDivElement | null) => void
@@ -30,6 +31,7 @@ export function SiteAuth({ children }: { children: React.ReactNode }) {
   const [active, setActive] = React.useState(false)
   const [loginRequested, setLoginRequested] = React.useState(false)
   const [user, setUser] = React.useState<SiteUser | null>(null)
+  const [restoringSession, setRestoringSession] = React.useState(false)
   const [slot, setAccountSlot] = React.useState<HTMLDivElement | null>(null)
 
   const restoreSession = React.useCallback(() => {
@@ -37,20 +39,29 @@ export function SiteAuth({ children }: { children: React.ReactNode }) {
     const hasSession = document.cookie.split(';').some((cookie) =>
       /^__(?:session|client_uat)(?:_[^=]+)?=(?!0$).+/.test(cookie.trim())
     )
-    if (hasSession) setActive(true)
-  }, [])
+    if (hasSession && !active) {
+      setRestoringSession(true)
+      setActive(true)
+    }
+  }, [active])
 
   React.useEffect(() => {
     if (authPage) {
       setActive(true)
+    } else {
+      restoreSession()
     }
-    // 留言墙的常驻输入框和站长管理操作需要现有会话。
-    if (pathname === '/guestbook') restoreSession()
-  }, [authPage, pathname, restoreSession])
+  }, [authPage, restoreSession])
+
+  const onUserChange = React.useCallback((nextUser: SiteUser | null) => {
+    setUser(nextUser)
+    setRestoringSession(false)
+  }, [])
 
   const auth = React.useMemo(
     () => ({
       user,
+      restoringSession,
       setAccountSlot,
       restoreSession,
       signIn() {
@@ -58,7 +69,7 @@ export function SiteAuth({ children }: { children: React.ReactNode }) {
         setLoginRequested(true)
       },
     }),
-    [user, restoreSession]
+    [user, restoringSession, restoreSession]
   )
 
   return (
@@ -68,7 +79,7 @@ export function SiteAuth({ children }: { children: React.ReactNode }) {
         <React.Suspense fallback={null}>
           <ClerkSession
             slot={slot}
-            onUserChange={setUser}
+            onUserChange={onUserChange}
             loginRequested={loginRequested}
             onLoginRequestedChange={setLoginRequested}
           >

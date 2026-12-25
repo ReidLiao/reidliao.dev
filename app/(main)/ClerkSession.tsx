@@ -42,6 +42,27 @@ function SessionAccount({
   const clerk = useClerk()
   const { user, isLoaded } = useUser()
   const loginHandled = React.useRef(false)
+  const authPage = /^\/sign-(in|up)(?:\/|$)/.test(pathname)
+
+  React.useEffect(() => {
+    if (authPage) return
+
+    // Clerk 7 的 Next 适配器会在会话激活前等待清理 Router Cache 的 Server Action。
+    // 公开页的登录状态来自客户端会话，写入接口和后台各自校验身份。
+    const clerkWindow = window as Window & {
+      __internal_onBeforeSetActive?: (intent: string) => Promise<void>
+    }
+    const previous = clerkWindow.__internal_onBeforeSetActive
+    const skipCacheInvalidation = () => Promise.resolve()
+    clerkWindow.__internal_onBeforeSetActive = skipCacheInvalidation
+
+    return () => {
+      if (clerkWindow.__internal_onBeforeSetActive === skipCacheInvalidation) {
+        clerkWindow.__internal_onBeforeSetActive = previous
+      }
+    }
+  }, [authPage])
+
   const StrategyIcon = React.useMemo(() => {
     const strategy = user?.primaryEmailAddress?.verification.strategy
     if (!strategy) return null
@@ -57,8 +78,10 @@ function SessionAccount({
   }, [user?.primaryEmailAddress?.verification.strategy])
 
   React.useEffect(() => {
-    if (isLoaded) onUserChange(user ?? null)
-  }, [isLoaded, user, onUserChange])
+    if (!isLoaded) return
+    onUserChange(user ?? null)
+    if (user && !authPage) clerk.closeSignIn()
+  }, [authPage, clerk, isLoaded, user, onUserChange])
 
   React.useEffect(() => {
     if (!loginRequested) {
