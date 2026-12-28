@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import Balancer from 'react-wrap-balancer'
 
 import { JsonLd } from '~/components/JsonLd'
@@ -13,6 +14,7 @@ import {
 } from '~/sanity/queries'
 
 import { BlogPosts } from './BlogPosts'
+import { BlogQuerySync } from './BlogQuerySync'
 import { CategoryScrollFade } from './CategoryScrollFade'
 import { RssCopyLink } from './RssCopyLink'
 
@@ -170,6 +172,9 @@ export async function BlogListing({
               aria-label="文章分类"
               className="flex shrink-0 gap-2"
             >
+              <Suspense fallback={null}>
+                <BlogQuerySync category={category} page={page} />
+              </Suspense>
               {tabs.map((tab) => {
                 const active = (tab.slug ?? '') === (safeCategory ?? '')
                 const empty = tab.count === 0
@@ -177,6 +182,7 @@ export async function BlogListing({
                   <Link
                     key={tab.slug ?? 'all'}
                     href={queryHref(tab.slug, 1)}
+                    scroll={false}
                     aria-current={active ? 'page' : undefined}
                     className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-900 ${active ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-zinc-950' : empty ? 'border-zinc-200 text-zinc-400 hover:border-emerald-700 hover:text-zinc-600 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-emerald-400 dark:hover:text-zinc-300' : 'border-zinc-300 text-zinc-700 hover:border-emerald-700 hover:text-emerald-700 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400'}`}
                   >

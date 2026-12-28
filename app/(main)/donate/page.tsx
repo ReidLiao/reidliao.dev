@@ -22,18 +22,18 @@ const donationAddresses = [
   {
     currency: 'USDT',
     network: 'TRC20',
-    address: 'TVj8ydAj5JLRKjUs3nyWC84svjMqQoy7WE',
+    address: 'TDhvma4ynNtqEANSkcdymnbcs9dGwQA6Wg',
     note: '推荐',
   },
   {
     currency: 'ETH',
     network: 'ERC20 主网',
-    address: '0x054911ff4dec92db06e55d4113782ad88c62d864',
+    address: '0x658AD5BA873B67be2F82ca5FDBd82F26019CCe63',
   },
   {
     currency: 'BTC',
     network: '比特币主网',
-    address: '18jrCHNPeYvpqksBQgVvB7ha7Ae8UM6RSi',
+    address: 'bc1p804dcc3vprr8vdg5ue9uj5acdwrezf6ynh3hkrma7jf4jfmmkhzqwzwrl2',
   },
 ] as const
 

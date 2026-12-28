@@ -2,7 +2,7 @@ import { groq } from 'next-sanity'
 import { cache } from 'react'
 import type { Image } from 'sanity'
 
-import { getDownloadLinks, getFormats, type DownloadLink } from '~/config/resources'
+import { type DownloadLink, getDownloadLinks, getFormats } from '~/config/resources'
 import { cdnImageSrc } from '~/lib/cdn-image'
 import { client } from '~/sanity/lib/client'
 import { urlForImage } from '~/sanity/lib/image'

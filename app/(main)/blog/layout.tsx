@@ -1,3 +1,5 @@
+import { type ReactNode, Suspense } from 'react'
+
 import { Container } from '~/components/ui/Container'
 
 function CardSkeleton() {
@@ -15,7 +17,7 @@ function CardSkeleton() {
   )
 }
 
-export default function BlogListSkeleton() {
+function BlogListSkeleton() {
   return (
     <Container className="mt-16 sm:mt-24">
       <header className="max-w-2xl">
@@ -32,4 +34,9 @@ export default function BlogListSkeleton() {
       </div>
     </Container>
   )
+}
+
+export default function BlogLayout({ children }: { children: ReactNode }) {
+  // 让列表与各分类共用已显示的 Suspense 边界，切换时保留旧列表直到新内容就绪。
+  return <Suspense fallback={<BlogListSkeleton />}>{children}</Suspense>
 }
