@@ -120,6 +120,7 @@ const nextConfig = {
         '/blog': '-s2ez8d',
         '/donate': '-n5d844',
         '/guestbook': '-kky8vg',
+        '/links': '-309fru',
         '/resources': '-1dwo3p',
         '/submit': '-wyuvhp',
         '/vps': '-1gicll',
