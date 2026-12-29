@@ -10,7 +10,6 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/
 import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
-import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getApprovedFriendLinks } from '~/sanity/queries'
 
@@ -28,13 +27,11 @@ export const metadata = {
     ...pageMetadata('/links').openGraph,
     title,
     description,
-    images: [{ url: url('/opengraph-image.jpg').href }],
   },
   twitter: {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/twitter-image.jpg').href],
   },
 } satisfies Metadata
 

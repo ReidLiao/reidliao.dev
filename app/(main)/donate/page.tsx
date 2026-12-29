@@ -7,7 +7,6 @@ import { Badge } from '~/components/shadcn/badge'
 import { Card } from '~/components/shadcn/card'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
-import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getDonors } from '~/sanity/queries'
 
@@ -52,7 +51,6 @@ export const metadata = {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/donate/twitter-image.jpg').href],
   },
 } satisfies Metadata
 

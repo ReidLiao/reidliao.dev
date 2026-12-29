@@ -4,7 +4,6 @@ import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
-import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getResources, getResourcesPageSettings } from '~/sanity/queries/resources'
 
@@ -35,7 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       card: 'summary_large_image',
-      images: [url('/twitter-image.jpg').href],
     },
   }
 }

@@ -6,7 +6,6 @@ import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
-import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 
 const title = '机房'
@@ -25,7 +24,6 @@ export const metadata = {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/vps/twitter-image.jpg').href],
   },
 } satisfies Metadata
 

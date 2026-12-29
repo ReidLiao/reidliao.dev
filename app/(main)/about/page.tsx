@@ -13,7 +13,6 @@ import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { WechatSubscribe } from '~/components/WechatSubscribe'
-import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import { seo } from '~/lib/seo'
 import { changelog } from '~/lib/site-changelog'
@@ -85,7 +84,6 @@ export const metadata = {
     title,
     description,
     card: 'summary_large_image',
-    images: [url('/about/twitter-image.jpg').href],
   },
 } satisfies Metadata
 
