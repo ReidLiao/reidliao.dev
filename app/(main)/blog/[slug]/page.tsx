@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation'
 import { BlogPostPage } from '~/app/(main)/blog/BlogPostPage'
 import { LivePostMetricsProvider } from '~/app/(main)/blog/LivePostMetrics'
 import { QueryProvider } from '~/app/QueryProvider'
+import { ArticleShare } from '~/components/ArticleShare'
 import { JsonLd } from '~/components/JsonLd'
 import { PostPortableText } from '~/components/PostPortableText'
+import { env } from '~/env.mjs'
 import { url } from '~/lib'
 import { cdnImageSrc } from '~/lib/cdn-image'
 import { pageMetadata } from '~/lib/page-metadata'
@@ -95,6 +97,7 @@ export default async function BlogPage(
 
   const siteUrl = url('/').href
   const postUrl = url(`/blog/${post.slug}`).href
+  const shareUrl = new URL(`/blog/${post.slug}`, env.NEXT_PUBLIC_SITE_URL).href
   const breadcrumbId = `${postUrl}#breadcrumb`
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -137,6 +140,7 @@ export default async function BlogPage(
   return (
     <>
       <JsonLd data={jsonLd} />
+      <ArticleShare title={post.title} description={post.description} url={shareUrl} />
       <LivePostMetricsProvider
         postIds={[
           post._id,

@@ -5,10 +5,9 @@ import { MessageCircle } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 
+import { floatingContactButtonClassName } from './floating-contact-styles'
 import { FloatingButtonTooltip } from './FloatingButtonTooltip'
 import { WechatQrCode } from './WechatSubscribe'
-
-const buttonClassName = 'inline-flex size-11 items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-600 shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur transition hover:border-emerald-700/50 hover:text-emerald-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:ring-white/10 dark:hover:border-emerald-400/50 dark:hover:text-emerald-400 dark:focus-visible:ring-emerald-400'
 
 export function FloatingContact() {
   const pathname = usePathname()
@@ -55,11 +54,12 @@ function ContactButtons() {
           setContactsExpanded((value) => !value)
           setWechatOpen(false)
         }}
-        className={`${buttonClassName} sm:hidden`}
+        className={`${floatingContactButtonClassName} sm:hidden`}
       >
         <MessageCircle aria-hidden="true" className="size-[19px]" />
       </button>
       <div id={contactsId} className={`${contactsExpanded ? 'flex' : 'hidden'} flex-col items-end gap-2 sm:flex`}>
+        <div id="article-share-slot" className="empty:hidden" />
         <div ref={wechatAreaRef} className="relative">
           <FloatingButtonTooltip label="微信公众号">
             <button
@@ -68,7 +68,7 @@ function ContactButtons() {
               aria-expanded={wechatOpen}
               aria-controls={wechatOpen ? panelId : undefined}
               onClick={() => setWechatOpen((value) => !value)}
-              className={buttonClassName}
+              className={floatingContactButtonClassName}
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[19px]" fill="currentColor">
                 <path d="M9.8 4.2c-4.1 0-7.4 2.7-7.4 6.1 0 1.9 1 3.5 2.7 4.6l-.7 2.4 3-1.4c.8.2 1.6.4 2.4.4 4.1 0 7.4-2.7 7.4-6.1s-3.3-6-7.4-6Zm-2.5 7a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Zm5 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z" />
@@ -95,7 +95,7 @@ function ContactButtons() {
         </div>
 
         <FloatingButtonTooltip label="发送邮件">
-          <a href="mailto:hi@reidliao.dev" aria-label="发送邮件" className={buttonClassName}>
+          <a href="mailto:hi@reidliao.dev" aria-label="发送邮件" className={floatingContactButtonClassName}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8">
               <rect x="3" y="5" width="18" height="14" rx="2" />
               <path d="m4 7 8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
