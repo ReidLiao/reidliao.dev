@@ -149,7 +149,7 @@ export default async function BlogPage(
           post={clientPost}
           publishedDate={formatPostDate(post.publishedAt)}
         >
-          <PostPortableText value={body} />
+          <PostPortableText value={body} postId={post._id} />
         </BlogPostPage>
       </QueryProvider>
       </LivePostMetricsProvider>

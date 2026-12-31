@@ -7,6 +7,7 @@ export const settingsPlugin = definePlugin<{ type: string }>(({ type }) => {
     document: {
       // Hide 'Settings' from new document options
       newDocumentOptions: (prev, { creationContext }) => {
+        prev = prev.filter((option) => option.templateId !== 'product')
         if (creationContext.type === 'global') {
           return prev.filter((templateItem) => templateItem.templateId !== type)
         }
@@ -15,7 +16,7 @@ export const settingsPlugin = definePlugin<{ type: string }>(({ type }) => {
       },
       // Removes the "duplicate" action on the "settings" singleton
       actions: (prev, { schemaType }) => {
-        if (schemaType === type) {
+        if (schemaType === type || schemaType === 'product') {
           return prev.filter(({ action }) => action !== 'duplicate')
         }
 
@@ -52,6 +53,14 @@ export const settingsStructure = (
     return S.list()
       .id('root')
       .title('内容管理')
-      .items([settingsListItem, S.divider(), ...defaultListItems])
+      .items([
+        settingsListItem,
+        S.divider(),
+        S.listItem()
+          .id('newProduct')
+          .title('新建产品')
+          .child(() => S.document().schemaType('product').documentId(`paid.${crypto.randomUUID()}`)),
+        ...defaultListItems,
+      ])
   }
 }

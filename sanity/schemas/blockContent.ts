@@ -296,6 +296,32 @@ export default defineType({
     }),
     defineArrayMember({
       type: 'object',
+      name: 'purchase',
+      title: '付费购买块',
+      fields: [
+        defineField({
+          name: 'kind', title: '购买类型', type: 'string',
+          options: { list: [{ title: '付费阅读', value: 'article' }, { title: '付费下载', value: 'download' }] },
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'product', title: '产品', type: 'reference', to: [{ type: 'product' }],
+          description: '先在「新建产品」录入。付费阅读的全文只写在产品内，公开文章正文仅放此块。',
+          options: {
+            disableNew: true,
+            filter: ({ parent }) => ({
+              filter: 'kind == $kind && _id in path("paid.*")',
+              params: { kind: (parent as { kind?: string })?.kind ?? '' },
+            }),
+          },
+          validation: (rule) => rule.required(),
+        }),
+      ],
+      preview: { select: { title: 'product.name', subtitle: 'product.kind' },
+        prepare: ({ title, subtitle }) => ({ title, subtitle: subtitle === 'article' ? '付费阅读' : '付费下载' }) },
+    }),
+    defineArrayMember({
+      type: 'object',
       name: 'download',
       title: '下载块',
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment

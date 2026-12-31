@@ -162,7 +162,7 @@ export const getLatestBlogPostsForFeed = () =>
         description,
         publishedAt,
         readingTime,
-        body[]{
+        "body": select(count(body[_type == "purchase" && kind == "article"]) > 0 => [], body[_type != "purchase"]{
           ...,
           _type == "image" => {
             "url": asset->url,
@@ -170,7 +170,7 @@ export const getLatestBlogPostsForFeed = () =>
             "dimensions": asset->metadata.dimensions,
             ...
           }
-        },
+        }),
         mainImage {
           _ref,
           asset->{url, mimeType}
@@ -191,7 +191,7 @@ export const getBlogPostQuery = groq`
     updatedAt,
     readingTime,
     mood,
-    body[] {
+    "body": select(count(body[_type == "purchase" && kind == "article"]) > 0 => body[_type == "purchase" && kind == "article"][0...1], body[] {
       ...,
       _type == "image" => {
         "url": asset->url,
@@ -199,8 +199,8 @@ export const getBlogPostQuery = groq`
         "dimensions": asset->metadata.dimensions,
         ...
       }
-    },
-    "headings": body[length(style) == 2 && string::startsWith(style, "h")],
+    }),
+    "headings": select(count(body[_type == "purchase" && kind == "article"]) > 0 => [], body[length(style) == 2 && string::startsWith(style, "h")]),
     mainImage {
       alt,
       _ref,

@@ -107,6 +107,7 @@ async function collectVisitor(req: NextRequest) {
 
 function needsClerk({ nextUrl: { pathname }, method }: NextRequest) {
   if (/^\/(__clerk|admin|sign-in|sign-up)(?:\/|$)/.test(pathname)) return true
+  if (pathname === '/api/purchases') return true
   if (method === 'POST') {
     return /^\/api\/(guestbook|comments\/[^/]+)\/?$/.test(pathname)
   }

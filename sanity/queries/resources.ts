@@ -10,6 +10,8 @@ import { urlForImage } from '~/sanity/lib/image'
 export type Resource = {
   _id: string
   name: string
+  paid?: boolean
+  productId?: string
   summary?: string | null
   titleColor?: string | null
   downloadLinks: DownloadLink[]
@@ -49,14 +51,15 @@ export const getResourcesPageSettings = cache(async (): Promise<ResourcesPageSet
 
 export const getResources = async (): Promise<Resource[]> => {
   const resources = await client.withConfig({ useCdn: false }).fetch<ResourceDocument[]>(groq`
-    *[_type == "resource" && !(_id in path("drafts.**")) && defined(name) && (defined(url) || count(downloadLinks[defined(url)]) > 0)]
+    *[_type == "resource" && !(_id in path("drafts.**")) && defined(name) && (paid == true || defined(url) || count(downloadLinks[defined(url)]) > 0)]
       | order(publishedAt desc, _createdAt desc) {
         _id,
         name,
         summary,
         titleColor,
-        downloadLinks[]{name, url},
-        url,
+        paid,
+        "productId": product._ref,
+        paid != true => {downloadLinks[]{name, url}, url},
         publishedAt,
         format,
         size,

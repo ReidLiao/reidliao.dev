@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { AvatarPicture } from '~/components/AvatarPicture'
+import { PurchaseBlock } from '~/components/PurchaseBlock'
 import { Badge } from '~/components/shadcn/badge'
 import { Button } from '~/components/shadcn/button'
 import { Card, CardDescription } from '~/components/shadcn/card'
@@ -60,7 +61,9 @@ function ResourceCard({ resource }: { resource: Resource }) {
                 反馈
               </Link>
             </Button>
-            {resource.downloadLinks.map((link, index) => (
+            {resource.paid ? (
+              <PurchaseBlock source={{ id: resource._id, kind: 'resource', product: resource.productId ?? '' }} />
+            ) : resource.downloadLinks.map((link, index) => (
               <ResourceDownloadButton
                 key={link.url}
                 name={resource.name}

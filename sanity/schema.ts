@@ -8,6 +8,7 @@ import donor from './schemas/donor'
 import friendLink from './schemas/friendLink'
 import offerSupplier from './schemas/offerSupplier'
 import post from './schemas/post'
+import product from './schemas/product'
 import project from './schemas/project'
 import resource from './schemas/resource'
 import settings from './schemas/settings'
@@ -21,6 +22,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     donor,
     friendLink,
     blockContent,
+    product,
     project,
     resource,
     offerSupplier,

@@ -21,6 +21,7 @@ import { PortableTextDownload } from '~/components/portable-text/PortableTextDow
 import { PortableTextImage } from '~/components/portable-text/PortableTextImage'
 import { PortableTextTweet } from '~/components/portable-text/PortableTextTweet'
 import { PortableTextVideoEmbed } from '~/components/portable-text/PortableTextVideoEmbed'
+import { PurchaseBlock } from '~/components/PurchaseBlock'
 
 const retiredBlockTypes = new Set([
   'alertBlock',
@@ -201,6 +202,7 @@ const components: PortableTextComponents = {
 export function PostPortableText(props: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   value: any
+  postId?: string
   components?: PortableTextComponents
 }) {
   const visibleBlocks = Array.isArray(props.value)
@@ -211,10 +213,26 @@ export function PostPortableText(props: {
       )
     : props.value
 
+  const renderers = props.components ?? components
+  const postId = props.postId
+  const hasPurchase = postId && Array.isArray(visibleBlocks) && visibleBlocks.some(
+    (block: { _type?: string }) => block?._type === 'purchase'
+  )
   return (
     <PortableText
       value={preserveOrderedListNumbering(visibleBlocks)}
-      components={props.components ?? components}
+      components={hasPurchase ? {
+        ...renderers,
+        types: {
+          ...renderers.types,
+          purchase: ({ value }: PortableTextComponentProps<unknown>) => {
+            const block = value as { kind: 'article' | 'download'; product?: { _ref?: string } }
+            return block.product?._ref ? (
+              <PurchaseBlock source={{ id: postId, product: block.product._ref, kind: block.kind }} />
+            ) : null
+          },
+        },
+      } : renderers}
     />
   )
 }

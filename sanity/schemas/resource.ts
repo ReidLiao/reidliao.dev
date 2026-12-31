@@ -30,6 +30,25 @@ export default defineType({
       },
     }),
     defineField({
+      name: 'paid', title: '是否付费', type: 'boolean', initialValue: false,
+      description: '付费前请清空公开网盘链接，已公开的链接请先在网盘更换。',
+      validation: (rule) => rule.custom((paid, { document }) =>
+        paid && (document?.url || (Array.isArray(document?.downloadLinks) && document.downloadLinks.length))
+          ? '请先删除免费链接和旧夸克链接，付费地址只存入产品。' : true),
+    }),
+    defineField({
+      name: 'product', title: '下载产品', type: 'reference', to: [{ type: 'product' }],
+      options: { disableNew: true, filter: 'kind == "download" && _id in path("paid.*")' },
+      hidden: ({ document }) => !document?.paid,
+      validation: (rule) => rule.custom((ref, { document }) => document?.paid && !ref ? '请选择下载产品' : true),
+    }),
+    defineField({
+      name: 'price', title: '价格（元）', type: 'number',
+      description: '留空沿用产品价格，填写后仅用于本资源入口。相同产品只需购买一次。',
+      hidden: ({ document }) => !document?.paid,
+      validation: (rule) => rule.positive().precision(2),
+    }),
+    defineField({
       name: 'downloadLinks',
       title: '下载链接',
       type: 'array',
@@ -49,10 +68,10 @@ export default defineType({
         preview: { select: { title: 'name', subtitle: 'url' } },
       }],
       validation: (rule) => rule.custom((links, { document }) =>
-        links?.length || document?.url ? true : '请至少添加一个下载链接。'
+        document?.paid || links?.length || document?.url ? true : '请至少添加一个下载链接。'
       ),
     }),
-    defineField({ name: 'url', title: '旧夸克链接', type: 'url', hidden: true }),
+    defineField({ name: 'url', title: '旧夸克链接', type: 'url', hidden: ({ value }) => !value }),
     defineField({
       name: 'publishedAt',
       title: '发布时间',
