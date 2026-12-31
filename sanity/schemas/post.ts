@@ -120,7 +120,11 @@ export default defineType({
       type: 'blockContent',
       validation: (rule) => rule.custom((value) => {
         const blocks = (value ?? []) as { _type: string; kind?: string }[]
-        if (blocks.some((b) => b._type === 'purchase' && b.kind === 'article') && blocks.length !== 1) {
+        const purchaseBlocks = blocks.filter((block) => block._type === 'purchase')
+        if (
+          purchaseBlocks.length > 1 &&
+          purchaseBlocks.some((block) => block.kind === 'article')
+        ) {
           return '付费阅读文章只能放一个购买块。请将全文写入对应的私有产品，公开简介填在上方。'
         }
         return true
