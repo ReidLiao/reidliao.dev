@@ -13,6 +13,47 @@ export type Donor = {
   message?: string | null
 }
 
+export type ChangelogKind = 'release' | 'update' | 'milestone'
+
+export type ChangelogEntry = {
+  _id: string
+  date: string
+  title: string
+  version?: string | null
+  kind: ChangelogKind
+  detail: string
+  highlights?: string[] | null
+}
+
+export const getChangelogsQuery = () =>
+  groq`
+  *[_type == "changelog" && !(_id in path("drafts.**"))]
+    | order(date desc, coalesce(sortOrder, 0) desc, _createdAt desc) {
+      _id,
+      date,
+      title,
+      version,
+      kind,
+      detail,
+      highlights
+    }
+  `
+
+export const getChangelogs = async () => {
+  try {
+    return (
+      (await client.withConfig({ useCdn: false }).fetch<ChangelogEntry[]>(
+        getChangelogsQuery(),
+        {},
+        { next: { tags: ['changelogs'], revalidate: 60 } }
+      )) ?? []
+    )
+  } catch (error) {
+    console.error('[Sanity changelogs]', error)
+    return []
+  }
+}
+
 export type FriendLink = {
   _id: string
   siteName: string

@@ -28,11 +28,9 @@ import { PeekabooLink } from '~/components/links/PeekabooLink'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
-import { WechatSubscribe } from '~/components/WechatSubscribe'
 import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
-import { seo } from '~/lib/seo'
-import { changelog } from '~/lib/site-changelog'
+import { getChangelogs } from '~/sanity/queries'
 
 import {
   AboutChangelogTimeline,
@@ -161,11 +159,35 @@ const techStack = [
   },
 ] as const
 
+const contactLinks = [
+  {
+    href: '/guestbook',
+    icon: MessageSquare,
+    title: '留言墙',
+    detail: '交流技术折腾或反馈失效链接',
+  },
+  {
+    href: '/links',
+    icon: Link2,
+    title: '友情链接与申请',
+    detail: '查看已审核名单或提交友链申请',
+  },
+  {
+    href: '/vps',
+    icon: Server,
+    title: '自用机房',
+    detail: '长期跑站实测的 VPS 与线路优惠',
+  },
+  {
+    href: '/donate',
+    icon: Heart,
+    title: '捐赠支持',
+    detail: '支持本站 VPS 与域名续费',
+  },
+] as const
+
 const interactiveCardClassName =
   'group rounded-[20px] border border-zinc-200/85 bg-white/85 p-6 shadow-[0_2px_12px_-4px_rgba(9,9,11,0.04)] transition-all duration-200 ease-out hover:-translate-y-1 hover:border-emerald-700/35 hover:shadow-[0_18px_36px_-14px_rgba(4,120,87,0.16)] motion-reduce:hover:translate-y-0 sm:p-7 dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:shadow-none dark:hover:border-emerald-400/35 dark:hover:shadow-[0_18px_36px_-14px_rgba(52,211,153,0.14)]'
-
-const latestRelease = changelog.find((entry) => Boolean(entry.version))
-const latestEntry = changelog[0]
 
 export const metadata = {
   title,
@@ -216,7 +238,7 @@ function SectionHeading({
         {/* 大号幽灵数字 */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-2 right-0 font-mono text-7xl leading-none font-bold tracking-tighter text-zinc-900/[0.055] select-none sm:static sm:shrink-0 sm:text-8xl lg:text-[96px] dark:text-white/[0.055]"
+          className="pointer-events-none absolute top-0 right-0 font-mono text-7xl leading-[0.85] font-bold tracking-tighter text-zinc-900/[0.055] select-none sm:static sm:shrink-0 sm:translate-y-1 sm:text-8xl sm:leading-[0.82] lg:text-[96px] dark:text-white/[0.055]"
         >
           {index}
         </span>
@@ -225,7 +247,13 @@ function SectionHeading({
   )
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const changelog = await getChangelogs()
+  const latestRelease = changelog.find(
+    (entry) => entry.kind === 'release' && Boolean(entry.version)
+  )
+  const latestEntry = changelog[0]
+
   return (
     <Container.Outer>
       <div className="relative px-4 sm:px-8 lg:px-8">
@@ -291,13 +319,28 @@ export default function AboutPage() {
                   关于 青柠夜栈
                 </h1>
 
-                <p className="mt-7 max-w-2xl text-base leading-[1.9] text-zinc-700 sm:text-[17px] dark:text-zinc-300">
-                  <Balancer>{seo.description}</Balancer>
+                <p className="mt-7 max-w-xl text-base leading-[1.95] text-zinc-600 sm:text-[17px] dark:text-zinc-400">
+                  <Balancer>
+                    我是青柠夜栈的站长，专注
+                    <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      全栈建站
+                    </strong>
+                    、
+                    <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      Docker 自建
+                    </strong>
+                    与
+                    <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      系统运维
+                    </strong>
+                    实践。分享踩过坑的笔记、自用云服务与软件工具。保持好奇，折腾不止。
+                  </Balancer>
                 </p>
 
-                <p className="mt-5 max-w-2xl text-[15px] leading-[1.9] text-zinc-600 sm:text-base dark:text-zinc-400">
-                  我维护着这台服务器的每一个细节：从 Docker 镜像构建、Nginx 反代，到
-                  Redis 缓存、认证与邮件通知。写博客、搭服务、测工具——保持好奇，折腾不止。
+                <p className="mt-4 max-w-xl text-[15px] leading-[1.95] text-zinc-600 sm:text-base dark:text-zinc-400">
+                  我维护这台服务器的每个细节：Docker 镜像、Nginx 反代、Redis 缓存，以及
+                  <span className="whitespace-nowrap">认证与邮件通知</span>
+                  。写博客、搭服务、测工具。
                 </p>
 
                 <div className="mt-10 flex flex-wrap items-center gap-3">
@@ -417,7 +460,7 @@ export default function AboutPage() {
           </section>
 
           {/* 01 - 05 主章节：通栏大标题 + 幽灵数字，章节间距统一 96px (space-y-24) */}
-          <div className="space-y-24 pb-16 sm:pb-20">
+          <div className="space-y-24 pb-0">
             {/* 01 · 博客定位（内容定位 4 张卡 + 下载策略） */}
             <section id="content-focus">
               <SectionHeading
@@ -579,7 +622,7 @@ export default function AboutPage() {
                     {deployReasons.map((item) => (
                       <div
                         key={item.title}
-                        className="rounded-[20px] border border-zinc-200/80 bg-zinc-50/75 p-6 dark:border-zinc-800/85 dark:bg-zinc-900/45"
+                        className="rounded-[20px] border border-zinc-200/80 bg-zinc-50/75 p-6 sm:p-7 dark:border-zinc-800/85 dark:bg-zinc-900/45"
                       >
                         <h4 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                           {item.title}
@@ -638,7 +681,7 @@ export default function AboutPage() {
               </div>
             </section>
 
-            {/* 05 · 联系与互动 */}
+            {/* 05 · 联系与互动：左 2/3（邮箱大卡 + 4 条 72px 列表）+ 右 1/3（顶底拉齐垂直居中二维码卡） */}
             <section id="contact">
               <SectionHeading
                 index="05"
@@ -646,27 +689,53 @@ export default function AboutPage() {
                 subtitle="欢迎交流技术折腾、反馈链接问题，或提交友情链接申请。"
               />
 
-              <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-start">
-                {/* 渠道与站内入口网格 */}
-                <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-                  <div className={`${interactiveCardClassName} flex flex-col justify-between gap-4`}>
+              <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
+                {/* 移动端排第 1，桌面端在右列占 1/3 并与左列顶底拉齐 */}
+                <aside
+                  aria-label="微信公众号订阅"
+                  className="order-1 flex flex-col items-center justify-center rounded-[20px] border border-zinc-200/85 bg-white/85 px-6 py-8 text-center shadow-[0_2px_12px_-4px_rgba(9,9,11,0.04)] transition-colors duration-200 hover:border-emerald-700/35 lg:order-2 lg:col-span-1 dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:shadow-none dark:hover:border-emerald-400/35"
+                >
+                  <div className="flex flex-col items-center">
+                    <div className="w-fit shrink-0 rounded-2xl bg-white p-2.5 shadow-xs ring-1 ring-zinc-900/5 dark:bg-white/95 dark:shadow-none dark:ring-white/15">
+                      <Image
+                        src="/wechat-qrcode.png"
+                        alt="青柠夜栈 微信公众号二维码"
+                        width={200}
+                        height={200}
+                        className="block aspect-square size-[200px] shrink-0 rounded-xl object-contain"
+                        priority
+                      />
+                    </div>
+                    <p className="mt-5 max-w-[240px] text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                      微信扫一扫即可关注，获取技术折腾与运维笔记更新。
+                    </p>
+                    <p className="mt-2 font-mono text-xs tracking-wide text-zinc-500 dark:text-zinc-400">
+                      Tech · Life · Share
+                    </p>
+                  </div>
+                </aside>
+
+                {/* 移动端排第 2（先邮箱大卡，再 4 条列表行），桌面端在左列占 2/3 */}
+                <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1 lg:col-span-2">
+                  {/* 邮箱大卡 */}
+                  <div className="flex flex-col gap-4 rounded-[20px] border border-zinc-200/85 bg-white/85 p-6 shadow-[0_2px_12px_-4px_rgba(9,9,11,0.04)] transition-colors duration-200 hover:border-emerald-700/35 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:shadow-none dark:hover:border-emerald-400/35">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      <div className="flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                         <Mail
                           aria-hidden="true"
                           className="size-4 text-emerald-700 dark:text-emerald-400"
                         />
                         电子邮箱
                       </div>
-                      <p className="mt-2 break-all font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                      <p className="mt-1.5 break-all font-mono text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-100">
                         hi@reidliao.dev
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                       <CopyEmailButton email="hi@reidliao.dev" />
                       <a
                         href="mailto:hi@reidliao.dev"
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-700/10 dark:text-emerald-400 dark:hover:bg-emerald-400/10"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-emerald-700 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-emerald-400"
                       >
                         发送邮件
                         <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -674,88 +743,46 @@ export default function AboutPage() {
                     </div>
                   </div>
 
-                  <Link
-                    href="/links"
-                    className={`${interactiveCardClassName} flex flex-col justify-between gap-3`}
+                  {/* 4 条统一 72px 分隔线列表行 */}
+                  <nav
+                    aria-label="站内互动与服务入口"
+                    className="overflow-hidden rounded-[20px] border border-zinc-200/85 bg-white/85 shadow-[0_2px_12px_-4px_rgba(9,9,11,0.04)] transition-colors duration-200 hover:border-emerald-700/35 dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:shadow-none dark:hover:border-emerald-400/35"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-sm font-semibold text-zinc-900 transition-colors group-hover:text-emerald-700 dark:text-zinc-100 dark:group-hover:text-emerald-400">
-                        <span className="inline-flex items-center gap-2.5">
-                          <Link2
-                            aria-hidden="true"
-                            className="size-4 text-emerald-700 dark:text-emerald-400"
-                          />
-                          友情链接与申请
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="transition-transform group-hover:translate-x-0.5"
-                        >
-                          →
-                        </span>
-                      </div>
-                      <p className="mt-2.5 text-sm leading-[1.8] text-zinc-600 dark:text-zinc-400">
-                        查看已审核名单或提交友链申请。
-                      </p>
-                    </div>
-                  </Link>
-
-                  <Link
-                    href="/guestbook"
-                    className={`${interactiveCardClassName} flex items-center justify-between gap-3`}
-                  >
-                    <span className="inline-flex items-center gap-2.5 text-sm font-medium text-zinc-800 group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-400">
-                      <MessageSquare
-                        aria-hidden="true"
-                        className="size-4 text-emerald-700 dark:text-emerald-400"
-                      />
-                      留言墙交流与链接反馈
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-700 dark:group-hover:text-emerald-400"
-                    >
-                      →
-                    </span>
-                  </Link>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Link
-                      href="/vps"
-                      className="group flex items-center justify-between gap-2 rounded-[20px] border border-zinc-200/85 bg-white/85 px-4 py-5 text-sm font-medium text-zinc-800 shadow-[0_2px_12px_-4px_rgba(9,9,11,0.04)] transition-all duration-200 hover:-translate-y-1 hover:border-emerald-700/35 hover:text-emerald-700 hover:shadow-[0_14px_28px_-12px_rgba(4,120,87,0.16)] motion-reduce:hover:translate-y-0 dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:text-zinc-200 dark:shadow-none dark:hover:border-emerald-400/35 dark:hover:text-emerald-400"
-                    >
-                      <span className="inline-flex min-w-0 items-center gap-2 truncate">
-                        <Server
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
-                        />
-                        <span className="truncate">自用机房</span>
-                      </span>
-                      <span aria-hidden="true" className="shrink-0 text-zinc-400">
-                        →
-                      </span>
-                    </Link>
-
-                    <Link
-                      href="/donate"
-                      className="group flex items-center justify-between gap-2 rounded-[20px] border border-zinc-200/85 bg-white/85 px-4 py-5 text-sm font-medium text-zinc-800 shadow-[0_2px_12px_-4px_rgba(9,9,11,0.04)] transition-all duration-200 hover:-translate-y-1 hover:border-emerald-700/35 hover:text-emerald-700 hover:shadow-[0_14px_28px_-12px_rgba(4,120,87,0.16)] motion-reduce:hover:translate-y-0 dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:text-zinc-200 dark:shadow-none dark:hover:border-emerald-400/35 dark:hover:text-emerald-400"
-                    >
-                      <span className="inline-flex min-w-0 items-center gap-2 truncate">
-                        <Heart
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
-                        />
-                        <span className="truncate">捐赠支持</span>
-                      </span>
-                      <span aria-hidden="true" className="shrink-0 text-zinc-400">
-                        →
-                      </span>
-                    </Link>
-                  </div>
+                    <ul className="divide-y divide-zinc-200/80 dark:divide-zinc-800/85">
+                      {contactLinks.map((item) => {
+                        const Icon = item.icon
+                        return (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              className="group flex min-h-[72px] items-center justify-between gap-4 px-5 py-3 transition-colors duration-150 hover:bg-zinc-50/90 sm:h-[72px] sm:px-6 dark:hover:bg-zinc-800/45"
+                            >
+                              <div className="flex min-w-0 items-center gap-4">
+                                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100/90 text-emerald-700 ring-1 ring-zinc-200/80 transition-colors group-hover:bg-emerald-700/10 group-hover:ring-emerald-700/20 dark:bg-zinc-800/80 dark:text-emerald-400 dark:ring-zinc-700/80 dark:group-hover:bg-emerald-400/10 dark:group-hover:ring-emerald-400/25">
+                                  <Icon aria-hidden="true" className="size-4" />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-semibold text-zinc-900 transition-colors group-hover:text-emerald-700 dark:text-zinc-100 dark:group-hover:text-emerald-400">
+                                    {item.title}
+                                  </p>
+                                  <p className="mt-0.5 leading-snug text-xs text-zinc-500 sm:truncate dark:text-zinc-400">
+                                    {item.detail}
+                                  </p>
+                                </div>
+                              </div>
+                              <span
+                                aria-hidden="true"
+                                className="shrink-0 text-sm text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-emerald-700 dark:group-hover:text-emerald-400"
+                              >
+                                →
+                              </span>
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </nav>
                 </div>
-
-                {/* 微信公众号订阅卡片 */}
-                <WechatSubscribe className="max-w-none rounded-[20px] border-zinc-200/85 bg-white/85 p-6 shadow-[0_2px_12px_-4px_rgba(9,9,11,0.04)] sm:p-7 dark:border-zinc-800/90 dark:bg-zinc-900/60 dark:shadow-none" />
               </div>
             </section>
           </div>
@@ -765,4 +792,4 @@ export default function AboutPage() {
   )
 }
 
-export const revalidate = 3600
+export const revalidate = 60

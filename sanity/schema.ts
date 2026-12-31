@@ -4,6 +4,7 @@ import { readingTimeType } from '~/sanity/schemas/types/readingTime'
 
 import blockContent, { downloadItem } from './schemas/blockContent'
 import category from './schemas/category'
+import changelog from './schemas/changelog'
 import donor from './schemas/donor'
 import friendLink from './schemas/friendLink'
 import offerSupplier from './schemas/offerSupplier'
@@ -19,6 +20,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     downloadItem,
     post,
     category,
+    changelog,
     donor,
     friendLink,
     blockContent,

@@ -5,8 +5,8 @@ import { Check, ChevronDown, Copy } from 'lucide-react'
 import React, { useMemo, useState } from 'react'
 
 import { Badge } from '~/components/shadcn/badge'
-import type { ChangelogEntry } from '~/lib/site-changelog'
 import { cn } from '~/lib/utils'
+import type { ChangelogEntry } from '~/sanity/queries'
 
 export function AboutHeroReveal({
   children,
@@ -55,6 +55,7 @@ function ChangelogRow({
   isLatest: boolean
 }) {
   const tags = entry.highlights?.slice(0, 3) ?? []
+  const versionLabel = entry.kind === 'release' ? entry.version?.trim() : ''
 
   return (
     <li className="relative pl-6 md:grid md:grid-cols-[164px_minmax(0,1fr)] md:gap-x-10 md:pl-0">
@@ -62,10 +63,10 @@ function ChangelogRow({
       <span
         aria-hidden="true"
         className={cn(
-          'absolute top-2 -left-[5.5px] size-2.5 rounded-full border-2 md:hidden',
+          'absolute top-[7px] -left-[5.5px] size-2.5 rounded-full border-2 md:hidden',
           isLatest
             ? 'border-emerald-700 bg-lime-400 shadow-[0_0_0_3px_rgba(4,120,87,0.14)] dark:border-emerald-400 dark:bg-lime-400 dark:shadow-[0_0_0_3px_rgba(52,211,153,0.18)]'
-            : entry.version
+            : versionLabel
               ? 'border-emerald-700 bg-zinc-50 dark:border-emerald-400 dark:bg-zinc-950'
               : 'border-zinc-300 bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950'
         )}
@@ -79,12 +80,12 @@ function ChangelogRow({
         >
           {entry.date}
         </time>
-        {entry.version ? (
+        {versionLabel ? (
           <Badge
             variant="version"
             className="border-zinc-900 bg-zinc-950 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-tight text-white ring-zinc-900/20 dark:border-zinc-700 dark:bg-black dark:text-zinc-100 dark:ring-white/15"
           >
-            {entry.version}
+            {versionLabel}
           </Badge>
         ) : entry.kind === 'update' ? (
           <Badge
@@ -106,10 +107,10 @@ function ChangelogRow({
         <span
           aria-hidden="true"
           className={cn(
-            'absolute top-2 -left-[5.5px] hidden size-2.5 rounded-full border-2 md:block',
+            'absolute top-[7px] -left-[5.5px] hidden size-2.5 rounded-full border-2 md:block',
             isLatest
               ? 'border-emerald-700 bg-lime-400 shadow-[0_0_0_4px_rgba(4,120,87,0.14)] dark:border-emerald-400 dark:bg-lime-400 dark:shadow-[0_0_0_4px_rgba(52,211,153,0.18)]'
-              : entry.version
+              : versionLabel
                 ? 'border-emerald-700 bg-zinc-50 dark:border-emerald-400 dark:bg-zinc-950'
                 : 'border-zinc-300 bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-950'
           )}
@@ -182,7 +183,11 @@ export function AboutChangelogTimeline({
     }
   }, [entries, filter])
 
-  const latestKey = `${entries[0]?.date}-${entries[0]?.title}`
+  const latestId = entries[0]?._id
+  const earlyRange =
+    earlyEntries.length > 0
+      ? `${earlyEntries[earlyEntries.length - 1]?.date} – ${earlyEntries[0]?.date}`
+      : ''
 
   return (
     <div className="min-w-0">
@@ -237,19 +242,16 @@ export function AboutChangelogTimeline({
 
       {/* 主时间线列表 */}
       <ol className="mt-10 space-y-9 border-l border-zinc-200/90 md:space-y-11 md:border-l-0 dark:border-zinc-800">
-        {primaryEntries.map((entry) => {
-          const key = `${entry.date}-${entry.title}`
-          return (
-            <ChangelogRow
-              key={key}
-              entry={entry}
-              isLatest={key === latestKey}
-            />
-          )
-        })}
+        {primaryEntries.map((entry) => (
+          <ChangelogRow
+            key={entry._id}
+            entry={entry}
+            isLatest={entry._id === latestId}
+          />
+        ))}
       </ol>
 
-      {/* 早期建站里程碑（2026-04 ~ 2026-07）平滑展开 */}
+      {/* 早期建站里程碑平滑展开 */}
       {earlyEntries.length > 0 ? (
         <div className="mt-10">
           <div className="md:pl-[204px]">
@@ -262,7 +264,7 @@ export function AboutChangelogTimeline({
               <span>
                 {showEarly
                   ? '收起早期筹备与上线记录'
-                  : `展开早期筹备与上线记录（${earlyEntries.length} 条 · 2026-04 – 2026-07）`}
+                  : `展开早期筹备与上线记录（${earlyEntries.length} 条 · ${earlyRange}）`}
               </span>
               <ChevronDown
                 aria-hidden="true"
@@ -286,7 +288,7 @@ export function AboutChangelogTimeline({
                 <ol className="mt-9 space-y-8 border-l border-zinc-200/80 md:space-y-10 md:border-l-0 dark:border-zinc-800">
                   {earlyEntries.map((entry) => (
                     <ChangelogRow
-                      key={`${entry.date}-${entry.title}`}
+                      key={entry._id}
                       entry={entry}
                       isLatest={false}
                     />
@@ -318,22 +320,17 @@ export function CopyEmailButton({ email }: { email: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-zinc-50 px-3 py-1.5 font-mono text-xs text-zinc-700 transition hover:border-emerald-700/40 hover:text-emerald-700 active:scale-[0.98] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-emerald-400/40 dark:hover:text-emerald-400"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-emerald-800 active:scale-[0.98] dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300"
       aria-label={`复制邮箱地址 ${email}`}
     >
       {copied ? (
         <>
-          <Check
-            aria-hidden="true"
-            className="size-3.5 text-emerald-700 dark:text-emerald-400"
-          />
-          <span className="text-emerald-700 dark:text-emerald-400">
-            已复制：{email}
-          </span>
+          <Check aria-hidden="true" className="size-3.5" />
+          <span>已复制：{email}</span>
         </>
       ) : (
         <>
-          <Copy aria-hidden="true" className="size-3.5 text-zinc-400" />
+          <Copy aria-hidden="true" className="size-3.5" />
           <span>复制邮箱</span>
         </>
       )}

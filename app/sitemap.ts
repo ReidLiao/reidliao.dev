@@ -6,7 +6,6 @@ import { db } from '~/db'
 import { guestbook } from '~/db/schema'
 import { url } from '~/lib'
 import { getPublicSitePosts, publicSitePages } from '~/lib/public-site-pages'
-import { changelog } from '~/lib/site-changelog'
 import { client } from '~/sanity/lib/client'
 
 function newest(dates: unknown[]) {
@@ -25,12 +24,14 @@ async function getSectionDates() {
     resource: string | null
     donor: string | null
     friendLink: string | null
+    changelog: string | null
   }>(groq`{
     "settings": *[_type == "settings" && _id == "settings"][0]._updatedAt,
     "project": (*[_id == "settings"][0].projects[]-> | order(_updatedAt desc))[0]._updatedAt,
     "resource": *[_type == "resource" && !(_id in path("drafts.**")) && defined(name) && (defined(url) || count(downloadLinks[defined(url)]) > 0)] | order(_updatedAt desc)[0]._updatedAt,
     "donor": *[_type == "donor" && !(_id in path("drafts.**"))] | order(_updatedAt desc)[0]._updatedAt,
-    "friendLink": *[_type == "friendLink" && approved == true && !(_id in path("drafts.**"))] | order(_updatedAt desc)[0]._updatedAt
+    "friendLink": *[_type == "friendLink" && approved == true && !(_id in path("drafts.**"))] | order(_updatedAt desc)[0]._updatedAt,
+    "changelog": *[_type == "changelog" && !(_id in path("drafts.**"))] | order(date desc)[0].date
   }`, {}, { next: { revalidate: 60 } })
 }
 
@@ -63,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/vps': newest([sections?.settings, sections?.project]),
     '/donate': newest([sections?.donor]),
     '/guestbook': guestbookDate,
-    '/about': newest(changelog.map(({ date }) => date)),
+    '/about': newest([sections?.changelog]),
     '/links': newest([sections?.friendLink]),
     '/resources': newest([sections?.settings, sections?.resource]),
   }
