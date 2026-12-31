@@ -1,9 +1,11 @@
 import { type Metadata } from 'next'
 
+import { ArticleShare } from '~/components/ArticleShare'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
+import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getResources, getResourcesPageSettings } from '~/sanity/queries/resources'
 
@@ -54,6 +56,12 @@ export default async function ResourcesPage() {
           { name: '首页', path: '/' },
           { name: title, path: '/resources' },
         ]}
+      />
+      <ArticleShare
+        label="分享页面"
+        title={title}
+        description={description || defaultDescription}
+        url={new URL('/resources', env.NEXT_PUBLIC_SITE_URL).href}
       />
       <PageHeader title={title} pagePath="/resources" description={description} />
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { FileArchive, FileText } from 'lucide-react'
+import { Disc3, FileArchive, FileText, FolderDown } from 'lucide-react'
 import React from 'react'
 
 import { ClipboardCheckIcon, ClipboardDataIcon } from '~/assets'
@@ -218,18 +218,14 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
   // The published Windows mirror list explicitly documents this block as ISO images.
   const windowsMirror =
     value._key === 'cac33ff403e0' && value.title === 'Windows 官方镜像库'
-  const ledgerRelease =
-    value.title === '0xLedger' && formatVersion(active.version) === 'v6.0.1'
-  const compactLayout = windowsMirror || ledgerRelease
   const documentedFormat = windowsMirror ? '.iso' : undefined
+  const sampleFormatFor = (file: DownloadFile) =>
+    value._key === 'ab8295e64036' &&
+    file._key === 'b2609abba863' &&
+    file.version === '2.0'
+      ? '.zip'
+      : undefined
   const options = files.map((file, index) => {
-    // The test article's v2.0 sample has no extension in its URL.
-    const sampleFormat =
-      value._key === 'ab8295e64036' &&
-      file._key === 'b2609abba863' &&
-      file.version === '2.0'
-        ? '.zip'
-        : undefined
     const label = fileLabel(file, files, index)
     if (windowsMirror) {
       return label
@@ -243,27 +239,55 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
     return [
       label,
       fileSize(file),
-      fileFormat(file) ?? documentedFormat ?? sampleFormat,
+      fileFormat(file) ?? documentedFormat ?? sampleFormatFor(file),
     ]
       .filter(Boolean)
       .join(' · ')
   })
+  const activeFormat =
+    fileFormat(active) ?? documentedFormat ?? sampleFormatFor(active)
   const fileName =
     active.label?.trim() ||
-    (ledgerRelease ? '0xLedger-v6.0.1-release.zip' : value.title)
+    (value.title.trim() === '0xLedger' && formatVersion(active.version) === 'v6.0.1'
+      ? '0xLedger-v6.0.1-release.zip'
+      : value.title)
+  const versionText = formatVersion(active.version)
+  const singleFileMeta = [
+    versionText &&
+    !fileName.toLowerCase().includes(versionText.toLowerCase())
+      ? versionText
+      : null,
+    fileSize(active),
+    activeFormat &&
+    !fileName.toLowerCase().endsWith(activeFormat.toLowerCase())
+      ? activeFormat
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const FileIcon =
     /\.(zip|rar|7z|tar\.gz|tgz)$/i.test(fileName) ||
-    /^(\.zip|\.rar|\.7z|\.tar\.gz|\.tgz)$/.test(fileFormat(active) ?? '')
+    /^(\.zip|\.rar|\.7z|\.tar\.gz|\.tgz)$/.test(activeFormat ?? '')
       ? FileArchive
       : FileText
+  const HeaderIcon =
+    /\.(iso|img)$/i.test(fileName) ||
+    /^(\.iso|\.img)$/.test(activeFormat ?? '')
+      ? Disc3
+      : FolderDown
   const platform =
     active.platform && active.platform !== 'any'
       ? (platformLabel[active.platform] ?? active.platform)
       : null
-  const meta = [platform, active.arch, active.language]
+  const updatedAt = active.updatedAt?.trim() || value.updatedAt?.trim()
+  const platformSpec = [platform, active.arch].filter(Boolean).join(' · ')
+  const extraSpec = [
+    active.language,
+    windowsMirror && fileSize(active),
+    windowsMirror && activeFormat,
+  ]
     .filter(Boolean)
     .join(' · ')
-  const updatedAt = active.updatedAt?.trim() || value.updatedAt?.trim()
   const checksum = active.checksum?.trim()
   const hashLabel = checksum ? checksumLabel(checksum) : null
   const hashFeedback =
@@ -278,199 +302,178 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
     }
   }
 
-  const shortHash =
-    windowsMirror && hashLabel === 'SHA-256' ? checksum : undefined
+  const isAsciiFileName = /^[\x20-\x7E]+$/.test(fileName)
   const extractCode = value.extractCode
   const note = value.note
+  const actionButton = (
+    <Button
+      asChild
+      variant="download"
+      className="group min-h-11 w-auto max-w-full shrink-0 gap-2 rounded-xl bg-zinc-950 pr-4 pl-5 text-sm font-semibold tracking-tight text-white shadow-[0_1px_2px_rgba(0,0,0,0.12),0_4px_12px_-2px_rgba(0,0,0,0.18)] transition hover:bg-zinc-800 hover:shadow-[0_2px_4px_rgba(0,0,0,0.16),0_8px_18px_-4px_rgba(0,0,0,0.24)] active:scale-[0.985] active:bg-zinc-900 active:text-white dark:bg-zinc-950 dark:text-white dark:ring-1 dark:ring-zinc-700 dark:hover:bg-zinc-800 dark:hover:ring-zinc-600 dark:active:bg-zinc-900 dark:active:text-white"
+    >
+      <a href={active.url} target="_blank" rel="noopener noreferrer">
+        前往下载
+        <span
+          aria-hidden="true"
+          className="transition-transform duration-200 group-hover:translate-x-0.5"
+        >
+          →
+        </span>
+      </a>
+    </Button>
+  )
+  const fileRow = (
+    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+      <span
+        aria-hidden="true"
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50/80 text-zinc-700 shadow-2xs dark:border-zinc-700/80 dark:bg-zinc-800/60 dark:text-zinc-200"
+      >
+        <FileIcon className="size-4" />
+      </span>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span
+          className={`min-w-0 text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100 ${isAsciiFileName ? 'font-mono' : ''}`}
+        >
+          {fileName}
+        </span>
+        {singleFileMeta && (
+          <span className="text-xs wrap-anywhere text-zinc-600 tabular-nums dark:text-zinc-400">
+            {singleFileMeta}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+  const hashRow = checksum ? (
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+      <span className="shrink-0 font-mono text-[11px] leading-none font-medium tracking-wider uppercase">
+        {hashLabel}
+      </span>
+      <code
+        title={checksum}
+        className="min-w-0 font-mono text-xs leading-5 wrap-anywhere text-zinc-800 dark:text-zinc-200"
+      >
+        {checksum.length > 20
+          ? `${checksum.slice(0, 8)}…${checksum.slice(-8)}`
+          : checksum}
+      </code>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className={`h-7 shrink-0 rounded-md px-2.5 py-0 text-xs ${
+          hashFeedback?.success
+            ? 'border-emerald-700/50 text-emerald-700 dark:border-emerald-400/50 dark:text-emerald-400'
+            : 'border-zinc-300 text-zinc-700 dark:border-zinc-700 dark:text-zinc-200'
+        }`}
+        aria-label={`复制 ${hashLabel}`}
+        onClick={() => copyText(checksum, 'hash')}
+      >
+        {hashFeedback
+          ? hashFeedback.success
+            ? '已复制'
+            : '复制失败'
+          : '复制'}
+      </Button>
+    </div>
+  ) : null
 
   return (
     <Card
       as="aside"
       data-blockid={value._key}
-      className={`not-prose my-6 min-w-0 overflow-hidden rounded-[18px] shadow-sm ${compactLayout ? 'w-full' : 'max-w-xl'}`}
+      className="not-prose my-6 w-full min-w-0 overflow-hidden rounded-[18px] border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_36px_-16px_rgba(0,0,0,0.65)]"
     >
-      <div
-        className={
-          compactLayout
-            ? 'flex min-w-0 flex-col gap-3 p-6'
-            : 'grid min-w-0 sm:grid-cols-[minmax(0,1fr)_216px]'
-        }
-      >
-        <div
-          className={
-            compactLayout ? 'min-w-0 space-y-2' : 'min-w-0 space-y-3 p-6'
-          }
-        >
-          <header className="min-w-0 space-y-1">
-            {!compactLayout && (
-              <p className="font-mono text-[11px] font-medium tracking-wide text-zinc-600 dark:text-zinc-400">
-                下载
-              </p>
-            )}
-            <h4 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+      <div className="flex min-w-0 flex-col p-4 sm:p-5">
+        <header className="min-w-0 space-y-2">
+          <div className="flex min-w-0 items-start gap-2">
+            <HeaderIcon
+              aria-hidden="true"
+              className="mt-[3px] size-[18px] shrink-0 text-zinc-700 sm:mt-[3.5px] sm:size-5 dark:text-zinc-300"
+            />
+            <h4 className="min-w-0 text-lg leading-snug font-bold tracking-[-0.02em] wrap-anywhere text-zinc-950 sm:text-[20px] dark:text-zinc-50">
               {value.title}
             </h4>
-            {compactLayout ? (
-              <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
-                <div className="flex min-w-0 flex-wrap gap-1.5">
-                  {[source && `来源 ${source}`, active.arch, active.language]
-                    .filter(Boolean)
-                    .map((label) => (
-                      <span
-                        key={label}
-                        className="rounded bg-zinc-100 px-1.5 py-0.5 whitespace-nowrap dark:bg-zinc-800"
-                      >
-                        {label}
-                      </span>
-                    ))}
-                </div>
-                <div className="leading-relaxed wrap-anywhere empty:hidden">
-                  {[
-                    platform,
-                    updatedAt && `更新 ${formatUpdatedAt(updatedAt)}`,
-                    windowsMirror && fileSize(active),
-                    windowsMirror && (fileFormat(active) ?? documentedFormat),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </div>
-              </div>
-            ) : source || updatedAt || meta ? (
-              <p className="text-xs leading-relaxed text-zinc-600 tabular-nums dark:text-zinc-400">
-                {source ? `来源 ${source}` : null}
-                {updatedAt ? (
-                  <>
-                    {source ? ' · ' : null}
-                    <span className="whitespace-nowrap">
-                      更新{' '}
-                      <time dateTime={updatedAt}>
-                        {formatUpdatedAt(updatedAt)}
-                      </time>
-                    </span>
-                  </>
-                ) : null}
-                {meta ? `${source || updatedAt ? ' · ' : ''}${meta}` : null}
-              </p>
-            ) : null}
-          </header>
-
-          {files.length > 1 ? (
-            <div className={windowsMirror ? 'w-full min-w-0' : undefined}>
-              <DownloadFileSelect
-                selected={safeIndex}
-                options={options}
-                onSelect={setSelected}
-              />
-            </div>
-          ) : ledgerRelease ? (
-            <div className="flex w-full min-w-0 items-start gap-2">
-              <FileIcon
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-zinc-600 dark:text-zinc-400"
-              />
-              <div className="min-w-0 text-sm wrap-anywhere">
-                <span className="font-medium">{fileName}</span>
-                {fileSize(active) && (
-                  <span className="ml-2 text-xs text-zinc-600 dark:text-zinc-400">
-                    {fileSize(active)}
-                  </span>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1">
-              <div className="flex min-w-0 flex-1 items-start gap-2">
-                <FileIcon
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs empty:hidden">
+            {source && (
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-zinc-200/90 bg-zinc-50/80 px-2 py-0.5 font-medium text-zinc-800 dark:border-zinc-700/80 dark:bg-zinc-800/70 dark:text-zinc-100">
+                <span
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-zinc-600 dark:text-zinc-400"
+                  className="size-1.5 shrink-0 rounded-full bg-emerald-700 dark:bg-emerald-400"
                 />
-                <span className="min-w-0 text-sm font-medium wrap-anywhere">
-                  {fileName}
-                </span>
-              </div>
-              <span className="max-w-full text-xs leading-relaxed wrap-anywhere text-zinc-600 dark:text-zinc-400">
-                {options[0]}
+                <span className="truncate">来源 {source}</span>
               </span>
-            </div>
-          )}
-          {shortHash && (
-            <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-              <span>SHA-256</span>
-              <code className="min-w-0 font-mono wrap-anywhere">
-                {shortHash.slice(0, 8)}…{shortHash.slice(-8)}
-              </code>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-md"
-                aria-label="复制 SHA-256"
-                onClick={() => copyText(shortHash, 'hash')}
-              >
-                {hashFeedback
-                  ? hashFeedback.success
-                    ? '已复制'
-                    : '复制失败'
-                  : '复制'}
-              </Button>
-            </div>
-          )}
-        </div>
+            )}
+            {platformSpec && (
+              <span className="inline-flex max-w-full items-center rounded-md border border-zinc-200/80 bg-zinc-50/70 px-2 py-0.5 text-zinc-600 dark:border-zinc-700/70 dark:bg-zinc-800/50 dark:text-zinc-300">
+                <span className="truncate">{platformSpec}</span>
+              </span>
+            )}
+            {updatedAt && (
+              <span className="inline-flex max-w-full items-center rounded-md border border-zinc-200/80 bg-zinc-50/70 px-2 py-0.5 text-zinc-600 tabular-nums dark:border-zinc-700/70 dark:bg-zinc-800/50 dark:text-zinc-300">
+                <span className="truncate">
+                  更新{' '}
+                  <time dateTime={updatedAt}>{formatUpdatedAt(updatedAt)}</time>
+                </span>
+              </span>
+            )}
+            {extraSpec && (
+              <span className="inline-flex max-w-full items-center rounded-md border border-zinc-200/80 bg-zinc-50/70 px-2 py-0.5 text-zinc-600 tabular-nums dark:border-zinc-700/70 dark:bg-zinc-800/50 dark:text-zinc-300">
+                <span className="truncate">{extraSpec}</span>
+              </span>
+            )}
+          </div>
+        </header>
 
-        <div
-          className={
-            compactLayout
-              ? 'min-w-0 self-start'
-              : 'min-w-0 bg-zinc-100/80 p-6 sm:border-l sm:border-zinc-200 dark:bg-zinc-800/50 dark:sm:border-zinc-800'
-          }
-        >
-          <Button
-            asChild
-            variant="download"
-            className={`min-h-11 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 active:bg-zinc-900 active:text-white dark:bg-zinc-950 dark:text-white dark:ring-1 dark:ring-zinc-700 dark:hover:bg-zinc-800 dark:active:bg-zinc-900 dark:active:text-white ${compactLayout ? 'w-auto px-3' : 'w-full justify-between'}`}
-          >
-            <a href={active.url} target="_blank" rel="noopener noreferrer">
-              前往下载
-              <span aria-hidden="true">→</span>
-            </a>
-          </Button>
+        <div className="mt-3 min-w-0 space-y-2.5 border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
+          {files.length > 1 ? (
+            hashRow ? (
+              <>
+                <div className="w-full min-w-0">
+                  <DownloadFileSelect
+                    selected={safeIndex}
+                    options={options}
+                    onSelect={setSelected}
+                    triggerClassName="min-h-11 rounded-xl border-zinc-200/90 bg-zinc-50/60 px-3.5 text-sm font-medium text-zinc-900 shadow-2xs hover:border-zinc-300 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-950/50 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
+                  />
+                </div>
+                <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  {hashRow}
+                  <div className="self-end sm:self-auto">{actionButton}</div>
+                </div>
+              </>
+            ) : (
+              <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <div className="min-w-0 flex-1">
+                  <DownloadFileSelect
+                    selected={safeIndex}
+                    options={options}
+                    onSelect={setSelected}
+                    triggerClassName="min-h-11 rounded-xl border-zinc-200/90 bg-zinc-50/60 px-3.5 text-sm font-medium text-zinc-900 shadow-2xs hover:border-zinc-300 hover:bg-white dark:border-zinc-700/80 dark:bg-zinc-950/50 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
+                  />
+                </div>
+                <div className="self-end sm:self-auto">{actionButton}</div>
+              </div>
+            )
+          ) : hashRow ? (
+            <>
+              {fileRow}
+              <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                {hashRow}
+                <div className="self-end sm:self-auto">{actionButton}</div>
+              </div>
+            </>
+          ) : (
+            <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              {fileRow}
+              <div className="self-end sm:self-auto">{actionButton}</div>
+            </div>
+          )}
         </div>
       </div>
-      {((checksum && !shortHash) || extractCode || note) && (
-        <div className="min-w-0 space-y-3 border-t border-zinc-100 px-6 py-3 dark:border-zinc-800">
-          {checksum && !shortHash ? (
-            <div className="flex min-w-0 items-center gap-2 rounded-lg bg-zinc-100 p-2 dark:bg-zinc-950">
-              <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                  {hashLabel}
-                </span>
-                <div
-                  role="region"
-                  aria-label={`${hashLabel} 值`}
-                  tabIndex={0}
-                  className="mt-0.5 overflow-x-auto rounded-sm"
-                >
-                  <code className="block font-mono text-xs whitespace-nowrap text-zinc-800 dark:text-zinc-200">
-                    {checksum}
-                  </code>
-                </div>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-label={`复制 ${hashLabel}`}
-                onClick={() => copyText(checksum, 'hash')}
-              >
-                {hashFeedback
-                  ? hashFeedback.success
-                    ? '已复制'
-                    : '复制失败'
-                  : '复制'}
-              </Button>
-            </div>
-          ) : null}
-
+      {(extractCode || note) && (
+        <div className="min-w-0 space-y-2.5 border-t border-zinc-100 px-4 py-2.5 sm:px-5 dark:border-zinc-800">
           {extractCode ? (
             <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-zinc-100 py-1 pr-1.5 pl-3 dark:bg-zinc-950">
               <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
@@ -539,7 +542,7 @@ export function PortableTextDownload({ value }: { value: DownloadValue }) {
             : '复制失败，请手动复制。'
           : null}
       </span>
-      <footer className="border-t border-zinc-100 px-6 py-2 text-[11px] leading-relaxed text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+      <footer className="border-t border-zinc-100 bg-zinc-50/60 px-4 py-2.5 text-[11px] leading-relaxed text-zinc-600 sm:px-5 dark:border-zinc-800 dark:bg-zinc-950/35 dark:text-zinc-400">
         资源由第三方网盘提供，本站不托管安装包。请自行核验来源与完整性。
       </footer>
     </Card>

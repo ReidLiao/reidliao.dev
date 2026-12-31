@@ -1,11 +1,13 @@
 import { type Metadata } from 'next'
 
 import { Projects } from '~/app/(main)/vps/Projects'
+import { ArticleShare } from '~/components/ArticleShare'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
+import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
 
 const title = '机房'
@@ -43,6 +45,12 @@ export default function ProjectsPage() {
           { name: '首页', path: '/' },
           { name: title, path: '/vps' },
         ]}
+      />
+      <ArticleShare
+        label="分享页面"
+        title={title}
+        description={description}
+        url={new URL('/vps', env.NEXT_PUBLIC_SITE_URL).href}
       />
       <PageHeader
         title={title}

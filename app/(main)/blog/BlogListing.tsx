@@ -2,9 +2,11 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import Balancer from 'react-wrap-balancer'
 
+import { ArticleShare } from '~/components/ArticleShare'
 import { JsonLd } from '~/components/JsonLd'
 import { Button } from '~/components/shadcn/button'
 import { Container } from '~/components/ui/Container'
+import { env } from '~/env.mjs'
 import { url } from '~/lib'
 import { pageMetadata } from '~/lib/page-metadata'
 import {
@@ -103,6 +105,13 @@ export async function BlogListing({
     ...orderedCategories.map((item) => ({ ...item })),
   ]
   const collectionUrl = url(queryHref(safeCategory, currentPage)).href
+  const shareUrl = new URL(
+    queryHref(safeCategory, currentPage),
+    env.NEXT_PUBLIC_SITE_URL
+  ).href
+  const shareTitle = selectedCategory
+    ? `近期写作 · ${selectedCategory.title}`
+    : '近期写作'
   const breadcrumbItems = [
     { name: '首页', item: url('/').href },
     { name: '近期写作', item: url('/blog').href },
@@ -113,6 +122,12 @@ export async function BlogListing({
 
   return (
     <Container className="mt-16 sm:mt-24">
+      <ArticleShare
+        label="分享页面"
+        title={shareTitle}
+        description={description}
+        url={shareUrl}
+      />
       <JsonLd
         data={{
           '@context': 'https://schema.org',

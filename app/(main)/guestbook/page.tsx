@@ -1,10 +1,12 @@
 import { type Metadata } from 'next'
 
 import { QueryProvider } from '~/app/QueryProvider'
+import { ArticleShare } from '~/components/ArticleShare'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { fetchGuestbookMessages } from '~/db/queries/guestbook'
+import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
 
 import { Guestbook } from './Guestbook'
@@ -48,6 +50,12 @@ export default async function GuestBookPage() {
           { name: '首页', path: '/' },
           { name: title, path: '/guestbook' },
         ]}
+      />
+      <ArticleShare
+        label="分享页面"
+        title={title}
+        description={description}
+        url={new URL('/guestbook', env.NEXT_PUBLIC_SITE_URL).href}
       />
       <PageHeader
         title={title}

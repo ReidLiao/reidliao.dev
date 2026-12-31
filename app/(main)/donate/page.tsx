@@ -2,11 +2,13 @@ import { type Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { ArticleShare } from '~/components/ArticleShare'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Badge } from '~/components/shadcn/badge'
 import { Card } from '~/components/shadcn/card'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
+import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getDonors } from '~/sanity/queries'
 
@@ -64,6 +66,12 @@ export default async function DonatePage() {
           { name: '首页', path: '/' },
           { name: title, path: '/donate' },
         ]}
+      />
+      <ArticleShare
+        label="分享页面"
+        title={title}
+        description={description}
+        url={new URL('/donate', env.NEXT_PUBLIC_SITE_URL).href}
       />
       <PageHeader
         title={title}

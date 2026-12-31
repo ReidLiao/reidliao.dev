@@ -1,6 +1,7 @@
 import { Link2 } from 'lucide-react'
 import type { Metadata } from 'next'
 
+import { ArticleShare } from '~/components/ArticleShare'
 import { AvatarPicture } from '~/components/AvatarPicture'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
@@ -10,6 +11,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '~/
 import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
+import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
 import { getApprovedFriendLinks } from '~/sanity/queries'
 
@@ -48,6 +50,12 @@ export default async function FriendLinksPage() {
           { name: '首页', path: '/' },
           { name: title, path: '/links' },
         ]}
+      />
+      <ArticleShare
+        label="分享页面"
+        title={title}
+        description={description}
+        url={new URL('/links', env.NEXT_PUBLIC_SITE_URL).href}
       />
       <PageHeader title={title} description="收录认真维护的个人博客与技术站。" />
 

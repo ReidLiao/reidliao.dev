@@ -2,6 +2,7 @@ import { type Metadata } from 'next'
 import Link from 'next/link'
 
 import { GitHubIcon } from '~/assets'
+import { ArticleShare } from '~/components/ArticleShare'
 import { AvatarPicture } from '~/components/AvatarPicture'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { PeekabooLink } from '~/components/links/PeekabooLink'
@@ -13,6 +14,7 @@ import { Separator } from '~/components/shadcn/separator'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
 import { WechatSubscribe } from '~/components/WechatSubscribe'
+import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
 import { seo } from '~/lib/seo'
 import { changelog } from '~/lib/site-changelog'
@@ -102,6 +104,12 @@ export default function AboutPage() {
           { name: '首页', path: '/' },
           { name: title, path: '/about' },
         ]}
+      />
+      <ArticleShare
+        label="分享页面"
+        title={title}
+        description={description}
+        url={new URL('/about', env.NEXT_PUBLIC_SITE_URL).href}
       />
       <PageHeader title="关于 青柠夜栈" pagePath="/about" description={seo.description} />
 

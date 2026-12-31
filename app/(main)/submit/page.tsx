@@ -2,6 +2,7 @@ import { Mail, MessageCircle } from 'lucide-react'
 import { type Metadata } from 'next'
 import Link from 'next/link'
 
+import { ArticleShare } from '~/components/ArticleShare'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
@@ -11,6 +12,7 @@ import { Separator } from '~/components/shadcn/separator'
 import { buttonBaseStyles } from '~/components/ui/buttonStyles'
 import { Container } from '~/components/ui/Container'
 import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
+import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
 import { cn } from '~/lib/utils'
 
@@ -45,6 +47,12 @@ export default function SubmitPage() {
           { name: '首页', path: '/' },
           { name: '投稿推荐', path: '/submit' },
         ]}
+      />
+      <ArticleShare
+        label="分享页面"
+        title="投稿推荐"
+        description={metadata.description}
+        url={new URL('/submit', env.NEXT_PUBLIC_SITE_URL).href}
       />
       <PageHeader
         title="投稿推荐"

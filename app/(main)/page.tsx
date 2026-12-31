@@ -6,8 +6,11 @@ import { LatestSoftware } from '~/app/(main)/LatestSoftware'
 import { LimitedOffers } from '~/app/(main)/LimitedOffers'
 import { Photos } from '~/app/(main)/Photos'
 import { PencilSwooshIcon } from '~/assets'
+import { ArticleShare } from '~/components/ArticleShare'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Container } from '~/components/ui/Container'
+import { env } from '~/env.mjs'
+import { seo } from '~/lib/seo'
 import { getLatestBlogPosts, getSettings } from '~/sanity/queries'
 
 export default async function BlogHomePage() {
@@ -19,6 +22,12 @@ export default async function BlogHomePage() {
   return (
     <>
       <BreadcrumbJsonLd items={[{ name: '首页', path: '/' }]} />
+      <ArticleShare
+        label="分享页面"
+        title={seo.title}
+        description={seo.description}
+        url={new URL('/', env.NEXT_PUBLIC_SITE_URL).href}
+      />
       <Container className="mt-10">
         <Headline />
       </Container>
