@@ -11,7 +11,7 @@ export default async function AdminLayout({
   children: React.ReactNode
 }) {
   const user = await currentUser()
-  if (!user || !user.publicMetadata.siteOwner) {
+  if (user?.publicMetadata.siteOwner !== true) {
     redirect('/')
   }
 

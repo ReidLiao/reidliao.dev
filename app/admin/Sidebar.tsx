@@ -1,6 +1,7 @@
 'use client'
 
 import { clsxm } from '@zolplay/utils'
+import { ReceiptText } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -15,6 +16,7 @@ import { AvatarPicture } from '~/components/AvatarPicture'
 
 const navigation = [
   { name: '仪表盘', href: '', icon: DashboardIcon },
+  { name: '订单', href: '/orders', icon: ReceiptText },
   { name: '评论', href: '/comments', icon: NewCommentIcon },
   { name: '订阅', href: '/subscribers', icon: SubscriberIcon },
   { name: 'Newsletters', href: '/newsletters', icon: TiltedSendIcon },
@@ -40,6 +42,7 @@ export function Sidebar() {
                 {navigation.map((item) => (
                   <li key={item.name}>
                     <Link
+                      aria-current={isActive(item.href) ? 'page' : undefined}
                       prefetch={false}
                       href={`/admin${item.href}`}
                       className={clsxm(
