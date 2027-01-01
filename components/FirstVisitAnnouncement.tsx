@@ -51,23 +51,49 @@ export function FirstVisitAnnouncement({
       return
     }
 
-    try {
-      if (
-        window.localStorage.getItem('site-announcement-version') !==
-        announcement.version
-      ) {
+    let cancelled = false
+    let timerId: number | null = null
+
+    const tryOpen = () => {
+      if (cancelled) return
+      try {
+        if (
+          window.localStorage.getItem('site-announcement-version') !==
+          announcement.version
+        ) {
+          previousFocusRef.current =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null
+          setOpen(true)
+        }
+      } catch {
         previousFocusRef.current =
           document.activeElement instanceof HTMLElement
             ? document.activeElement
             : null
         setOpen(true)
       }
-    } catch {
-      previousFocusRef.current =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null
-      setOpen(true)
+    }
+
+    // Wait for streamed Suspense boundaries (e.g. async Footer) to finish hydrating
+    // before Radix Dialog applies aria-hidden to background siblings.
+    const scheduleOpen = () => {
+      timerId = window.setTimeout(tryOpen, 150)
+    }
+
+    if (document.readyState === 'complete') {
+      scheduleOpen()
+    } else {
+      window.addEventListener('load', scheduleOpen, { once: true })
+    }
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('load', scheduleOpen)
+      if (timerId !== null) {
+        window.clearTimeout(timerId)
+      }
     }
   }, [announcement?.enabled, announcement?.version, announcement?.title])
 

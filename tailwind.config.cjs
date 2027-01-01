@@ -311,7 +311,14 @@ module.exports = {
     }),
     extend: {
       fontFamily: {
-        sans: ['var(--font-sans)', ...fontFamily.sans],
+        sans: [
+          'var(--font-sans)',
+          '"PingFang SC"',
+          '"HarmonyOS Sans SC"',
+          '"Microsoft YaHei"',
+          '"Noto Sans SC"',
+          ...fontFamily.sans,
+        ],
       },
     },
   },
