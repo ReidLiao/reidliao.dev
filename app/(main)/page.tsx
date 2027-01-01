@@ -38,10 +38,10 @@ export default async function BlogHomePage() {
         <div className="mx-auto grid max-w-xl grid-cols-1 gap-y-20 lg:max-w-none lg:grid-cols-2">
           <div className="flex flex-col gap-6 pt-6">
             <h2 className="flex items-center text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              <PencilSwooshIcon className="h-5 w-5 flex-none" />
+              <PencilSwooshIcon aria-hidden="true" className="h-5 w-5 flex-none" />
               <span className="ml-2">近期写作</span>
             </h2>
-            <BlogPosts posts={posts ?? []} showEmptyState />
+            <BlogPosts posts={posts ?? []} showEmptyState headingAs="h3" />
           </div>
           <aside className="space-y-10 lg:sticky lg:top-8 lg:h-fit lg:pl-16 xl:pl-20">
             <LimitedOffers

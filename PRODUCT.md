@@ -29,7 +29,7 @@ web
 ## Capabilities and Constraints
 
 - **核心路由与功能**：
-  - `/` 首页与 `/blog` 博客列表（支持分类与分页查询参数、隐藏公开测试帖）
+  - `/` 首页与 `/blog` 博客列表（支持 Sanity 动态分类筛选、关键词搜索、排序与分页查询参数、隐藏公开测试帖）
   - `/blog/[slug]` 文章详情（封面、正文、阅读进度、桌面/移动 TOC、PrismLight 按需代码高亮与复制、文章内多平台下载块、`buy-*` 支付宝付费解锁块、表情反应、段落留言 `Commentable`、相关文章、文末公众号卡片）
   - `/vps` 机房页（突出「本站在用」、保留联盟链接与直白透明的佣金披露）
   - `/guestbook` 留言墙（Clerk 登录、Markdown 提示、Neon 存储）
@@ -41,7 +41,7 @@ web
   - 下载块保留 Sanity 数据驱动、客户端平台自动预选、切换同步更新 URL / 元信息 / SHA-256 与复制反馈、锚点与免责声明。
   - 代码高亮新增语言时必须同步维护 `PortableTextCodeBlock` 注册表与 Sanity `languageAlternatives`。
   - 浏览量与访客地理统计保持 Upstash Redis fire-and-forget，不阻塞响应；**禁止**引入外部统计 / 分析 SaaS。
-  - **禁止**擅自新增 Footer 社交图标行、博客分类 Tab、移动端悬浮反应条。
+  - **禁止**擅自新增 Footer 社交图标行、移动端悬浮反应条。
   - 业务形态与基础设施：前后端收敛于 Next.js App Router + React + Tailwind CSS + Drizzle/Neon + Sanity + Clerk + Resend + Upstash Redis + 支付宝 SDK，不拆独立项目。
 
 ## Brand Commitments

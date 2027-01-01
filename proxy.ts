@@ -127,16 +127,47 @@ export default async function proxy(req: NextRequest, event: NextFetchEvent) {
     void collectVisitor(req)
   }
 
+  if (req.nextUrl.pathname.startsWith('/blog/browse/c-')) {
+    const segments = req.nextUrl.pathname.split('/')
+    const rawCategory = segments[3]?.slice(2) ?? ''
+    const rawPage = Number(segments[4])
+    let decodedCategory = rawCategory
+    try {
+      decodedCategory = decodeURIComponent(rawCategory)
+    } catch {
+      decodedCategory = rawCategory
+    }
+    const cleanUrl = req.nextUrl.clone()
+    cleanUrl.pathname = '/blog'
+    cleanUrl.search = ''
+    if (decodedCategory) cleanUrl.searchParams.set('category', decodedCategory)
+    if (Number.isSafeInteger(rawPage) && rawPage > 1) {
+      cleanUrl.searchParams.set('page', String(rawPage))
+    }
+    return NextResponse.redirect(cleanUrl, 308)
+  }
+
   if (req.nextUrl.pathname === '/blog') {
-    const category = req.nextUrl.searchParams.get('category') || ''
+    const category = req.nextUrl.searchParams.get('category')?.trim() || ''
+    const query = req.nextUrl.searchParams.get('q')?.trim() || ''
+    const sort = req.nextUrl.searchParams.get('sort') === 'updated' ? 'updated' : 'latest'
     const requested = Number(req.nextUrl.searchParams.get('page'))
     const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1
+
+    if (query || sort === 'updated' || category.includes('/')) {
+      const destination = req.nextUrl.clone()
+      destination.pathname = '/blog/browse/search'
+      return NextResponse.rewrite(destination)
+    }
+
     if (category || page > 1) {
       // ISR 按路径缓存，让分页与分类各自生成，浏览器仍显示原查询地址。
       const destination = req.nextUrl.clone()
       destination.pathname = `/blog/browse/c-${encodeURIComponent(category)}/${page}`
       destination.searchParams.delete('category')
       destination.searchParams.delete('page')
+      destination.searchParams.delete('q')
+      destination.searchParams.delete('sort')
       return NextResponse.rewrite(destination)
     }
   }

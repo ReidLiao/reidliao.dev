@@ -23,7 +23,7 @@
 
 ## 禁区（不要擅自做）
 1. 文章主图必填（Sanity 手传）；**不**恢复自动封面、`GeneratedCover`、`/api/og/post`
-2. **不**加 Footer 社交图标行、博客分类 Tab、移动端悬浮反应条
+2. **不**加 Footer 社交图标行、移动端悬浮反应条
 3. **不**引入新的分析 / 统计 SaaS
 4. UI 保持 zinc + **墨绿** 强调色；全局 focus **不**强制写死 `border-radius`
 5. 新增代码高亮语言时：必须同时改 `PortableTextCodeBlock` 注册表 **和** Sanity `languageAlternatives`
