@@ -81,7 +81,7 @@ const contentTopics = [
 
 const serverHighlights = [
   '完整 root 权限，可自由定制内核参数与服务',
-  '可预期的资源配额，适合长期稳定运行个人服务',
+  '资源配额可控，适合稳定运行个人服务',
   '带宽稳定，适合长期跑站和开发测试',
 ] as const
 
@@ -768,16 +768,16 @@ export default async function AboutPage() {
 
               <nav
                 aria-label="站内互动与服务入口"
-                className="overflow-hidden rounded-2xl border border-zinc-200 bg-white/85 dark:border-zinc-800 dark:bg-zinc-900/60"
+                className="flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white/85 lg:flex-1 dark:border-zinc-800 dark:bg-zinc-900/60"
               >
-                <ul className="divide-y divide-zinc-200/80 dark:divide-zinc-800">
+                <ul className="flex flex-col divide-y divide-zinc-200/80 lg:flex-1 dark:divide-zinc-800">
                   {contactLinks.map((item) => {
                     const Icon = item.icon
                     return (
-                      <li key={item.href}>
+                      <li key={item.href} className="lg:flex lg:flex-1">
                         <Link
                           href={item.href}
-                          className="group flex min-h-16 touch-manipulation items-center justify-between gap-4 px-4 py-3 transition-colors duration-150 hover:bg-zinc-50 sm:px-5 dark:hover:bg-zinc-800/50"
+                          className="group flex min-h-16 w-full touch-manipulation items-center justify-between gap-4 px-4 py-3 transition-colors duration-150 hover:bg-zinc-50 sm:px-5 lg:h-full dark:hover:bg-zinc-800/50"
                         >
                           <div className="flex min-w-0 items-center gap-3.5">
                             <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-emerald-700 ring-1 ring-zinc-200/80 transition-colors group-hover:bg-emerald-700/10 group-hover:ring-emerald-700/20 dark:bg-zinc-800 dark:text-emerald-400 dark:ring-zinc-700/80 dark:group-hover:bg-emerald-400/10 dark:group-hover:ring-emerald-400/25">
@@ -809,7 +809,7 @@ export default async function AboutPage() {
             {/* 右列（桌面 1/3，移动端排第 2）：微信公众号卡片 */}
             <aside
               aria-label="微信公众号订阅"
-              className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white/85 px-5 py-6 text-center lg:col-span-1 dark:border-zinc-800 dark:bg-zinc-900/60"
+              className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white/85 px-5 py-6 text-center lg:col-span-1 lg:py-5 dark:border-zinc-800 dark:bg-zinc-900/60"
             >
               <div className="flex flex-col items-center">
                 <div className="w-fit shrink-0 rounded-2xl bg-white p-2 ring-1 ring-zinc-900/10 dark:bg-white/95 dark:ring-white/15">
@@ -822,7 +822,7 @@ export default async function AboutPage() {
                     className="block aspect-square size-[176px] shrink-0 rounded-xl object-contain"
                   />
                 </div>
-                <p className="mt-4 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                <p className="mt-3.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   微信公众号
                 </p>
                 <p
@@ -831,7 +831,7 @@ export default async function AboutPage() {
                 >
                   Reidliao.dev
                 </p>
-                <p className="mt-2 max-w-[240px] text-xs leading-relaxed text-pretty text-zinc-600 dark:text-zinc-400">
+                <p className="mt-1.5 max-w-[240px] text-xs leading-relaxed text-pretty text-zinc-600 dark:text-zinc-400">
                   微信扫一扫或搜索名称即可关注，获取技术折腾与运维笔记更新。
                 </p>
                 <div className="mt-3">
