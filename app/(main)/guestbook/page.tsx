@@ -34,7 +34,7 @@ export const metadata = {
 
 function Highlight({ children }: { children: React.ReactNode }) {
   return (
-    <span className="font-semibold text-zinc-800 dark:text-zinc-100">
+    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
       {children}
     </span>
   )
@@ -67,7 +67,7 @@ export default async function GuestBookPage() {
           </>
         }
       />
-      <div className="mt-16 sm:mt-20">
+      <div className="mt-6 sm:mt-8">
         <QueryProvider>
           <Guestbook {...guestbookPage} />
         </QueryProvider>

@@ -42,10 +42,22 @@ export function AlertDialog({
         <DialogTitle>{title}</DialogTitle>
         <DialogFooter className="gap-2 sm:space-x-0">
           <DialogClose asChild>
-            <Button ref={cancelRef} variant="outline">取消</Button>
+            <Button
+              ref={cancelRef}
+              variant="outline"
+              className="min-h-11 touch-manipulation sm:h-10 sm:min-h-10"
+            >
+              取消
+            </Button>
           </DialogClose>
           <DialogClose asChild>
-            <Button disabled={disabled} onClick={onConfirm}>确认删除</Button>
+            <Button
+              disabled={disabled}
+              onClick={onConfirm}
+              className="min-h-11 touch-manipulation bg-red-600 text-white hover:bg-red-700 active:bg-red-800 sm:h-10 sm:min-h-10 dark:bg-red-500 dark:text-zinc-950 dark:hover:bg-red-400"
+            >
+              确认删除
+            </Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

@@ -1,8 +1,5 @@
 'use client'
 
-import { useSiteAuth } from '~/app/(main)/SiteAuth'
-import { UserArrowLeftIcon } from '~/assets'
-import { Button } from '~/components/shadcn/button'
 import { type GuestbookDto } from '~/db/dto/guestbook.dto'
 
 import { GuestbookFeeds } from './GuestbookFeeds'
@@ -13,37 +10,18 @@ export function Guestbook(props: {
   hasMore?: boolean
   nextOffset?: number
 }) {
-  const { user, signIn } = useSiteAuth()
-
   return (
-    <section className="max-w-2xl">
-      <div className="space-y-3">
+    <section
+      aria-label="留言与交流"
+      className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start lg:gap-10"
+    >
+      <div className="min-w-0 lg:sticky lg:top-24">
         <GuestbookInput />
-        {!user && (
-          <p className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-            <span>
-              当前为匿名短留言（最多 120 字）。登录后可写更长内容并显示头像。
-            </span>
-            <Button
-              type="button"
-              onClick={signIn}
-              variant="secondary"
-              size="sm"
-              className="h-8 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-            >
-              <UserArrowLeftIcon className="mr-1 h-3.5 w-3.5" />
-              登录
-            </Button>
-          </p>
-        )}
-        {user && (
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
-            已登录，可发布最长 600 字的 Markdown 留言。
-          </p>
-        )}
       </div>
 
-      <GuestbookFeeds {...props} />
+      <div className="min-w-0">
+        <GuestbookFeeds {...props} />
+      </div>
     </section>
   )
 }
