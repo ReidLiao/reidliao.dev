@@ -18,23 +18,33 @@ const ratelimit = new Ratelimit({
 export async function POST(req: NextRequest) {
   try {
     const payload: unknown = await req.json()
-    if (
+    const honeypotTriggered =
       payload &&
       typeof payload === 'object' &&
-      'website' in payload &&
-      typeof payload.website === 'string' &&
-      payload.website.trim()
-    ) {
-      return NextResponse.json({ status: 'success' })
+      [
+        'website' in payload ? payload.website : undefined,
+        'companyFax' in payload ? payload.companyFax : undefined,
+      ].some((value) => typeof value === 'string' && value.trim().length > 0)
+    if (honeypotTriggered) {
+      return NextResponse.json({ status: 'success', message: '投稿已送达，感谢推荐！' })
     }
     const input = submissionSchema.parse(payload)
 
     const ip = getTrustedProxyIp(req) ?? 'unknown'
-    const { success } = await ratelimit.limit(ip)
+    const { success, reset } = await ratelimit.limit(ip)
     if (!success) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((reset - Date.now()) / 1000))
+      const retryAfterMinutes = Math.max(1, Math.ceil(retryAfterSeconds / 60))
       return NextResponse.json(
-        { status: 'rate-limited', message: '每个 IP 每小时最多提交 3 次，请稍后再试。' },
-        { status: 429 }
+        {
+          status: 'rate-limited',
+          retryAfterSeconds,
+          message: `提交过于频繁，请约 ${retryAfterMinutes} 分钟后再试，或直接发邮件至 hi@reidliao.dev。`,
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(retryAfterSeconds) },
+        }
       )
     }
 
@@ -49,7 +59,7 @@ export async function POST(req: NextRequest) {
     const { error } = await resend.emails.send({
       from: emailConfig.from,
       to: 'hi@reidliao.dev',
-      replyTo: 'hi@reidliao.dev',
+      replyTo: input.email || 'hi@reidliao.dev',
       subject: `投稿推荐：${input.name}`,
       text: details.join('\n'),
     })

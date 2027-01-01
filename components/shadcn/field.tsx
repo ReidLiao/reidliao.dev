@@ -37,7 +37,7 @@ export function FieldError({ className, errors, ...props }: ComponentProps<'div'
   if (!messages.length) return null
 
   return (
-    <div role="alert" data-slot="field-error" className={cn('text-sm leading-relaxed text-rose-700 dark:text-rose-300', className)} {...props}>
+    <div data-slot="field-error" className={cn('text-sm leading-relaxed text-rose-700 dark:text-rose-300', className)} {...props}>
       {messages.length === 1 ? messages[0] : (
         <ul className="list-disc space-y-1 pl-4">
           {messages.map((message) => <li key={message}>{message}</li>)}
