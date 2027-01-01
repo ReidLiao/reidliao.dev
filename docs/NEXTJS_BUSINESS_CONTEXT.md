@@ -79,10 +79,10 @@
 
 - **文章 `post`（`sanity/schemas/post.ts`）**
   - **必填**：`title`、`slug`、`publishedAt`、**`mainImage`（必须上传，不做自动生成封面）**、`description`、`readingTime`
-  - **可选**：`updatedAt`（实质更新时手填；不能早于 `publishedAt`）；有更新时前台显示「更新于」，sitemap / JSON-LD `dateModified` / OG `modifiedTime` 用 `lib/post-dates.ts`
+  - **可选**：`updatedAt`（实质更新时手填；不能早于 `publishedAt`）；有更新时前台显示「更新于」，sitemap / JSON-LD `dateModified` / OG `modifiedTime` 用 `lib/post-dates.ts`；`pinned`（置顶）；`unlisted`（列表隐藏，不出现在公开列表/计数/RSS/Sitemap）
   - `mood`：happy / sad / neutral（反应区）
-  - `categories`：引用 `category`
-- **禁止再做**：自动生成封面、`GeneratedCover`、动态 `/api/og/post`、分类 Tab（均已撤回）
+  - `categories`：引用 `category`（支持可选 `order` 排序权重，列表页动态驱动分类筛选、关键词搜索与排序）
+- **禁止再做**：自动生成封面、`GeneratedCover`、动态 `/api/og/post`（均已撤回）
 - **块内容 `blockContent`**：正文、图片、Tweet、**代码块**、**下载块**、视频嵌入；文字颜色 / 高亮标注
 - **代码块语言**：Studio `languageAlternatives` **仅允许**前端 PrismLight 已注册语言（bash/js/ts/jsx/tsx/json/yaml/docker/nginx/python/sql/markdown/markup/css/scss/go/diff/toml/ini）。前后端语言表必须同步。
 - **下载块**：多版本 `files[]`（`downloadItem`）；旧单链接字段 `hidden` 仅兼容；前台自动匹配平台；免责声明固定文案
@@ -134,12 +134,12 @@
 - 背景：浅 zinc / 深 `primary.900`（`#000212`）+ 网格 SVG + 顶部径向渐变
 - 强调色：墨绿（导航激活、hover、selection、focus ring、部分 CTA；浅色 `#047857`、深色 `#34D399`）
 - 字体：Manrope（latin only）；**中文走系统字体**（不要擅自挂巨型 CJK webfont）
-- 卡片：文章卡 `rounded-3xl` + 主图 dominant 色变量；机房卡有 spotlight hover
+- 卡片：文章卡 `rounded-2xl` 双主题 1px 细边框工程蓝图卡片（含 2 行摘要与墨绿 hover）；机房卡有 spotlight hover
 - 避免：紫渐变模板风、奶油衬线风、报纸密排风；勿为「好看」堆卡片/徽章/统计条
 
 ### 5.2 文案与版式偏好（主人明确反馈）
 
-- 喜欢**简洁**；曾去掉博客标题装饰横线、撤回过重的移动端反应条与分类 Tab
+- 喜欢**简洁**；曾去掉博客标题装饰横线、撤回过重的移动端反应条；`/blog` 保留由 Sanity 动态驱动的轻量分类筛选、搜索与排序
 - 博客 / 留言墙 / 机房页头描述要有实质内容（约两行信息量），不要空洞一行
 - 邮件订阅区要美观；newsletter 可保留 emoji
 - Footer：**不要**再加社交图标行（与首页 Headline 重复，已撤）
@@ -266,7 +266,7 @@ Clerk 变量不在 `env.mjs` Zod 里，由 Clerk SDK 直接读。
 ## 9. 给后续 AI 的硬性约束清单
 
 1. **主图必填**；不要恢复自动封面或 `/api/og/post`。
-2. **不要**重新加 Footer 社交行、分类 Tab、移动端反应条（除非主人再要求）。
+2. **不要**重新加 Footer 社交行、移动端反应条（除非主人再要求）。
 3. **不要**引入新的分析/统计 SaaS「因为好用」。
 4. UI 保持 zinc + **墨绿**；全局 focus **不要**强制 `border-radius`。
 5. 新增代码高亮语言时：同时改 `PortableTextCodeBlock` 注册表 **和** Sanity `languageAlternatives`。

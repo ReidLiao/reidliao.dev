@@ -270,8 +270,8 @@ Tailwind 的字号在 `tailwind.config.cjs` 中有项目级定义：
 - **小型浮层（6px / `rounded-md`）**：Tooltip 等轻量提示。
 - **基础按钮（8px / `rounded-lg`）**：`Button` 与标准表单操作按钮。
 - **标准卡片与输入框（12px / `rounded-xl`）**：`components/shadcn/card.tsx`、下载块、付费块（`buy-*`）与 `Input` / `Textarea`。
-- **机房与专题卡片（16px / `rounded-2xl`）**：`ProjectCard` 等大面积交互卡片。
-- **封面文章卡片与移动端导航面板（24px / `rounded-3xl`）**：`BlogPostCard` 与移动导航抽屉面板。
+- **文章、机房与专题卡片（16px / `rounded-2xl`）**：`BlogPostCard`、`ProjectCard` 等大面积交互卡片。
+- **移动端导航面板（24px / `rounded-3xl`）**：移动导航抽屉面板。
 - **全圆角胶囊（9999px / `rounded-full`）**：`Badge`、顶部桌面导航胶囊、移动端菜单按钮、`Button variant="secondary"`（`components/ui/Button.tsx`）与下载块平台选择器。
 
 ### 墨绿 Focus Ring
@@ -296,7 +296,7 @@ box-shadow:
 
 克制的细边框表面容器，不靠悬停重复渲染内容。
 - **通用基础卡片（`components/shadcn/card.tsx`）**：12px 圆角（`rounded-xl`），`border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100`，`CardDescription` 默认 `text-sm text-zinc-600 dark:text-zinc-400`。
-- **文章封面卡片（`app/(main)/blog/BlogPostCard.tsx`）**：24px 圆角（`rounded-3xl`），16:9 封面图（`aspect-[240/135]`）配主图提取色 `ring-2 ring-[--post-image-bg]` 与底部深色信息面板（`bg-zinc-900/90` / `dark:bg-zinc-950/90`），hover 仅做轻微上浮（`-translate-y-0.5`）。
+- **文章封面卡片（`app/(main)/blog/BlogPostCard.tsx`）**：16px 圆角（`rounded-2xl`），16:9 封面图（`aspect-[240/135]`）配双主题 1px 细边框（`border-zinc-200/90 bg-white/90 dark:border-zinc-800 dark:bg-zinc-900/60`，置顶卡片配克制墨绿细环），标题下方展示 2 行摘要与左对齐等宽元信息，hover 边框与标题同步转为墨绿（`emerald-700` / `emerald-400`）并轻微上浮（`-translate-y-0.5`）。
 - **机房卡片（`app/(main)/vps/ProjectCard.tsx`）**：16px 圆角（`rounded-2xl`）、20px 内边距（`p-5`），hover 轻微上浮并高亮墨绿边框（`hover:border-emerald-700/50 dark:hover:border-emerald-400/50`）与 spotlight 径向微光；hover 层只做高亮反馈，绝不重复渲染标题、描述或徽章。
 
 ### 徽章（Badges）
@@ -366,7 +366,7 @@ box-shadow:
 - **Don't** 用 hover 重复渲染标题、描述或徽章；视觉 hover 层只做高亮、边框或背景反馈。
 - **Don't** 给全局 `:focus-visible` focus ring 强制写死 `border-radius`。
 - **Don't** 为图标按钮省略 `aria-label`，或让悬浮按钮遮挡正文内容。
-- **Don't** 擅自增加 Footer 社交图标行、博客分类 Tab、移动端悬浮反应条，或恢复自动封面 / `GeneratedCover` / `/api/og/post`。
+- **Don't** 擅自增加 Footer 社交图标行、移动端悬浮反应条，或恢复自动封面 / `GeneratedCover` / `/api/og/post`。
 
 ## 文案语气
 

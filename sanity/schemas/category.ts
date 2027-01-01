@@ -12,6 +12,7 @@ export default defineType({
       name: 'title',
       title: '名称',
       type: 'string',
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'slug',
@@ -20,6 +21,13 @@ export default defineType({
       options: {
         source: 'title',
       },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'order',
+      title: '排序权重',
+      type: 'number',
+      description: '数值越小越靠前，留空则按名称排序。',
     }),
     defineField({
       name: 'description',

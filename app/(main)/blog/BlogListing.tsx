@@ -1,113 +1,125 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
 import { ArticleShare } from '~/components/ArticleShare'
 import { JsonLd } from '~/components/JsonLd'
-import { Button } from '~/components/shadcn/button'
+import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
+import {
+  PageHeader,
+  pageHeaderContainerClassName,
+} from '~/components/ui/PageHeader'
 import { env } from '~/env.mjs'
 import { url } from '~/lib'
-import { pageMetadata } from '~/lib/page-metadata'
 import {
+  type BlogSortOption,
   getBlogCategoryCounts,
   getLatestBlogPosts,
   getPublishedBlogPostCount,
 } from '~/sanity/queries'
 
+import {
+  BLOG_DESCRIPTION,
+  BLOG_PAGE_SIZE,
+  buildBlogHref,
+  buildBlogMetadata,
+  normalizeBlogQuery,
+  sortBlogCategories,
+} from './blog-query'
+import { BlogInteractiveShell } from './BlogInteractiveShell'
 import { BlogPosts } from './BlogPosts'
 import { BlogQuerySync } from './BlogQuerySync'
-import { CategoryScrollFade } from './CategoryScrollFade'
 import { RssCopyLink } from './RssCopyLink'
 
-const description =
-  '这里记录全栈建站、Docker 自建、系统运维与软件工具——只写自己踩过的坑和验证过的做法。不追流量密码，有 RSS 可订阅，更新也不定期。'
-
-export const metadata = {
-  title: '近期写作',
-  description,
-  alternates: pageMetadata('/blog').alternates,
-  openGraph: {
-    ...pageMetadata('/blog').openGraph,
-    title: '近期写作',
-    description,
-  },
-  twitter: {
-    title: '近期写作',
-    description,
-    card: 'summary_large_image',
-  },
-}
+export const metadata = buildBlogMetadata()
 
 function Highlight({ children }: { children: React.ReactNode }) {
   return (
-    <span className="font-semibold text-zinc-800 dark:text-zinc-100">
+    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
       {children}
     </span>
   )
 }
 
-const pageSize = 12
-const categoryOrder = ['软件', '资源', '教程', '随笔']
-
-function queryHref(category: string | undefined, page: number) {
-  const query = new URLSearchParams()
-  if (category) query.set('category', category)
-  if (page > 1) query.set('page', String(page))
-  const search = query.toString()
-  return search ? `/blog?${search}` : '/blog'
-}
-
 export async function BlogListing({
   category,
   page = 1,
+  query,
+  sort = 'latest',
 }: {
   category?: string
   page?: number
+  query?: string
+  sort?: BlogSortOption
 }) {
-  const [categoryCounts, total, allTotal, requestedPosts] = await Promise.all([
+  const cleanCategory = category?.trim() || undefined
+  const cleanQuery = normalizeBlogQuery(query)
+
+  const [categoryCounts, allTotal] = await Promise.all([
     getBlogCategoryCounts(),
-    getPublishedBlogPostCount(category),
-    category ? getPublishedBlogPostCount() : Promise.resolve(0),
-    getLatestBlogPosts({
-      limit: pageSize,
-      offset: (page - 1) * pageSize,
-      categorySlug: category,
-      forDisplay: true,
-    }),
+    getPublishedBlogPostCount(),
   ])
-  const selectedCategory = categoryCounts.find((item) => item.slug === category)
+
+  const selectedCategory = cleanCategory
+    ? categoryCounts.find((item) => item.slug === cleanCategory)
+    : undefined
+  const hasInvalidCategory = Boolean(cleanCategory && !selectedCategory)
   const safeCategory = selectedCategory?.slug
-  const safeTotal = selectedCategory === undefined && category ? 0 : total
-  const totalPages = Math.max(1, Math.ceil(safeTotal / pageSize))
+
+  const safeTotal = hasInvalidCategory
+    ? 0
+    : !safeCategory && !cleanQuery
+      ? allTotal
+      : await getPublishedBlogPostCount({
+          categorySlug: safeCategory,
+          query: cleanQuery || undefined,
+        })
+
+  const totalPages = Math.max(1, Math.ceil(safeTotal / BLOG_PAGE_SIZE))
+  if (safeTotal > 0 && page > totalPages) {
+    redirect(
+      buildBlogHref({
+        category: safeCategory,
+        page: totalPages,
+        query: cleanQuery,
+        sort,
+      })
+    )
+  }
+
   const currentPage = Math.min(page, totalPages)
-  const firstPageNumber = Math.max(1, Math.min(currentPage - 2, totalPages - 4))
-  const pageNumbers = Array.from(
-    { length: Math.min(totalPages, 5) },
-    (_, index) => firstPageNumber + index
-  )
   const posts =
     safeTotal === 0
       ? []
-      : currentPage === page
-        ? requestedPosts
-        : await getLatestBlogPosts({
-            limit: pageSize,
-            offset: (currentPage - 1) * pageSize,
-            categorySlug: safeCategory,
-            forDisplay: true,
-          })
-  const orderedCategories = categoryOrder.flatMap((title) =>
-    categoryCounts.filter((item) => item.title === title)
-  )
+      : (await getLatestBlogPosts({
+          limit: BLOG_PAGE_SIZE,
+          offset: (currentPage - 1) * BLOG_PAGE_SIZE,
+          categorySlug: safeCategory,
+          query: cleanQuery || undefined,
+          sort,
+          forDisplay: true,
+        })) ?? []
+
+  const orderedCategories = sortBlogCategories(categoryCounts)
   const tabs = [
-    { title: '全部', slug: undefined, count: category ? allTotal : total },
-    ...orderedCategories.map((item) => ({ ...item })),
+    { title: '全部', slug: undefined, count: allTotal },
+    ...orderedCategories.map((item) => ({
+      title: item.title,
+      slug: item.slug,
+      count: item.count,
+    })),
   ]
-  const collectionUrl = url(queryHref(safeCategory, currentPage)).href
-  const shareUrl = new URL(
-    queryHref(safeCategory, currentPage),
-    env.NEXT_PUBLIC_SITE_URL
-  ).href
+
+  const currentHref = buildBlogHref({
+    category: safeCategory,
+    page: currentPage,
+    query: cleanQuery,
+    sort,
+  })
+  const collectionUrl = url(currentHref).href
+  const shareUrl = new URL(currentHref, env.NEXT_PUBLIC_SITE_URL).href
+  const feedUrl = new URL('/feed.xml', env.NEXT_PUBLIC_SITE_URL).href
   const shareTitle = selectedCategory
     ? `近期写作 · ${selectedCategory.title}`
     : '近期写作'
@@ -120,11 +132,19 @@ export async function BlogListing({
   ]
 
   return (
-    <Container className="mt-16 sm:mt-24">
+    <Container className={pageHeaderContainerClassName}>
+      <Suspense fallback={null}>
+        <BlogQuerySync
+          category={cleanCategory}
+          page={currentPage}
+          query={cleanQuery}
+          sort={sort}
+        />
+      </Suspense>
       <ArticleShare
         label="分享页面"
         title={shareTitle}
-        description={description}
+        description={BLOG_DESCRIPTION}
         url={shareUrl}
       />
       <JsonLd
@@ -135,15 +155,15 @@ export async function BlogListing({
               '@type': 'CollectionPage',
               '@id': `${collectionUrl}#collection`,
               url: collectionUrl,
-              name: '近期写作',
-              description,
+              name: shareTitle,
+              description: BLOG_DESCRIPTION,
               inLanguage: 'zh-CN',
               mainEntity: {
                 '@type': 'ItemList',
-                numberOfItems: posts?.length ?? 0,
-                itemListElement: (posts ?? []).map((post, index) => ({
+                numberOfItems: posts.length,
+                itemListElement: posts.map((post, index) => ({
                   '@type': 'ListItem',
-                  position: (currentPage - 1) * pageSize + index + 1,
+                  position: (currentPage - 1) * BLOG_PAGE_SIZE + index + 1,
                   url: url(`/blog/${post.slug}`).href,
                   name: post.title,
                 })),
@@ -163,100 +183,62 @@ export async function BlogListing({
           ],
         }}
       />
-      <header className="max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
-          近期写作
-        </h1>
-        <p className="my-6 text-base leading-relaxed text-pretty text-zinc-600 dark:text-zinc-400">
-          这里记录
-          <Highlight>全栈建站</Highlight>、
-          <Highlight>Docker 自建</Highlight>、
-          <Highlight>系统运维</Highlight>
-          与软件工具——只写自己踩过的坑和验证过的做法。不追流量密码，有
-          RSS 可订阅，更新也不定期。
-        </p>
-        <RssCopyLink />
-      </header>
-      <div className="mt-8 border-b-0 pb-2 dark:border-zinc-800 sm:border-b sm:pb-4">
-        <div className="flex items-center gap-3">
-          <CategoryScrollFade>
-            <nav
-              aria-label="文章分类"
-              className="flex shrink-0 gap-2"
-            >
-              <Suspense fallback={null}>
-                <BlogQuerySync category={category} page={page} />
-              </Suspense>
-              {tabs.map((tab) => {
-                const active = (tab.slug ?? '') === (safeCategory ?? '')
-                const empty = tab.count === 0
-                return (
-                  <Link
-                    key={tab.slug ?? 'all'}
-                    href={queryHref(tab.slug, 1)}
-                    scroll={false}
-                    aria-current={active ? 'page' : undefined}
-                    className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-900 ${active ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-zinc-950' : empty ? 'border-zinc-200 text-zinc-400 hover:border-emerald-700 hover:text-zinc-600 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-emerald-400 dark:hover:text-zinc-300' : 'border-zinc-300 text-zinc-700 hover:border-emerald-700 hover:text-emerald-700 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400'}`}
-                  >
-                    {tab.title}
-                    <span
-                      className={
-                        active
-                          ? 'text-current'
-                          : empty
-                            ? 'text-zinc-400 dark:text-zinc-500'
-                            : 'text-zinc-500 dark:text-zinc-400'
-                      }
-                    >
-                      {tab.count}
-                    </span>
-                  </Link>
-                )
-              })}
-            </nav>
-          </CategoryScrollFade>
-          <Button asChild variant="accent-outline" className="hidden h-9 shrink-0 rounded-full sm:inline-flex">
-            <Link href="/submit">
-              投稿推荐
-              <span aria-hidden="true">→</span>
-            </Link>
-          </Button>
-        </div>
-        <div className="mt-2 sm:hidden">
-          <Button asChild variant="accent-outline" className="w-full rounded-full">
-            <Link href="/submit">
-              投稿推荐
-              <span aria-hidden="true">→</span>
-            </Link>
-          </Button>
-        </div>
-      </div>
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-20 lg:grid-cols-2 lg:gap-8">
-        <BlogPosts posts={posts ?? []} />
-      </div>
-      {safeTotal === 0 ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-zinc-300 px-5 py-12 text-center dark:border-zinc-700">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            这个分类暂时还没有文章，换个分类看看吧。
-          </p>
-          <Link
-            href="/submit"
-            className="mt-5 inline-flex h-9 items-center justify-center rounded-full bg-emerald-700 px-4 text-sm font-medium text-white transition hover:bg-emerald-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300 dark:focus-visible:ring-emerald-400 dark:focus-visible:ring-offset-zinc-900"
+
+      <PageHeader
+        title="近期写作"
+        titleAccessory={
+          allTotal > 0 ? (
+            <Badge variant="default" className="gap-1.5 font-sans tabular-nums">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-current"
+              />
+              {allTotal} 篇
+            </Badge>
+          ) : null
+        }
+        description={
+          <>
+            这里记录
+            <Highlight>全栈建站</Highlight>、
+            <Highlight>
+              <span translate="no">Docker</span> 自建
+            </Highlight>
+            、<Highlight>系统运维</Highlight>
+            与软件工具——只写自己踩过的坑和验证过的做法。不追流量密码，有{' '}
+            <span translate="no">RSS</span> 可订阅，更新也不定期。
+          </>
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <RssCopyLink feedUrl={feedUrl} />
+        <Link
+          href="/submit"
+          className="group inline-flex min-h-11 touch-manipulation items-center gap-1 rounded-full px-2 text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-800 sm:min-h-9 dark:text-emerald-400 dark:hover:text-emerald-300"
+        >
+          <span>投稿推荐</span>
+          <span
+            aria-hidden="true"
+            className="transition-transform group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
           >
-            去投稿推荐
-          </Link>
-        </div>
-      ) : null}
-      {totalPages > 1 ? (
-        <nav aria-label="文章分页" className="mt-10 flex items-center justify-center gap-3">
-          <Link aria-label="上一页" aria-disabled={currentPage <= 1} className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full border text-sm after:absolute after:-inset-1.5 after:content-[''] ${currentPage <= 1 ? 'pointer-events-none border-zinc-200 text-zinc-400 dark:border-zinc-800' : 'border-zinc-300 text-zinc-700 hover:border-emerald-700 hover:text-emerald-700 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-emerald-400'}`} href={queryHref(safeCategory, Math.max(1, currentPage - 1))}>‹</Link>
-          {pageNumbers.map((pageNumber) => {
-            const active = pageNumber === currentPage
-            return <Link key={pageNumber} href={queryHref(safeCategory, pageNumber)} aria-current={active ? 'page' : undefined} className={`relative inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2.5 text-sm font-medium transition after:absolute after:-inset-1.5 after:content-[''] ${active ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-zinc-950' : 'border-zinc-300 text-zinc-700 hover:border-emerald-700 hover:text-emerald-700 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-emerald-400 dark:hover:text-emerald-400'}`}>{pageNumber}</Link>
-          })}
-          <Link aria-label="下一页" aria-disabled={currentPage >= totalPages} className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full border text-sm after:absolute after:-inset-1.5 after:content-[''] ${currentPage >= totalPages ? 'pointer-events-none border-zinc-200 text-zinc-400 dark:border-zinc-800' : 'border-zinc-300 text-zinc-700 hover:border-emerald-700 hover:text-emerald-700 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-emerald-400'}`} href={queryHref(safeCategory, Math.min(totalPages, currentPage + 1))}>›</Link>
-        </nav>
-      ) : null}
+            →
+          </span>
+        </Link>
+      </div>
+
+      <BlogInteractiveShell
+        tabs={tabs}
+        activeCategory={safeCategory}
+        hasInvalidCategory={hasInvalidCategory}
+        query={cleanQuery}
+        sort={sort}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalCount={safeTotal}
+      >
+        <BlogPosts posts={posts} priorityCount={2} />
+      </BlogInteractiveShell>
     </Container>
   )
 }

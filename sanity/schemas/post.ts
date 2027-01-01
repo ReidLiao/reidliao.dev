@@ -30,6 +30,11 @@ export const Post = z.object({
   body: z.any().optional(),
   readingTime: z.number(),
   mood: z.enum(['happy', 'sad', 'neutral']),
+  pinned: z.boolean().nullable().optional(),
+  unlisted: z.boolean().nullable().optional(),
+  hasPurchase: z.boolean().optional(),
+  isPaidArticle: z.boolean().optional(),
+  hasDownload: z.boolean().optional(),
 })
 export type Post = z.infer<typeof Post>
 export type PostDetail = Post & {
@@ -152,12 +157,29 @@ export default defineType({
         layout: 'radio',
       },
     }),
+    defineField({
+      name: 'pinned',
+      title: '置顶文章',
+      type: 'boolean',
+      description: '开启后将在博客列表顶部优先展示。',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'unlisted',
+      title: '列表隐藏',
+      type: 'boolean',
+      description:
+        '开启后不会出现在首页、博客列表、分类计数、RSS 与 Sitemap 中，仅可通过文章直链访问（适合测试帖）。',
+      initialValue: false,
+    }),
   ],
 
   initialValue: () => ({
     publishedAt: new Date().toISOString(),
     mood: 'neutral',
     readingTime: 0,
+    pinned: false,
+    unlisted: false,
   }),
 
   preview: {

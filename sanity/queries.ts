@@ -102,11 +102,23 @@ export type BlogPostSitemapEntry = {
   _updatedAt?: string | null
 }
 
+export type BlogSortOption = 'latest' | 'updated'
+
+const publicPostFilter = (nowIso = getDate().toISOString()) =>
+  `_type == "post" && !(_id in path("drafts.**")) && publishedAt <= "${nowIso}" && defined(slug.current) && coalesce(unlisted, false) != true && slug.current != "test" && !(title match "*勿点*")`
+
+const searchPostPredicate =
+  '(title match $searchPattern || description match $searchPattern || count(categories[@->title match $searchPattern]) > 0)'
+
+function normalizeSearchPattern(query?: string): string | undefined {
+  const trimmed = query?.trim().replace(/\s+/g, ' ')
+  if (!trimmed) return undefined
+  return `*${trimmed}*`
+}
+
 export const getBlogPostsForSitemapQuery = () =>
   groq`
-  *[_type == "post" && !(_id in path("drafts.**"))
-  && publishedAt <="${getDate().toISOString()}"
-  && defined(slug.current)] | order(publishedAt desc) {
+  *[${publicPostFilter()}] | order(publishedAt desc) {
     "slug": slug.current,
     title,
     publishedAt,
@@ -125,50 +137,83 @@ type GetBlogPostsOptions = {
   offset?: number
   forDisplay?: boolean
   categorySlug?: string
+  query?: string
+  sort?: BlogSortOption
 }
 
-export type BlogCategoryCount = { title: string; slug: string; count: number }
+export type BlogCategoryCount = {
+  title: string
+  slug: string
+  count: number
+  order?: number | null
+}
 
-export const getBlogCategoryCountsQuery = () => groq`
-  *[_type == "category" && defined(slug.current)] | order(title asc) {
+export const getBlogCategoryCountsQuery = () => {
+  const nowIso = getDate().toISOString()
+  return groq`
+  *[_type == "category" && defined(slug.current) && defined(title)] | order(coalesce(order, 999) asc, title asc) {
     title,
     "slug": slug.current,
-    "count": count(*[_type == "post" && !(_id in path("drafts.**"))
-      && publishedAt <= "${getDate().toISOString()}"
-      && defined(slug.current) && references(^._id)])
+    order,
+    "count": count(*[${publicPostFilter(nowIso)} && references(^._id)])
   }
 `
+}
 
 export const getBlogCategoryCounts = () =>
   client.fetch<BlogCategoryCount[]>(getBlogCategoryCountsQuery(), {}, {
     next: { tags: ['posts'], revalidate: 600 },
   })
 
-export const getPublishedBlogPostCount = (categorySlug?: string) =>
-  client.fetch<number>(
-    groq`count(*[_type == "post" && !(_id in path("drafts.**"))
-      && publishedAt <= "${getDate().toISOString()}" && defined(slug.current)
-      ${categorySlug ? '&& $categorySlug in categories[]->slug.current' : ''}])`,
-    categorySlug ? { categorySlug } : {},
+export const getPublishedBlogPostCount = (
+  options?: string | { categorySlug?: string; query?: string }
+) => {
+  const categorySlug = typeof options === 'string' ? options : options?.categorySlug
+  const searchPattern =
+    typeof options === 'string' ? undefined : normalizeSearchPattern(options?.query)
+  const params: Record<string, string> = {}
+  if (categorySlug) params.categorySlug = categorySlug
+  if (searchPattern) params.searchPattern = searchPattern
+
+  return client.fetch<number>(
+    groq`count(*[${publicPostFilter()}
+      ${categorySlug ? '&& $categorySlug in categories[]->slug.current' : ''}
+      ${searchPattern ? `&& ${searchPostPredicate}` : ''}])`,
+    params,
     { next: { tags: ['posts'], revalidate: 600 } }
   )
+}
 
 export const getLatestBlogPostsQuery = ({
   limit = 5,
   offset = 0,
   forDisplay = true,
   categorySlug,
+  query,
+  sort = 'latest',
 }: GetBlogPostsOptions) => {
+  const searchPattern = normalizeSearchPattern(query)
+  const orderClause =
+    sort === 'updated'
+      ? 'order(coalesce(pinned, false) desc, coalesce(updatedAt, publishedAt) desc, publishedAt desc)'
+      : 'order(coalesce(pinned, false) desc, publishedAt desc)'
+
   return groq`
-  *[_type == "post" && !(_id in path("drafts.**")) && publishedAt <= "${getDate().toISOString()}"
-  && defined(slug.current) ${categorySlug ? '&& $categorySlug in categories[]->slug.current' : ''}] | order(publishedAt desc)[${offset}...${offset + limit}] {
+  *[${publicPostFilter()}
+  ${categorySlug ? '&& $categorySlug in categories[]->slug.current' : ''}
+  ${searchPattern ? `&& ${searchPostPredicate}` : ''}] | ${orderClause}[${offset}...${offset + limit}] {
     _id,
     title,
     "slug": slug.current,
     "categories": categories[]->title,
     description,
     publishedAt,
+    updatedAt,
     readingTime,
+    "pinned": coalesce(pinned, false),
+    "hasPurchase": count(body[_type == "purchase"]) > 0,
+    "isPaidArticle": count(body[_type == "purchase" && kind == "article"]) > 0,
+    "hasDownload": count(body[_type == "download"]) > 0,
     mainImage {
       alt,
       _ref,
@@ -184,17 +229,22 @@ export const getLatestBlogPostsQuery = ({
   }`
 }
 
-export const getLatestBlogPosts = (options: GetBlogPostsOptions) =>
-  client.fetch<Post[] | null>(
+export const getLatestBlogPosts = (options: GetBlogPostsOptions) => {
+  const params: Record<string, string> = {}
+  if (options.categorySlug) params.categorySlug = options.categorySlug
+  const searchPattern = normalizeSearchPattern(options.query)
+  if (searchPattern) params.searchPattern = searchPattern
+
+  return client.fetch<Post[] | null>(
     getLatestBlogPostsQuery(options),
-    options.categorySlug ? { categorySlug: options.categorySlug } : {},
+    params,
     { next: { tags: ['posts'], revalidate: 600 } }
   )
+}
 
 export const getLatestBlogPostsForFeed = () =>
   client.fetch<Post[] | null>(
-    groq`*[_type == "post" && !(_id in path("drafts.**"))
-      && publishedAt <= "${getDate().toISOString()}" && defined(slug.current)]
+    groq`*[${publicPostFilter()}]
       | order(publishedAt desc)[0...999] {
         _id,
         title,
@@ -202,6 +252,7 @@ export const getLatestBlogPostsForFeed = () =>
         "categories": categories[]->title,
         description,
         publishedAt,
+        updatedAt,
         readingTime,
         "body": select(count(body[_type == "purchase" && kind == "article"]) > 0 => [], body[_type != "purchase"]{
           ...,
@@ -250,13 +301,19 @@ export const getBlogPostQuery = groq`
         "lqip": metadata.lqip
       }
     },
-    "related": *[_type == "post" && !(_id in path("drafts.**")) && slug.current != $slug && defined(slug.current) && publishedAt <= "${getDate().toISOString()}" && count(categories[@._ref in ^.^.categories[]._ref]) > 0] | order(publishedAt desc, _createdAt desc) [0..2] {
+    "related": *[${publicPostFilter()} && slug.current != $slug && count(categories[@._ref in ^.^.categories[]._ref]) > 0] | order(coalesce(pinned, false) desc, publishedAt desc, _createdAt desc) [0..2] {
       _id,
       title,
       "slug": slug.current,
       "categories": categories[]->title,
+      description,
       publishedAt,
+      updatedAt,
       readingTime,
+      "pinned": coalesce(pinned, false),
+      "hasPurchase": count(body[_type == "purchase"]) > 0,
+      "isPaidArticle": count(body[_type == "purchase" && kind == "article"]) > 0,
+      "hasDownload": count(body[_type == "download"]) > 0,
       mainImage {
         alt,
         _ref,

@@ -232,7 +232,7 @@ export function BlogPostPage({
       {post.related && post.related.length > 0 ? (
         <section className="mb-12 mt-32">
           <h2 className="mb-6 flex items-center justify-center text-lg font-bold text-zinc-900 dark:text-zinc-100">
-            <PencilSwooshIcon className="h-5 w-5 flex-none" />
+            <PencilSwooshIcon aria-hidden="true" className="h-5 w-5 flex-none" />
             <span className="ml-2">相关文章</span>
           </h2>
 
@@ -241,6 +241,7 @@ export function BlogPostPage({
               <BlogPostCard
                 post={post}
                 key={post._id}
+                headingAs="h3"
               />
             ))}
           </div>
