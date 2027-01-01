@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-01T19:30:00+08:00",
+  "title": "Design System: 青柠夜栈 (reidliao.dev)",
+  "extensions": {
+    "colorMeta": {
+      "emerald-ink": {
+        "role": "primary",
+        "displayName": "墨绿 (Emerald Ink)",
+        "canonical": "#047857",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#10b981",
+          "#6ee7b7",
+          "#ecfdf5"
+        ]
+      },
+      "emerald-ink-hover": {
+        "role": "primary",
+        "displayName": "深墨绿悬停 (Emerald Ink Hover)",
+        "canonical": "#065f46",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#10b981",
+          "#6ee7b7",
+          "#ecfdf5"
+        ]
+      },
+      "lime-glow": {
+        "role": "primary",
+        "displayName": "青柠微光 (Lime Glow)",
+        "canonical": "#34d399",
+        "tonalRamp": [
+          "#022c22",
+          "#065f46",
+          "#047857",
+          "#10b981",
+          "#34d399",
+          "#6ee7b7",
+          "#a7f3d0",
+          "#ecfdf5"
+        ]
+      },
+      "lime-glow-hover": {
+        "role": "primary",
+        "displayName": "浅青柠悬停 (Lime Glow Hover)",
+        "canonical": "#6ee7b7",
+        "tonalRamp": [
+          "#022c22",
+          "#065f46",
+          "#047857",
+          "#10b981",
+          "#34d399",
+          "#6ee7b7",
+          "#a7f3d0",
+          "#ecfdf5"
+        ]
+      },
+      "emerald-tint": {
+        "role": "primary",
+        "displayName": "浅绿底 (Emerald Tint)",
+        "canonical": "#ecfdf5",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#047857",
+          "#10b981",
+          "#34d399",
+          "#a7f3d0",
+          "#d1fae5",
+          "#ecfdf5"
+        ]
+      },
+      "paper-canvas": {
+        "role": "neutral",
+        "displayName": "浅灰纸面 (Paper Canvas)",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5",
+          "#fafafa"
+        ]
+      },
+      "midnight-canvas": {
+        "role": "neutral",
+        "displayName": "深空夜幕 (Midnight Canvas)",
+        "canonical": "#000212",
+        "tonalRamp": [
+          "#000212",
+          "#090b1f",
+          "#141833",
+          "#23294d",
+          "#3d456b",
+          "#6b7396",
+          "#aeb5cc",
+          "#eef0f7"
+        ]
+      },
+      "zinc-surface-light": {
+        "role": "neutral",
+        "displayName": "浅色控件表面 (Zinc Surface Light)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#18181b",
+          "#27272a",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#e4e4e7",
+          "#f4f4f5",
+          "#ffffff"
+        ]
+      },
+      "zinc-subtle-light": {
+        "role": "neutral",
+        "displayName": "浅色轻表面 (Zinc Subtle Light)",
+        "canonical": "#f4f4f5",
+        "tonalRamp": [
+          "#18181b",
+          "#27272a",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-panel-dark": {
+        "role": "neutral",
+        "displayName": "深色主面板 (Zinc Panel Dark)",
+        "canonical": "#18181b",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-surface-dark": {
+        "role": "neutral",
+        "displayName": "深色控件表面 (Zinc Surface Dark)",
+        "canonical": "#27272a",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-ink-light": {
+        "role": "neutral",
+        "displayName": "浅色主文字 (Zinc Ink Light)",
+        "canonical": "#18181b",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-ink-dark": {
+        "role": "neutral",
+        "displayName": "深色主文字 (Zinc Ink Dark)",
+        "canonical": "#f4f4f5",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#52525b",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-muted-light": {
+        "role": "neutral",
+        "displayName": "浅色正文与次要文字 (Zinc Muted Light)",
+        "canonical": "#52525b",
+        "tonalRamp": [
+          "#09090b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-muted-dark": {
+        "role": "neutral",
+        "displayName": "深色次要文字 (Zinc Muted Dark)",
+        "canonical": "#a1a1aa",
+        "tonalRamp": [
+          "#09090b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-subtle-text-light": {
+        "role": "neutral",
+        "displayName": "浅色辅助文字底线 (Zinc Subtle Text Light)",
+        "canonical": "#71717a",
+        "tonalRamp": [
+          "#09090b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-border-light": {
+        "role": "neutral",
+        "displayName": "浅色细边框 (Zinc Border Light)",
+        "canonical": "#e4e4e7",
+        "tonalRamp": [
+          "#18181b",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#d4d4d8",
+          "#e4e4e7",
+          "#f4f4f5"
+        ]
+      },
+      "zinc-border-dark": {
+        "role": "neutral",
+        "displayName": "深色细边框 (Zinc Border Dark)",
+        "canonical": "#3f3f46",
+        "tonalRamp": [
+          "#09090b",
+          "#18181b",
+          "#27272a",
+          "#3f3f46",
+          "#52525b",
+          "#71717a",
+          "#a1a1aa",
+          "#e4e4e7"
+        ]
+      },
+      "offer-amber-light": {
+        "role": "secondary",
+        "displayName": "限时琥珀浅色 (Offer Amber Light)",
+        "canonical": "#c2410c",
+        "tonalRamp": [
+          "#431407",
+          "#7c2d12",
+          "#9a3412",
+          "#c2410c",
+          "#ea580c",
+          "#fb923c",
+          "#fdba74",
+          "#fff7ed"
+        ]
+      },
+      "offer-amber-dark": {
+        "role": "secondary",
+        "displayName": "限时琥珀深色 (Offer Amber Dark)",
+        "canonical": "#fdba74",
+        "tonalRamp": [
+          "#431407",
+          "#7c2d12",
+          "#9a3412",
+          "#c2410c",
+          "#ea580c",
+          "#fb923c",
+          "#fdba74",
+          "#fff7ed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "页面 H1（桌面）",
+        "purpose": "桌面端页面主标题（sm:text-5xl），短而明确。"
+      },
+      "headline": {
+        "displayName": "页面 H1（移动）",
+        "purpose": "移动端页面主标题（text-4xl），紧致字距。"
+      },
+      "title": {
+        "displayName": "正文章节标题",
+        "purpose": "文章 H2 与模块标题，清晰拉开与 H3 及正文的层级差。"
+      },
+      "body": {
+        "displayName": "长文正文",
+        "purpose": "技术文章正文与页头说明，16px/28px 保障中文舒适阅读节奏。"
+      },
+      "ui-body": {
+        "displayName": "UI 正文与卡片描述",
+        "purpose": "按钮、导航、卡片描述与表单字段。"
+      },
+      "label": {
+        "displayName": "辅助元信息",
+        "purpose": "日期、分类、阅读时间与页脚说明。"
+      },
+      "mono-meta": {
+        "displayName": "等宽技术标注",
+        "purpose": "状态徽章、两位编号、SHA-256 与代码元信息，不承载大段正文。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-pill",
+        "value": "0 10px 15px -3px rgba(39, 39, 42, 0.05), 0 4px 6px -4px rgba(39, 39, 42, 0.05)",
+        "purpose": "顶部导航胶囊、移动端菜单触发器与 Tooltip 的轻量环境影。"
+      },
+      {
+        "name": "spotlight-light",
+        "value": "inset 0 0 12px -7px rgba(4, 120, 87, 0.55)",
+        "purpose": "浅色模式机房卡片鼠标跟随墨绿内微光。"
+      },
+      {
+        "name": "spotlight-dark",
+        "value": "inset 0 0 12px -7px rgba(52, 211, 153, 0.55)",
+        "purpose": "深色模式机房卡片鼠标跟随青柠内微光。"
+      },
+      {
+        "name": "focus-ring-light",
+        "value": "0 0 0 2px #fafafa, 0 0 0 4px rgba(4, 120, 87, 0.55)",
+        "purpose": "浅色主题全局键盘焦点环（保留控件原有圆角）。"
+      },
+      {
+        "name": "focus-ring-dark",
+        "value": "0 0 0 2px #000212, 0 0 0 4px rgba(52, 211, 153, 0.6)",
+        "purpose": "深色主题全局键盘焦点环（保留控件原有圆角）。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "theme-switch",
+        "value": "background-color 350ms ease, border-color 350ms ease, color 250ms ease",
+        "purpose": "仅在切换昼夜主题时启用 html.theme-transition 平滑过渡。"
+      },
+      {
+        "name": "card-hover",
+        "value": "transform 200ms cubic-bezier(0, 0, 0.2, 1), border-color 200ms cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "机房卡片与文章卡片悬停微浮（-2px）与边框高亮。"
+      },
+      {
+        "name": "mobile-nav",
+        "value": "150ms ease-out (open) / 150ms ease-in (close)",
+        "purpose": "移动端导航遮罩淡入淡出与 0.95 -> 1 缩放展开。"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce -> 0.001ms + reducedMotion='user'",
+        "purpose": "全面尊重用户的减少动效偏好。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Neutral Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "默认中性实色操作按钮（浅色 zinc-800 / 深色 zinc-200），用于常规页面确认与跳转。",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">查看文章</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 8px 16px; border: 0; border-radius: 8px; background: #27272a; color: #f4f4f5; font-family: Manrope, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei\", sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-btn-primary:hover { background: #3f3f46; } .ds-btn-primary:active { background: #27272a; color: rgba(244, 244, 245, 0.7); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #fafafa, 0 0 0 4px rgba(4, 120, 87, 0.55); }"
+    },
+    {
+      "name": "Emerald Accent CTA Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "墨绿主强调按钮（Button variant='download'），用于夸克网盘下载、付费解锁与核心提交动作。",
+      "html": "<button class=\"ds-btn-accent\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg><span>夸克网盘下载（免提取码）</span></button>",
+      "css": ".ds-btn-accent { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 8px 16px; border: 0; border-radius: 8px; background: #047857; color: #ffffff; font-family: Manrope, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei\", sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-accent:hover { background: #065f46; } .ds-btn-accent:active { background: #064e3b; color: rgba(255, 255, 255, 0.85); } .ds-btn-accent:focus-visible { outline: none; box-shadow: 0 0 0 2px #fafafa, 0 0 0 4px rgba(4, 120, 87, 0.55); }"
+    },
+    {
+      "name": "Secondary Pill Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "轻量次级胶囊按钮，用于辅助操作、筛选切换与非主路径动作。",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">复制 SHA-256</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border: 1px solid rgba(24, 24, 27, 0.08); border-radius: 9999px; background: #f4f4f5; color: #27272a; font-family: Manrope, \"PingFang SC\", \"HarmonyOS Sans SC\", \"Microsoft YaHei\", sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-secondary:hover { background: #e4e4e7; } .ds-btn-secondary:active { background: #d4d4d8; } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 2px #fafafa, 0 0 0 4px rgba(4, 120, 87, 0.55); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-status",
+      "description": "小尺寸胶囊状态徽章（如「本站在用」「推荐」「付费资源」），始终带清晰文字。",
+      "html": "<span class=\"ds-badge-status\"><span class=\"ds-badge-dot\" aria-hidden=\"true\"></span>本站在用</span>",
+      "css": ".ds-badge-status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 9999px; background: rgba(4, 120, 87, 0.1); color: #047857; box-shadow: inset 0 0 0 1px rgba(4, 120, 87, 0.2); font-family: Manrope, \"PingFang SC\", sans-serif; font-size: 11px; font-weight: 500; line-height: 16px; } .ds-badge-dot { width: 6px; height: 6px; border-radius: 9999px; background: #047857; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "44px 高度圆角表单输入框，保留细边框与墨绿聚焦环。",
+      "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"输入你的邮箱订阅更新\" aria-label=\"邮箱地址\" />",
+      "css": ".ds-input { width: 100%; max-width: 320px; height: 44px; padding: 8px 16px; border: 1px solid #d4d4d8; border-radius: 12px; background: #ffffff; color: #18181b; font-family: Manrope, \"PingFang SC\", \"Microsoft YaHei\", sans-serif; font-size: 14px; line-height: 20px; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: #a1a1aa; } .ds-input:focus-visible { outline: none; border-color: #047857; box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18); }"
+    },
+    {
+      "name": "Navigation Pill",
+      "kind": "nav",
+      "refersTo": "nav-pill",
+      "description": "桌面端顶部毛玻璃胶囊导航，激活项以墨绿文字和 1px 渐变底线标示。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"主导航\"><a class=\"ds-nav-link\" href=\"#\">首页</a><a class=\"ds-nav-link ds-nav-active\" href=\"#\">博客</a><a class=\"ds-nav-link\" href=\"#\">机房</a><a class=\"ds-nav-link\" href=\"#\">留言墙</a><a class=\"ds-nav-link\" href=\"#\">关于</a></nav>",
+      "css": ".ds-nav { display: inline-flex; align-items: center; padding: 0 12px; border-radius: 9999px; background: linear-gradient(to bottom, rgba(250, 250, 250, 0.75), rgba(255, 255, 255, 0.92)); box-shadow: 0 10px 15px -3px rgba(39, 39, 42, 0.05), inset 0 0 0 1px rgba(24, 24, 27, 0.06); backdrop-filter: blur(12px); } .ds-nav-link { position: relative; padding: 8px 12px; color: #27272a; font-family: Manrope, \"PingFang SC\", sans-serif; font-size: 14px; font-weight: 500; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover { color: #047857; } .ds-nav-link:focus-visible { outline: none; border-radius: 9999px; box-shadow: 0 0 0 2px #fafafa, 0 0 0 4px rgba(4, 120, 87, 0.55); } .ds-nav-active { color: #047857; } .ds-nav-active::after { content: \"\"; position: absolute; left: 4px; right: 4px; bottom: 0; height: 1px; background: linear-gradient(to right, rgba(4, 120, 87, 0), rgba(4, 120, 87, 0.7), rgba(4, 120, 87, 0)); }"
+    },
+    {
+      "name": "VPS / Technical Card (Dark)",
+      "kind": "card",
+      "refersTo": "card-surface-dark",
+      "description": "深色主题下的技术/机房卡片，采用 zinc-900 面板、1px 细边框、青柠微光状态徽章与悬停墨绿描边。",
+      "html": "<article class=\"ds-card-dark\"><div class=\"ds-card-head\"><span class=\"ds-card-title\">01 — 本站运行节点</span><span class=\"ds-card-badge\">本站在用</span></div><p class=\"ds-card-desc\">2GB 内存 VPS，运行 Next.js 容器与图片磁盘缓存，稳定承载日常写作与访问。</p><div class=\"ds-card-foot\"><span class=\"ds-card-host\">reidliao.dev</span><a class=\"ds-card-action\" href=\"#\">前往查看</a></div></article>",
+      "css": ".ds-card-dark { display: flex; flex-direction: column; gap: 14px; max-width: 360px; padding: 20px; border: 1px solid #27272a; border-radius: 16px; background: #18181b; color: #f4f4f5; font-family: Manrope, \"PingFang SC\", \"Microsoft YaHei\", sans-serif; transition: transform 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out; } .ds-card-dark:hover { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.5); box-shadow: inset 0 0 12px -7px rgba(52, 211, 153, 0.55); } .ds-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-card-title { font-size: 16px; font-weight: 700; color: #f4f4f5; } .ds-card-badge { padding: 2px 8px; border-radius: 9999px; background: rgba(52, 211, 153, 0.1); color: #34d399; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.2); font-size: 11px; font-weight: 500; } .ds-card-desc { margin: 0; font-size: 14px; line-height: 24px; color: #a1a1aa; } .ds-card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid #27272a; font-size: 12px; } .ds-card-host { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #a1a1aa; } .ds-card-action { color: #e4e4e7; font-size: 13px; font-weight: 500; text-decoration: none; padding: 6px 10px; border-radius: 8px; transition: color 150ms ease, background-color 150ms ease; } .ds-card-action:hover { color: #34d399; background: #27272a; } .ds-card-action:focus-visible { outline: none; box-shadow: 0 0 0 2px #000212, 0 0 0 4px rgba(52, 211, 153, 0.6); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "夜间工程蓝图（The Midnight Blueprint）",
+    "overview": "青柠夜栈（reidliao.dev）是一个面向中文开发者、系统运维与自建玩家的硬核个人技术博客。界面语言取法于夜间亮灯的工程图纸与维护者工作台：以克制的 zinc 中性灰铺陈大面积阅读画布，用极低对比度的细网格（/grid-black.svg 与 /grid.svg）营造结构秩序，再将墨绿（浅色 #047857）与青柠微光（深色 #34D399）精准收敛为交互焦点、激活态与运行状态信号。\n\n与营销落地页或泛滥的紫蓝渐变模板相反，本站坚持内容优先、信息密度恰当、双主题同步高可读。界面层次主要依赖平面色阶分层与 1px 细环边（ring-1 / border），只在顶部导航胶囊、Tooltip 与弹层中使用轻阴影和毛玻璃，确保读者在 1440px 桌面端与 390px 移动端都能零干扰地专注长文阅读、代码查阅与资源获取。",
+    "keyCharacteristics": [
+      "双主题同步基线：完整支持浅色纸面（#fafafa）与深空夜幕（#000212 / zinc-900）双主题，所有文字、目录、边框与控件对比度须双主题同时达标。",
+      "墨绿信号系统：浅色锁定 #047857（emerald-700）、深色锁定 #34D399（emerald-400），辅以克制青柠绿点缀；禁止把它当作模板味替换为其他品牌色。",
+      "中文长文与工程细节优先：Manrope（仅 latin 子集）搭配明确中文系统字体回退栈，不挂巨型 CJK webfont；用等宽编号、状态点与细分割线建立克制的技术感。",
+      "平面色阶分层 + 轻环边：依靠明度差与 1px 细边框区隔面板，拒绝大面积渐变色块、过度发光与促销感堆砌。"
+    ],
+    "rules": [
+      {
+        "name": "The Signal-Not-Flood Rule",
+        "body": "墨绿（#047857）与青柠微光（#34D399）是交互、焦点和状态信号，只能用于小面积强调、状态徽章与关键主操作，绝不用来铺满大面积背景或制造促销感。",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Theme Parity Rule",
+        "body": "每次新增或修改界面，浅色（#fafafa + #047857）与深色（#000212 / zinc-900 + #34D399）必须同步设计与验收；正文字体、左侧目录未激活项（对比度 >= 4.5:1）、按钮与边框在任一主题下都不得出现发灰、发糊或失去层级。",
+        "section": "colors"
+      },
+      {
+        "name": "The System-CJK Rule",
+        "body": "英文用 Manrope（latin only），中文始终由 PingFang SC → HarmonyOS Sans SC → Microsoft YaHei → Noto Sans SC → sans-serif 系统回退栈承担，绝不引入 CJK webfont，也绝不将中文段落设为等宽字体。",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Over Drop-Shadow Rule",
+        "body": "常规内容卡片与模块靠明度差和 1px 边框/环边建立层级，不为普通卡片或按钮添加厚重投影或发光外圈；backdrop-blur 与 shadow-lg 只属于悬浮导航、Tooltip 与模态层。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Native-Shape Focus Rule",
+        "body": "全局 :focus-visible 双层墨绿焦点环必须继承控件自身的圆角，严禁在全局 focus 规则里写死 border-radius（防止胶囊按钮或下载块 <select> 聚焦时变方）。",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do 同步维护浅色（#fafafa + #047857）与深色（#000212 / #18181b + #34D399）双主题，改动后在 1440px 桌面端与 390px 移动端同时验收对比度与布局。",
+      "Do 复用现有组件与 Tailwind 语义（components/shadcn/*、components/ui/*、Container、PageHeader），保持下载块与付费块（buy-*）卡片圆角和按钮层级一致。",
+      "Do 在 Manrope 之后使用明确的中文字体系统回退栈（PingFang SC、HarmonyOS Sans SC、Microsoft YaHei、Noto Sans SC、sans-serif），仅对技术名词、路径、版本号、校验和与编号使用 font-mono。",
+      "Do 将次要文字对比度底线保持在浅色 zinc-500（正文与重要说明优先 zinc-600）与深色 dark:text-zinc-400 / dark:text-zinc-300，目录未激活项达到 >= 4.5:1。",
+      "Do 为状态点（如「运行中」）与徽章提供文字说明，为所有图标按钮补充 aria-label，并保留原业务功能（Sanity、Clerk、Neon、Resend、夸克链接、付费解锁逻辑与锚点）。"
+    ],
+    "donts": [
+      "Don't 引入渐变大色块、紫色模板风、过度发光或明显营销落地页视觉，也不要把 zinc + 墨绿双主题当成模板味改掉。",
+      "Don't 堆砌价格对比表、排行榜、促销标签或无业务意义的统计条（/vps 联盟相关页面尤其如此）。",
+      "Don't 让 12px 左右文字再叠加 opacity-50 等低透明度造成难读。",
+      "Don't 把中文整页设为等宽字体，或引入巨型 CJK webfont。",
+      "Don't 用 hover 重复渲染标题、描述或徽章；视觉 hover 层只做高亮、边框或背景反馈。",
+      "Don't 给全局 :focus-visible focus ring 强制写死 border-radius。",
+      "Don't 为图标按钮省略 aria-label，或让悬浮按钮遮挡正文内容。",
+      "Don't 擅自增加 Footer 社交图标行、博客分类 Tab、移动端悬浮反应条，或恢复自动封面 / GeneratedCover / /api/og/post。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "87a7cab5fe945d3d90d67e54f8f676dcd2fddd1c88d9c0b43c46d4a422d031b7"
+  }
+}
