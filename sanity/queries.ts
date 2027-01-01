@@ -295,6 +295,9 @@ export const getSettingsQuery = () =>
       description,
       group,
       badge,
+      usage,
+      region,
+      highlight,
       icon
     },
     "heroPhotos": heroPhotos[]{

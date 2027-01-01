@@ -4,6 +4,8 @@ import { cn } from '~/lib/utils'
 
 const variants = {
   info: 'border-emerald-700/25 bg-emerald-700/5 text-zinc-800 dark:border-emerald-400/25 dark:bg-emerald-400/5 dark:text-zinc-100',
+  neutral:
+    'border-zinc-200 bg-white/85 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400',
   success:
     'border-emerald-700/30 bg-emerald-700/5 text-zinc-800 dark:border-emerald-400/30 dark:bg-emerald-400/5 dark:text-zinc-100',
   warning:

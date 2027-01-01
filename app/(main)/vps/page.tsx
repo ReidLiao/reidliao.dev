@@ -1,18 +1,26 @@
+import { Info } from 'lucide-react'
 import { type Metadata } from 'next'
 
 import { Projects } from '~/app/(main)/vps/Projects'
+import { buildVpsSections } from '~/app/(main)/vps/vps-metadata'
 import { ArticleShare } from '~/components/ArticleShare'
 import { BreadcrumbJsonLd } from '~/components/BreadcrumbJsonLd'
 import { Alert } from '~/components/shadcn/alert'
 import { Badge } from '~/components/shadcn/badge'
 import { Container } from '~/components/ui/Container'
-import { PageHeader, pageHeaderContainerClassName } from '~/components/ui/PageHeader'
+import {
+  PageHeader,
+  pageHeaderContainerClassName,
+} from '~/components/ui/PageHeader'
 import { env } from '~/env.mjs'
 import { pageMetadata } from '~/lib/page-metadata'
+import { getSettings } from '~/sanity/queries'
+import { type Project } from '~/sanity/schemas/project'
 
 const title = '机房'
 const description =
-  '这里记录我实际部署并长期用于跑站的 VPS 与线路体验，关注真实使用表现与适用场景；页面也列出相关服务与装备，并注明推广链接信息。'
+  '这里记录我实际部署并长期用于跑站的服务器与云服务，关注真实使用表现与适用场景；页面也整理常用官方优惠入口，并透明注明推广链接信息。'
+
 export const metadata = {
   title,
   description,
@@ -31,13 +39,24 @@ export const metadata = {
 
 function Highlight({ children }: { children: React.ReactNode }) {
   return (
-    <span className="font-semibold text-zinc-800 dark:text-zinc-100">
+    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
       {children}
     </span>
   )
 }
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  let rawProjects: Array<Project | null | undefined> = []
+  try {
+    const settings = await getSettings()
+    if (Array.isArray(settings?.projects)) {
+      rawProjects = settings.projects
+    }
+  } catch (error) {
+    console.error('[Sanity settings/vps]', error)
+  }
+  const { sections, activeCount } = buildVpsSections(rawProjects)
+
   return (
     <Container className={pageHeaderContainerClassName}>
       <BreadcrumbJsonLd
@@ -54,38 +73,41 @@ export default function ProjectsPage() {
       />
       <PageHeader
         title={title}
+        className="max-w-3xl"
         titleAccessory={
-          <Badge className="gap-1.5">
+          <Badge variant="default" className="gap-1.5 font-sans tabular-nums">
             <span
               aria-hidden="true"
-              className="size-1.5 rounded-full bg-current motion-safe:animate-pulse"
+              className="size-1.5 rounded-full bg-current"
             />
-            运行中
+            {activeCount > 0 ? `${activeCount}台在用` : '长期自用记录'}
           </Badge>
         }
-        descriptionLead="跑站用到的服务与装备"
         description={
           <>
-            这里只收录我真正上手部署、
+            这里收录我实际部署并
             <Highlight>长期跑站</Highlight>
-            的 VPS 与线路。不谈纸面参数，只看
+            的服务器与云服务，不谈纸面参数，只看
             <Highlight>实际表现</Highlight>
             。
           </>
         }
       />
-      <div className="mt-8 space-y-5 sm:mt-12">
+      <div className="mt-6 space-y-10 sm:mt-8 sm:space-y-14">
         <Alert
-          variant="info"
-          aria-label="推广链接披露"
-          className="flex w-full items-start gap-2 border-zinc-200 bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+          variant="neutral"
+          aria-label="优惠说明"
+          className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-xs leading-relaxed sm:items-center sm:text-sm"
         >
-          <span aria-hidden="true" className="shrink-0">ⓘ</span>
-          <span>
-            <Highlight>几家有专属优惠，到手价比日常价低一点</Highlight>；通过这里的链接买不用多花钱。
-          </span>
+          <Info
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-emerald-700 sm:mt-0 dark:text-emerald-400"
+          />
+          <p className="text-pretty">
+            使用本站链接前往购买可享渠道或官方专属优惠，到手价比日常价更划算，且不会产生任何额外费用。
+          </p>
         </Alert>
-        <Projects />
+        <Projects sections={sections} />
       </div>
     </Container>
   )
