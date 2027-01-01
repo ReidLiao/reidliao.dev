@@ -11,10 +11,11 @@ import { WechatQrCode } from './WechatSubscribe'
 
 export function FloatingContact() {
   const pathname = usePathname()
-  return <ContactButtons key={pathname} />
+  const hideOnMobile = pathname === '/submit' || pathname.startsWith('/submit/')
+  return <ContactButtons key={pathname} hideOnMobile={hideOnMobile} />
 }
 
-function ContactButtons() {
+function ContactButtons({ hideOnMobile }: { hideOnMobile: boolean }) {
   const [contactsExpanded, setContactsExpanded] = React.useState(false)
   const [wechatOpen, setWechatOpen] = React.useState(false)
   const wechatAreaRef = React.useRef<HTMLDivElement>(null)
@@ -44,7 +45,11 @@ function ContactButtons() {
   }, [wechatOpen])
 
   return (
-    <div className="fixed right-5 bottom-20 z-40 flex flex-col-reverse items-end gap-2 sm:right-8 sm:bottom-24">
+    <div
+      className={`fixed right-5 bottom-20 z-40 flex-col-reverse items-end gap-2 sm:right-8 sm:bottom-24 ${
+        hideOnMobile ? 'hidden sm:flex' : 'flex'
+      }`}
+    >
       <button
         type="button"
         aria-label="联系站长"

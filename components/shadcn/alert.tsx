@@ -20,7 +20,7 @@ export function Alert({
   className,
   variant = 'info',
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { variant?: AlertVariant }) {
+}: React.ComponentProps<'div'> & { variant?: AlertVariant }) {
   return (
     <div
       role="note"
