@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import Balancer from 'react-wrap-balancer'
 
 import { ArticleShare } from '~/components/ArticleShare'
 import { JsonLd } from '~/components/JsonLd'
@@ -168,15 +167,13 @@ export async function BlogListing({
         <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-5xl">
           近期写作
         </h1>
-        <p className="my-6 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-          <Balancer>
-            这里记录
-            <Highlight>全栈建站</Highlight>、
-            <Highlight>Docker 自建</Highlight>、
-            <Highlight>系统运维</Highlight>
-            与软件工具——只写自己踩过的坑和验证过的做法。不追流量密码，有
-            RSS 可订阅，更新也不定期。
-          </Balancer>
+        <p className="my-6 text-base leading-relaxed text-pretty text-zinc-600 dark:text-zinc-400">
+          这里记录
+          <Highlight>全栈建站</Highlight>、
+          <Highlight>Docker 自建</Highlight>、
+          <Highlight>系统运维</Highlight>
+          与软件工具——只写自己踩过的坑和验证过的做法。不追流量密码，有
+          RSS 可订阅，更新也不定期。
         </p>
         <RssCopyLink />
       </header>
