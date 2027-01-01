@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
 }
 
 const SignGuestbookSchema = z.object({
-  message: z.string().min(1),
+  message: z.string().trim().min(1),
   anonymous: z.boolean().optional(),
 })
 

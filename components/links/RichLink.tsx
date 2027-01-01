@@ -9,6 +9,22 @@ import { ExternalLinkIcon } from '~/assets'
 
 const hostsThatNeedInvertedFavicons = ['github.com']
 
+function isUnsafeHref(href: string) {
+  const trimmed = href.trim()
+  return !trimmed || /^(javascript|data|vbscript):/i.test(trimmed)
+}
+
+function parseHttpUrl(href: string): URL | null {
+  if (!/^https?:\/\//i.test(href)) {
+    return null
+  }
+  try {
+    return new URL(href)
+  } catch {
+    return null
+  }
+}
+
 type RichLinkProps = LinkProps &
   React.ComponentPropsWithoutRef<'a'> & {
     children: React.ReactNode
@@ -30,7 +46,9 @@ export const RichLink = React.forwardRef<HTMLAnchorElement, RichLinkProps>(
     },
     ref
   ) => {
-    const hrefHost = new URL(href).host
+    const safeHref = typeof href === 'string' ? href.trim() : ''
+    const parsedUrl = React.useMemo(() => parseHttpUrl(safeHref), [safeHref])
+    const hrefHost = parsedUrl?.host ?? ''
     const [failedFaviconUrl, setFailedFaviconUrl] = React.useState<string | null>(
       null
     )
@@ -39,15 +57,19 @@ export const RichLink = React.forwardRef<HTMLAnchorElement, RichLinkProps>(
         return faviconUrl
       }
 
-      return href.startsWith('http')
-        ? `/api/favicon?url=${encodeURIComponent(href)}`
+      return parsedUrl
+        ? `/api/favicon?url=${encodeURIComponent(safeHref)}`
         : null
-    }, [faviconUrl, href])
+    }, [faviconUrl, parsedUrl, safeHref])
 
-    // if it's a relative link, use a fallback Link
-    if (!href.startsWith('http')) {
+    if (isUnsafeHref(safeHref)) {
+      return <span className={className}>{children}</span>
+    }
+
+    // if it's a relative or non-http link, use a fallback Link without URL parsing
+    if (!parsedUrl) {
       return (
-        <Link href={href} className={className} ref={ref} {...props}>
+        <Link href={safeHref} className={className} ref={ref} {...props}>
           {children}
         </Link>
       )
@@ -56,7 +78,7 @@ export const RichLink = React.forwardRef<HTMLAnchorElement, RichLinkProps>(
     return (
       <Link
         ref={ref}
-        href={href}
+        href={safeHref}
         className={clsxm(
           'inline-flex place-items-baseline items-baseline gap-0.5 pr-0.5 text-[0.95em] leading-none',
           className

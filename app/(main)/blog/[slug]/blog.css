@@ -1,8 +1,15 @@
 @reference "../../../globals.css";
 
 .comment__message {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
   * {
     @apply leading-6;
+  }
+
+  p + p {
+    @apply mt-2;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -51,6 +58,19 @@
   pre > code {
     @apply px-0 py-0;
     background-color: transparent !important;
+  }
+
+  table {
+    @apply w-full border-collapse text-left text-xs;
+  }
+
+  th,
+  td {
+    @apply border border-zinc-200 px-2.5 py-1.5;
+  }
+
+  th {
+    @apply bg-zinc-100/80 font-semibold text-zinc-900;
   }
 }
 
@@ -146,5 +166,14 @@
 
   pre > code {
     background-color: transparent !important;
+  }
+
+  th,
+  td {
+    @apply border-zinc-800;
+  }
+
+  th {
+    @apply bg-zinc-800/70 text-zinc-100;
   }
 }
