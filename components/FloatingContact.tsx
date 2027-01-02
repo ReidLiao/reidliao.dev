@@ -11,7 +11,11 @@ import { WechatQrCode } from './WechatSubscribe'
 
 export function FloatingContact() {
   const pathname = usePathname()
-  const hideOnMobile = pathname === '/submit' || pathname.startsWith('/submit/')
+  const hideOnMobile =
+    pathname === '/submit' ||
+    pathname.startsWith('/submit/') ||
+    pathname === '/links' ||
+    pathname.startsWith('/links/')
   return <ContactButtons key={pathname} hideOnMobile={hideOnMobile} />
 }
 

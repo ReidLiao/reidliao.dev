@@ -1,5 +1,6 @@
 import { groq } from 'next-sanity'
 import { cache } from 'react'
+import type { Image as SanityImage } from 'sanity'
 
 import { getDate } from '~/lib/date'
 import { client } from '~/sanity/lib/client'
@@ -59,14 +60,14 @@ export type FriendLink = {
   siteName: string
   url: string
   description: string
-  avatar?: { asset?: { url?: string } } | null
+  avatar?: (SanityImage & { asset?: { _id?: string; url?: string } }) | null
 }
 
 export const getApprovedFriendLinks = () => client.fetch<FriendLink[]>(groq`
   *[_type == "friendLink" && approved == true && !(_id in path("drafts.**"))]
     | order(order asc, siteName asc) {
       _id, siteName, url, description,
-      avatar { ..., "asset": asset->{url} }
+      avatar { ..., "asset": asset->{_id, url} }
     }
 `, {}, { next: { tags: ['friend-links'], revalidate: 600 } })
 

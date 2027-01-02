@@ -10,7 +10,7 @@ export default defineType({
     defineField({ name: 'description', title: '简介', type: 'text', rows: 3, validation: (Rule) => Rule.required().max(240) }),
     defineField({ name: 'avatar', title: '头像', type: 'image', options: { hotspot: true } }),
     defineField({ name: 'order', title: '排序', type: 'number', initialValue: 100 }),
-    defineField({ name: 'approved', title: '审核通过', type: 'boolean', initialValue: false, description: '仅勾选且发布后才会显示在关于页。' }),
+    defineField({ name: 'approved', title: '审核通过', type: 'boolean', initialValue: false, description: '仅勾选且发布后才会显示在友情链接页（/links）。' }),
   ],
   preview: { select: { title: 'siteName', subtitle: 'url', media: 'avatar' } },
 })
