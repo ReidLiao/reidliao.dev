@@ -26,21 +26,45 @@ type State = {
   link?: string
 }
 
-export function PurchaseBlock({ source }: { source: Source }) {
+export function PurchaseBlock({
+  source,
+  resourceName,
+}: {
+  source: Source
+  resourceName?: string
+}) {
   const { user, restoringSession } = useSiteAuth()
   const key = [source.id, source.product, source.kind, user?.id].join(':')
+  const compact = source.kind === 'resource'
+  const anchorId = compact ? 'buy-' + source.id : 'buy-' + source.product
+
   return (
-    <div id={'buy-' + source.product} className="scroll-mt-24">
+    <div id={anchorId} className="w-full scroll-mt-24">
       {restoringSession ? (
-        <span role="status">正在确认账号…</span>
+        compact ? (
+          <div
+            role="status"
+            className="flex h-11 w-full animate-pulse items-center rounded-xl border border-zinc-200/80 bg-zinc-100/70 px-3 text-xs text-zinc-500 motion-reduce:animate-none dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400"
+          >
+            正在确认账号…
+          </div>
+        ) : (
+          <span role="status">正在确认账号…</span>
+        )
       ) : (
-        <Purchase key={key} source={source} />
+        <Purchase key={key} source={source} resourceName={resourceName} />
       )}
     </div>
   )
 }
 
-function Purchase({ source }: { source: Source }) {
+function Purchase({
+  source,
+  resourceName,
+}: {
+  source: Source
+  resourceName?: string
+}) {
   const { user, signIn } = useSiteAuth()
   const [state, setState] = useState<State | null>(null)
   const [error, setError] = useState('')
@@ -140,12 +164,18 @@ function Purchase({ source }: { source: Source }) {
         : '支付宝购买'
   const paymentColumn =
     'flex min-w-0 flex-col items-start gap-2 bg-zinc-100/80 p-6 sm:col-start-2 sm:row-start-1 sm:row-span-2 sm:border-l sm:border-zinc-200 dark:bg-zinc-800/50 dark:sm:border-zinc-800'
+  const sectionLabel = resourceName
+    ? `付费下载：${resourceName}`
+    : reading
+      ? '付费阅读'
+      : '付费下载'
+
   return (
     <section
-      aria-label={reading ? '付费阅读' : '付费下载'}
+      aria-label={sectionLabel}
       className={
         compact
-          ? 'flex flex-col items-end gap-2 text-sm'
+          ? 'flex w-full flex-col gap-2.5 text-sm'
           : 'not-prose my-6 max-w-xl overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-sm leading-relaxed text-zinc-800 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-100'
       }
     >
@@ -153,7 +183,9 @@ function Purchase({ source }: { source: Source }) {
         <>
           <div
             className={
-              compact ? undefined : 'grid sm:grid-cols-[minmax(0,1fr)_216px]'
+              compact
+                ? 'flex w-full flex-col gap-2.5'
+                : 'grid sm:grid-cols-[minmax(0,1fr)_216px]'
             }
           >
             {!compact && (
@@ -188,18 +220,31 @@ function Purchase({ source }: { source: Source }) {
             )}
             {state.unlocked && state.link ? (
               <div
-                className={compact ? 'flex items-center gap-3' : paymentColumn}
+                className={
+                  compact
+                    ? 'flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between'
+                    : paymentColumn
+                }
               >
-                <span className="text-emerald-700 dark:text-emerald-400">
-                  已购买
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 sm:text-sm dark:text-emerald-400">
+                  <Check aria-hidden="true" className="size-4 shrink-0" />
+                  {compact ? '已购买 · 可重复下载' : '已购买'}
                 </span>
-                <Button asChild variant="download" className="min-h-11">
+                <Button
+                  asChild
+                  variant="download"
+                  className={
+                    compact
+                      ? 'min-h-11 w-full touch-manipulation sm:min-h-9 sm:w-auto'
+                      : 'min-h-11'
+                  }
+                >
                   <a
                     href={state.link}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    前往下载 <ExternalLink aria-hidden className="size-4" />
+                    前往下载 <ExternalLink aria-hidden="true" className="size-4" />
                   </a>
                 </Button>
               </div>
@@ -207,57 +252,70 @@ function Purchase({ source }: { source: Source }) {
               <div
                 className={
                   compact
-                    ? 'flex flex-wrap items-center justify-between gap-3'
+                    ? 'flex w-full flex-col gap-2'
                     : paymentColumn
                 }
               >
                 <div
                   className={
                     compact
-                      ? 'contents'
-                      : 'flex flex-wrap items-baseline gap-x-2'
+                      ? 'flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between'
+                      : 'contents'
                   }
                 >
-                  <strong
-                    className={
-                      compact
-                        ? 'text-lg tabular-nums'
-                        : 'text-[32px] leading-tight font-bold tabular-nums'
-                    }
-                  >
-                    ¥{yuan(state.amount)}
-                  </strong>
-                  {!compact && (
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <strong
+                      className={
+                        compact
+                          ? 'text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100'
+                          : 'text-[32px] leading-tight font-bold tabular-nums'
+                      }
+                    >
+                      ¥{yuan(state.amount)}
+                    </strong>
                     <span className="text-xs text-zinc-600 dark:text-zinc-400">
                       / 一次性
                     </span>
+                  </div>
+                  {state.refunding ? (
+                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                      退款确认中
+                    </span>
+                  ) : !state.steps.length ? (
+                    <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                      暂不支持，单笔限 50 元
+                    </span>
+                  ) : (
+                    <>
+                      <Button
+                        variant="download"
+                        disabled={busy}
+                        className={
+                          compact
+                            ? 'min-h-11 w-full touch-manipulation rounded-lg sm:min-h-9 sm:w-auto'
+                            : 'h-auto min-h-11 w-full justify-between rounded-xl bg-zinc-950 px-3 text-left whitespace-normal text-white hover:bg-zinc-800 active:bg-zinc-900 active:text-white dark:bg-zinc-950 dark:text-white dark:ring-1 dark:ring-zinc-700 dark:hover:bg-zinc-800 dark:active:bg-zinc-900 dark:active:text-white'
+                        }
+                        onClick={buy}
+                      >
+                        {busy ? '正在前往支付宝…' : !user ? '登录后购买' : action}
+                        <span aria-hidden="true">→</span>
+                      </Button>
+                      {!compact && (
+                        <span className="flex w-full items-center justify-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+                          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3 shrink-0 fill-zinc-800 dark:fill-zinc-300">
+                            <path d="M19.695 15.07c3.426 1.158 4.203 1.22 4.203 1.22V3.846c0-2.124-1.705-3.845-3.81-3.845H3.914C1.808.001.102 1.722.102 3.846v16.31c0 2.123 1.706 3.845 3.813 3.845h16.173c2.105 0 3.81-1.722 3.81-3.845v-.157s-6.19-2.602-9.315-4.119c-2.096 2.602-4.8 4.181-7.607 4.181-4.75 0-6.361-4.19-4.112-6.949.49-.602 1.324-1.175 2.617-1.497 2.025-.502 5.247.313 8.266 1.317a16.796 16.796 0 0 0 1.341-3.302H5.781v-.952h4.799V6.975H4.77v-.953h5.81V3.591s0-.409.411-.409h2.347v2.84h5.744v.951h-5.744v1.704h4.69a19.453 19.453 0 0 1-1.986 5.06c1.424.52 2.702 1.011 3.654 1.333m-13.81-2.032c-.596.06-1.71.325-2.321.869-1.83 1.608-.735 4.55 2.968 4.55 2.151 0 4.301-1.388 5.99-3.61-2.403-1.182-4.438-2.028-6.637-1.809" />
+                          </svg>
+                          支付宝安全支付
+                        </span>
+                      )}
+                    </>
                   )}
                 </div>
-                {state.refunding ? (
-                  <span>退款确认中</span>
-                ) : !state.steps.length ? (
-                  <span>暂不支持，单笔限 50 元</span>
-                ) : (
-                  <>
-                    <Button
-                      variant="download"
-                      disabled={busy}
-                      className={`min-h-11 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 active:bg-zinc-900 active:text-white dark:bg-zinc-950 dark:text-white dark:ring-1 dark:ring-zinc-700 dark:hover:bg-zinc-800 dark:active:bg-zinc-900 dark:active:text-white ${compact ? 'w-full sm:w-auto' : 'h-auto w-full justify-between px-3 text-left whitespace-normal'}`}
-                      onClick={buy}
-                    >
-                      {busy ? '正在前往支付宝…' : !user ? '登录后购买' : action}
-                      <span aria-hidden="true">→</span>
-                    </Button>
-                    {!compact && (
-                      <span className="flex w-full items-center justify-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3 shrink-0 fill-zinc-800 dark:fill-zinc-300">
-                          <path d="M19.695 15.07c3.426 1.158 4.203 1.22 4.203 1.22V3.846c0-2.124-1.705-3.845-3.81-3.845H3.914C1.808.001.102 1.722.102 3.846v16.31c0 2.123 1.706 3.845 3.813 3.845h16.173c2.105 0 3.81-1.722 3.81-3.845v-.157s-6.19-2.602-9.315-4.119c-2.096 2.602-4.8 4.181-7.607 4.181-4.75 0-6.361-4.19-4.112-6.949.49-.602 1.324-1.175 2.617-1.497 2.025-.502 5.247.313 8.266 1.317a16.796 16.796 0 0 0 1.341-3.302H5.781v-.952h4.799V6.975H4.77v-.953h5.81V3.591s0-.409.411-.409h2.347v2.84h5.744v.951h-5.744v1.704h4.69a19.453 19.453 0 0 1-1.986 5.06c1.424.52 2.702 1.011 3.654 1.333m-13.81-2.032c-.596.06-1.71.325-2.321.869-1.83 1.608-.735 4.55 2.968 4.55 2.151 0 4.301-1.388 5.99-3.61-2.403-1.182-4.438-2.028-6.637-1.809" />
-                        </svg>
-                        支付宝安全支付
-                      </span>
-                    )}
-                  </>
-                )}
+                {compact && !state.refunding && state.steps.length > 0 ? (
+                  <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                    夸克网盘交付 · 登录后跨设备可重复下载 · 支付宝支付
+                  </p>
+                ) : null}
               </div>
             )}
             {!(state.unlocked && state.link) &&
@@ -265,7 +323,7 @@ function Purchase({ source }: { source: Source }) {
                 <div
                   className={
                     compact
-                      ? 'flex flex-col gap-2'
+                      ? 'flex w-full flex-col gap-1.5 rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-400'
                       : `flex flex-col gap-2 px-6 pb-6 sm:col-start-1 ${state.unlocked ? '' : 'pl-12'}`
                   }
                 >
@@ -297,7 +355,7 @@ function Purchase({ source }: { source: Source }) {
                       )}
                       <button
                         type="button"
-                        className="min-h-9 underline"
+                        className="inline-flex min-h-11 touch-manipulation items-center font-medium text-emerald-700 underline underline-offset-4 hover:text-emerald-800 sm:min-h-9 dark:text-emerald-400 dark:hover:text-emerald-300"
                         onClick={() => setRefresh((v) => v + 1)}
                       >
                         刷新订单状态
@@ -310,17 +368,33 @@ function Purchase({ source }: { source: Source }) {
         </>
       ) : (
         !error && (
-          <span role="status" className={compact ? undefined : 'block p-6'}>
-            正在加载购买信息…
-          </span>
+          compact ? (
+            <div
+              role="status"
+              className="flex h-11 w-full animate-pulse items-center rounded-xl border border-zinc-200/80 bg-zinc-100/70 px-3 text-xs text-zinc-500 motion-reduce:animate-none dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400"
+            >
+              正在加载购买信息…
+            </div>
+          ) : (
+            <span role="status" className="block p-6">
+              正在加载购买信息…
+            </span>
+          )
         )
       )}
       {error && (
-        <p role="alert" className={compact ? undefined : 'p-6'}>
-          {error}{' '}
+        <p
+          role="alert"
+          className={
+            compact
+              ? 'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-rose-700 dark:text-rose-300'
+              : 'p-6'
+          }
+        >
+          <span>{error}</span>
           <button
             type="button"
-            className="underline"
+            className="inline-flex min-h-11 touch-manipulation items-center font-medium underline underline-offset-4 sm:min-h-9"
             onClick={() => setRefresh((v) => v + 1)}
           >
             重试
