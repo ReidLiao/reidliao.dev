@@ -50,6 +50,7 @@ function ContactButtons({ hideOnMobile }: { hideOnMobile: boolean }) {
 
   return (
     <div
+      data-floating-contact
       className={`fixed right-5 bottom-20 z-40 flex-col-reverse items-end gap-2 sm:right-8 sm:bottom-24 ${
         hideOnMobile ? 'hidden sm:flex' : 'flex'
       }`}

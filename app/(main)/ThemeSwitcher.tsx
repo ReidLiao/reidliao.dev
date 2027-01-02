@@ -1,5 +1,6 @@
 'use client'
 
+import { clsxm } from '@zolplay/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTheme } from 'next-themes'
 import React from 'react'
@@ -19,7 +20,7 @@ const themes = [
     icon: MoonIcon,
   },
 ]
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ className }: { className?: string } = {}) {
   const [mounted, setMounted] = React.useState(false)
   const [open, setOpen] = React.useState(false)
   const { setTheme, theme, resolvedTheme } = useTheme()
@@ -50,10 +51,16 @@ export function ThemeSwitcher() {
           <button
             type="button"
             aria-label="切换颜色主题"
-            className="group rounded-full bg-gradient-to-b from-zinc-50/50 to-white/90 px-3 py-2 shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur transition dark:from-zinc-900/50 dark:to-zinc-800/90 dark:ring-white/10 dark:hover:ring-white/20"
+            className={clsxm(
+              'group rounded-full bg-gradient-to-b from-zinc-50/50 to-white/90 px-3 py-2 shadow-lg shadow-zinc-800/5 ring-1 ring-zinc-900/5 backdrop-blur transition dark:from-zinc-900/50 dark:to-zinc-800/90 dark:ring-white/10 dark:hover:ring-white/20',
+              className
+            )}
             onClick={toggleTheme}
           >
-            <ThemeIcon className="h-6 w-6 stroke-zinc-500 p-0.5 transition group-hover:stroke-zinc-700 dark:group-hover:stroke-zinc-200" />
+            <ThemeIcon
+              aria-hidden="true"
+              className="h-6 w-6 stroke-zinc-500 p-0.5 transition group-hover:stroke-zinc-700 dark:group-hover:stroke-zinc-200"
+            />
           </button>
         </Tooltip.Trigger>
         <AnimatePresence>
