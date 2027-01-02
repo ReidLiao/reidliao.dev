@@ -9,7 +9,7 @@ import { env } from '~/env.mjs'
  * Sanity Manage → API → Webhooks → Create webhook:
  *   URL: https://reidliao.dev/api/revalidate
  *   Trigger: Create + Update + Delete
- *   Filter: _type in ["post", "category", "settings", "project", "donor", "offerSupplier", "resource"]
+ *   Filter: _type in ["post", "category", "settings", "project", "donor", "offerSupplier", "resource", "friendLink"]
  *   Projection: {_type, "slug": slug.current}
  *   HTTP headers: x-revalidate-secret: <REVALIDATE_SECRET>
  *   Drafts: OFF
@@ -41,6 +41,8 @@ export async function POST(req: NextRequest) {
     if (body._type === 'resource') {
       isResourceUpdate = true
       slug = '/resources'
+    } else if (body._type === 'friendLink') {
+      slug = '/links'
     } else if (body._type === 'category') {
       slug = ''
     } else if (!slug) {
@@ -55,9 +57,11 @@ export async function POST(req: NextRequest) {
   revalidateTag('posts', { expire: 0 })
   revalidateTag('settings', { expire: 0 })
   revalidateTag('donors', { expire: 0 })
+  revalidateTag('friend-links', { expire: 0 })
   revalidatePath('/')
   revalidatePath('/blog')
   revalidatePath('/donate')
+  revalidatePath('/links')
   revalidatePath('/feed.xml')
   revalidatePath('/feed')
   revalidatePath('/rss')
@@ -66,10 +70,12 @@ export async function POST(req: NextRequest) {
     '/',
     '/blog',
     '/donate',
+    '/links',
     '/feed.xml',
     'tag:posts',
     'tag:settings',
     'tag:donors',
+    'tag:friend-links',
   ]
 
   if (isResourceUpdate) {
